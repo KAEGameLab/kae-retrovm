@@ -220,7 +220,8 @@
       if (total > host.ram * 0.8) {
         const r = await dialog({
           title: 'Bellek yetmeyebilir',
-          text: `Çalışan sanal makineler${running.length ? ` (${running.map((v) => v.name).join(', ')})` : ''} ile birlikte ${fmtRam(total)} bellek gerekecek; bu bilgisayarda ${fmtRam(host.ram)} var. Bilgisayar yavaşlayabilir.`,
+          text: t('Çalışan sanal makinelerle birlikte {a} bellek gerekecek; bu bilgisayarda {b} var. Bilgisayar yavaşlayabilir.', { a: fmtRam(total), b: fmtRam(host.ram) }),
+          html: running.length ? `<div class="hint" data-notr style="margin-top:6px">${esc(running.map((v) => v.name).join(', '))}</div>` : '',
           buttons: [{ label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Yine de başlat', value: 'go', default: true }],
         });
         if (r.button !== 'go') return;
@@ -245,8 +246,8 @@
   async function showAccelHelp(fromMenu) {
     const win = host.accelHint === 'whpx' || host.platform === 'win32';
     const steps = win
-      ? '<ol class="hint" style="padding-left:18px;margin:8px 0"><li>Başlat menüsünde “Windows özelliklerini aç veya kapat” yazın.</li><li><b>Windows Hiper Yönetici Platformu</b> (Windows Hypervisor Platform) kutusunu işaretleyin.</li><li>Tamam’a basın ve bilgisayarı yeniden başlatın.</li><li>BIOS’ta sanallaştırma (Intel VT-x / AMD-V) kapalıysa açın.</li></ol>'
-      : '<ol class="hint" style="padding-left:18px;margin:8px 0"><li>BIOS’ta Intel VT-x / AMD-V’yi açın.</li><li>Linux’ta kullanıcıyı <b>kvm</b> grubuna ekleyin: <code>sudo usermod -aG kvm $USER</code></li><li>Oturumu kapatıp açın.</li></ol>';
+      ? '<ol class="hint" style="padding-left:18px;margin:8px 0"><li>Başlat menüsünde “Windows özelliklerini aç veya kapat” yazın.</li><li>“Windows Hiper Yönetici Platformu” kutusunu işaretleyin.</li><li>Tamam’a basın ve bilgisayarı yeniden başlatın.</li><li>BIOS’ta sanallaştırma (Intel VT-x / AMD-V) kapalıysa açın.</li></ol>'
+      : '<ol class="hint" style="padding-left:18px;margin:8px 0"><li>BIOS’ta Intel VT-x / AMD-V’yi açın.</li><li>Linux’ta kullanıcıyı kvm grubuna ekleyin:</li></ol><div class="cmd-box" data-notr style="height:auto">sudo usermod -aG kvm $USER</div><div class="hint">Oturumu kapatıp açın.</div>';
     const r = await dialog({
       title: fromMenu ? 'Donanım hızlandırma' : 'Donanım hızlandırma kapalı',
       text: fromMenu ? `Şu anki durum: ${host.accel}` : 'VM çalışır ama çok yavaş olur. Hızlandırmayı açmak için:',
@@ -301,7 +302,7 @@
       <table class="info-table">
         <tr><td>Durum:</td><td><span class="state-dot ${vm.state}"></span>${STATE_TR[vm.state]}</td></tr>
         <tr><td>Bellek:</td><td>${fmtRam(vm.ram)}</td></tr>
-        <tr><td>İşlemci:</td><td>${vm.cpus} çekirdek${vm.cpuModel ? ` (${esc(vm.cpuModel)})` : ''}</td></tr>
+        <tr><td>İşlemci:</td><td><span>${vm.cpus} çekirdek</span>${vm.cpuModel ? ` <span data-notr>(${esc(vm.cpuModel)})</span>` : ''}</td></tr>
         <tr><td>Disk:</td><td>${(vm.disks || []).map((d) => esc(d.path.split(/[\\/]/).pop()) + ` (${esc(d.format)})`).join('<br>') || '—'}</td></tr>
         <tr><td>Optik sürücü:</td><td>${esc((vm.iso || '').split(/[\\/]/).pop() || 'Boş')}</td></tr>
         <tr><td>Ürün yazılımı:</td><td>${{ uefi: 'UEFI', bios: 'BIOS', openbios: 'OpenBIOS', rom: 'Macintosh ROM' }[vm.firmware] || vm.firmware}${vm.secureBoot ? ' + Secure Boot' : ''}${vm.tpm ? ' + TPM 2.0' : ''}</td></tr>
@@ -316,7 +317,7 @@
   function openAbout() {
     const body = h(`<div class="content gray" style="box-shadow:none;padding:16px;text-align:center">
       ${I.brandBlock(84)}
-      <div style="font-weight:bold;margin:10px 0 6px">Sürüm 0.2</div>
+      <div style="font-weight:bold;margin:10px 0 6px">${esc(t('Sürüm {a}', { a: host.version || '' }))}</div>
       <div class="hint">QEMU tabanlı, retro görünümlü sanal makine yöneticisi.<br>Ana makine: ${esc(host.platform || '')} · ${host.cpus || '?'} çekirdek · ${fmtRam(host.ram || 0)}<br>Hızlandırma: ${esc(host.accel || '?')} · TPM: ${host.swtpm ? 'var' : 'yok'}</div></div>`);
     makeWindow({ id: 'about', title: 'RetroVM Hakkında', x: 320, y: 150, w: 320, body });
   }
@@ -399,7 +400,7 @@
       Object.assign(cfg, { version, os: p.os, arch: p.arch, ram: p.ram, cpus: p.cpus, firmware: p.firmware });
       if (cfg.disk.mode === 'new') cfg.disk.size = p.disk;
     };
-    const cfg = { name: 'Yeni Sanal Makine', disk: { mode: 'new', size: 64, format: 'qcow2' }, iso: '', ...preset };
+    const cfg = { name: t('Yeni Sanal Makine'), disk: { mode: 'new', size: 64, format: 'qcow2' }, iso: '', ...preset };
     applyProfile(cfg, preset.version || 'Windows 11');
     let step = startStep; let nameTouched = !!preset.name;
     const body = h(`<div style="display:flex;flex-direction:column"><div class="content gray" style="box-shadow:none"><div class="wizard"><div class="side"></div><div class="main"></div></div></div>
@@ -458,7 +459,7 @@
         <div class="row"><label style="width:auto"><input type="checkbox" id="wStart" checked> Oluşturduktan sonra başlat</label></div>`,
     ];
     function render() {
-      side.innerHTML = STEPS.map((s, i) => `<div class="step ${i < step ? 'done' : i === step ? 'current' : ''}">${i + 1}. ${s}</div>`).join('');
+      side.innerHTML = STEPS.map((s, i) => `<div class="step ${i < step ? 'done' : i === step ? 'current' : ''}"><span>${i + 1}.</span> <span>${s}</span></div>`).join('');
       $('[data-a=back]', win).disabled = step === 0;
       $('[data-a=next]', win).textContent = step === STEPS.length - 1 ? 'Oluştur' : 'İleri ▶';
       main.innerHTML = views[step](); wire();
@@ -620,7 +621,7 @@
     if (!list.length) { if (!auto) dialog({ icon: 'none', title: 'VirtualBox sanal makinesi bulunamadı', text: 'Bu bilgisayarda içe aktarılmamış VirtualBox VM\'i yok. .vbox dosyanız başka bir yerdeyse “Sanal Makine İçe Aktar” ile .ova olarak aktarabilirsiniz.' }); return 0; }
     const html = `<div class="os-list" style="max-height:260px">${list.map((p, i) => `<label class="os-row"><input type="checkbox" data-in="vb${i}" checked>
       <span class="os-ic">${I.computerIcon((prof.profiles[p.profile] || {}).os || 'other')}</span>
-      <span class="os-tx"><b>${esc(p.name)}</b><span class="hint">${esc(p.profile)} · ${fmtRam(p.ram || 0)} · ${p.cpus} CPU · ${p.disks.length} disk${p.warnings.length ? ' · ⚠︎ ' + esc(p.warnings[0]) : ''}</span></span></label>`).join('')}</div>`;
+      <span class="os-tx"><b data-notr>${esc(p.name)}</b><span class="hint"><span>${esc(p.profile)} · ${fmtRam(p.ram || 0)} · ${p.cpus} CPU · ${p.disks.length} disk</span>${p.warnings.length ? ` · ⚠︎ <span>${esc(p.warnings[0])}</span>` : ''}</span></span></label>`).join('')}</div>`;
     const r = await dialog({ icon: 'vm', title: `${list.length} VirtualBox sanal makinesi bulundu`, text: 'Seçtikleriniz RetroVM\'e eklenir. Diskler kopyalanmaz, olduğu yerde kullanılır.', html,
       buttons: [{ label: auto ? 'Şimdi değil' : 'Vazgeç', value: 'no', cancel: true }, { label: 'İçe Aktar', value: 'ok', default: true }] });
     if (auto) settings = await api.setSettings({ vboxSeen: [...new Set([...(settings.vboxSeen || []), ...list.map((p) => p.source)])] });
@@ -732,7 +733,9 @@
           <div class="group"><span class="legend">Paylaşılan klasörler</span><table class="mini-table"><thead><tr><th>Klasör</th><th>Ad</th><th>Salt okunur</th><th></th></tr></thead><tbody>
           ${vm.sharing.folders.map((f, i) => `<tr><td>${esc(f.path)}</td><td><input data-k="sharing.folders.${i}.tag" value="${esc(f.tag)}"></td><td><input type="checkbox" data-k="sharing.folders.${i}.readonly" ${f.readonly ? 'checked' : ''}></td><td><a href="#" data-act="delfolder" data-i="${i}">sil</a></td></tr>`).join('')}
           </tbody></table><div class="row"><button class="btn" data-act="addfolder">Klasör ekle…</button></div>
-          <div class="hint">Misafirde paylaşımlar <b>\\\\10.0.2.100\\DavWWWRoot</b> (Windows) veya <b>dav://10.0.2.100/</b> (Linux) adresindedir. En kolayı: VM penceresinde CD/ISO → <b>Misafir Eklentilerini Tak</b>; kurulum Z: sürücüsünü otomatik bağlar ve panoyu açar. Sürükle-bırak ile gönderilen dosyalar “Gelen Dosyalar” paylaşımına düşer.</div></div>` },
+          <div class="hint">Misafirde paylaşımlar Windows’ta \\\\10.0.2.100\\DavWWWRoot, Linux’ta dav://10.0.2.100/ adresindedir.</div>
+          <div class="hint">En kolayı: VM penceresinde CD/ISO → Misafir Eklentilerini Tak. Kurulum Z: sürücüsünü otomatik bağlar ve panoyu açar.</div>
+          <div class="hint">Sürükle-bırak ile gönderilen dosyalar “Gelen Dosyalar” paylaşımına düşer.</div></div>` },
       { label: 'Zamanlama', render: () => {
         const DAYS = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
         const ACT = [['start', 'Başlat'], ['acpi', 'Kapat (sinyal)'], ['save', 'Durumu kaydet'], ['off', 'Fişi çek']];
@@ -743,7 +746,7 @@
             <td><select class="field" style="width:140px" data-k="schedule.rules.${i}.action">${ACT.map(([v, n]) => `<option value="${v}" ${r.action === v ? 'selected' : ''}>${n}</option>`).join('')}</select></td>
             <td><a href="#" data-act="delrule" data-i="${i}">sil</a></td></tr>`).join('') || '<tr><td colspan="4" class="hint">Henüz kural yok.</td></tr>'}
           </tbody></table><div class="row"><button class="btn" data-act="addrule">Kural ekle</button><span class="hint">Örn: hafta içi 09:00 başlat, 18:00 kapat</span></div></div>
-          <div class="hint">Zamanlama RetroVM açıkken çalışır. Tercihler'den “Oturum açılınca RetroVM'i başlat”ı açabilirsiniz.${vm.encrypted ? ' Şifreli makineler parola gerektirdiği için zamanlanmış olarak başlatılamaz.' : ''}</div>`;
+          <div class="hint">Zamanlama RetroVM açıkken çalışır. Tercihler'den “Oturum açılınca RetroVM'i başlat”ı açabilirsiniz.</div>${vm.encrypted ? '<div class="hint">Şifreli makineler parola gerektirdiği için zamanlanmış olarak başlatılamaz.</div>' : ''}`;
       } },
       { label: 'Gelişmiş', render: () => `<div class="row" style="align-items:flex-start"><label>Ek QEMU argümanları:</label><textarea class="field" data-k="extraArgs" rows="3" style="width:330px;font-family:Consolas,monospace">${esc(vm.extraArgs || '')}</textarea></div>
           <div class="hint" style="margin:6px 0">Oluşturulan QEMU komutu (salt okunur):</div><div class="cmd-box" id="cmdBox">yükleniyor…</div>`,

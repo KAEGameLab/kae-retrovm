@@ -175,7 +175,7 @@ const handle = (ch, fn) => ipcMain.handle(ch, async (e, ...args) => {
 });
 
 handle('host:info', async () => ({
-  ...host.hostSummary(), locale: (app.getPreferredSystemLanguages && app.getPreferredSystemLanguages()[0]) || app.getSystemLocale(), accel: env.accelLabel, accelHint: env.accelHint || null, qemu: !!env.qemuDir,
+  ...host.hostSummary(), version: app.getVersion(), locale: (app.getPreferredSystemLanguages && app.getPreferredSystemLanguages()[0]) || app.getSystemLocale(), accel: env.accelLabel, accelHint: env.accelHint || null, qemu: !!env.qemuDir,
   freeDisk: await host.freeDiskGB(app.getPath('userData')), swtpm: !!env.swtpm,
 }));
 handle('profiles', () => ({ families: OS_FAMILIES, profiles: PROFILES }));

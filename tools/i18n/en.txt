@@ -1,0 +1,661 @@
+— None —
+Imports .retrovm / .ova / .ovf
+Exports as a .retrovm package or OVA
+There is no virtual machine named “{a}”.
+“{a}” matches more than one machine: {b}
+“{a}” is running (headless).
+“{a}” is not running.
+“{a}” is resuming.
+Export “{a}”
+Exporting “{a}”
+“{a}” paused.
+State of “{a}” saved.
+Remove “{a}”?
+“{a}” shut down.
+“{a}” powered off.
+Shut down “{a}”?
+Shutdown signal sent to “{a}”.
+Move “{a}” where?
+“{a}” created ({b}).
+Password for “{a}”:
+“{a}” is encrypted
+(grows dynamically)
+(on an encrypted machine the password is asked or RETROVM_PAROLA is used)
+[--ram MB] [--cpu N] [--disk GB] [--iso file]
+{a} — Snapshots
+{a} — Settings
+{a} — RetroVM
+{a} · {b} · {c} CPU · {d} disk
+{a} · {b} CPU · {c} · {d}
+{a} [{b}] — RetroVM
+{a} could not be imported
+Starting {a}…
+{a} Info
+{a} cores
+{a} file(s) sent
+{a} plugins · GitHub “retrovm-eklenti”
+{a} GB available · Acceleration: {b}
+{a} GB new {b}
+No download address found for {a}
+Downloading {a}…
+Stop and save {a} recording
+{a} Copy
+{a} items
+{a} virtual CPU
+{a} virtual machines running
+{a} virtual machines running · {b} memory in total
+{a}, Running
+{a}, Paused
+{a}, Off
+{a}, Saved
+{a}% · {b} / {c} MB
+⇣ Download a free OS…
+◀ Back
+● {a} recording {b}
+● Current state
+⚠︎ No hardware acceleration: the VM may run slowly.
+⚠︎ If you forget the password, the data on the disk cannot be recovered. Encrypted machines cannot be cloned or exported.
+✓ Secure Boot and TPM 2.0 are enabled automatically for Windows 11 (swtpm is not available on this computer, TPM will be skipped).
+✓ Secure Boot and TPM 2.0 are enabled automatically for Windows 11.
+🔒 Encrypt the disk with a password (qcow2 + LUKS)
+Open
+Name
+NAME
+Name required.
+Name and System
+Name:
+Sort by Name
+Network
+Network adapter:
+Network:
+Take
+Host: {a} · {b} cores · {c}
+This computer has {a} of memory and {b} cores. Recommended values are selected.
+In the main window, add devices from VM → Settings → USB.
+Host port
+Motherboard
+Turns off immediately; unsaved data may be lost.
+Turns off immediately. Unsaved data may be lost.
+Snapshot
+Click a VM icon to see its snapshot tree.
+Take snapshot
+Could not take snapshot
+All disks must be qcow2 for snapshots.
+A snapshot is a copy of the machine as it is right now. Take one before trying something, and go back if something goes wrong.
+Snapshots
+Snapshots
+Snapshots require the disk to be in qcow2 format.
+Snapshots…
+Apple’s license allows macOS virtual machines only on Apple hardware.
+Tool
+From the toolbar you can pause, reset, insert a CD, change the scale and turn on the CRT effect.
+Tools
+You can also control a machine that is open in the app (shut down, save, pause…).
+Could not apply
+In Settings → Sharing you can open folders from your computer to the virtual machine. In the guest they appear at \\\\10.0.2.100\\DavWWWRoot.
+In Settings → Schedule you can start and stop a machine on certain days and times.
+Settings too large (256 KB at most).
+Settings…
+Details
+The details were written to the log. You can report the problem on GitHub if you like; nothing is sent without your approval.
+Detailed guide: docs/EKLENTI.md in the repository
+Connection:
+Not connected
+Show balloon help
+Show/Hide Balloon Help
+Getting Started
+Start
+Type “Turn Windows features on or off” in the Start menu.
+Memory
+MEMORY
+Memory (MB):
+Memory (RAM)
+Memory and processor
+Memory and Processor
+Memory may not be enough
+Memory:
+Memory: {a} MB / {b} MB
+BIOS (legacy)
+Turn on Intel VT-x / AMD-V in the BIOS.
+If virtualization (Intel VT-x / AMD-V) is off in the BIOS, turn it on.
+Format
+Format:
+Can show notification windows
+Get Info
+It is like pressing the computer’s reset button; unsaved data is lost.
+VirtualBox machines on your computer are found automatically. You can add them at any time with File → Import from VirtualBox.
+Unknown operation
+Unknown operating system
+Unknown command: {a}
+Details of a machine
+Start a virtual machine; live graphs will appear here.
+Empty
+No free VNC port
+Size:
+There are no VirtualBox VMs to import on this computer. If your .vbox file is elsewhere, you can import it as .ova with “Import Virtual Machine”.
+No plugins in this section. To publish your own plugin, see the “How to make a plugin?” button.
+This file is not a RetroVM package.
+This plugin has no published release.
+This cannot be undone.
+This action requires the “{a}” permission.
+This Macintosh (68k) model needs your own Quadra 800 ROM file.\nChoose it in Settings → System → Macintosh ROM.
+This Macintosh model needs a ROM file (Settings → System → ROM).
+This architecture cannot use hardware acceleration; it will run with software emulation (TCG).
+QEMU not found for this architecture: {a}
+This virtual machine is already running in another RetroVM window or on the command line.
+This virtual machine’s disk is encrypted; a password is needed to start it.
+This virtual machine’s disk is encrypted; a password is required.
+Drag and drop is off for this VM (Settings → Sharing).
+This VM has VirtualBox snapshots; the base disk will be used (snapshots are not imported).
+Zoom
+Cyan
+CD/DVD (ISO):
+CD/ISO
+Cirrus Logic (Win95/98)
+Sat
+CRT effect (scanlines)
+Fri
+A running machine cannot be exported.
+No virtual machines running
+Together with the running virtual machines, {a} of memory will be needed; this computer has {b}. The computer may slow down.
+You can attach devices from the USB menu in the running VM’s toolbar. Here, choose the devices to attach automatically at every start.
+Running
+Wed
+cores
+Kernel (-kernel):
+Quit
+Eject
+Quit
+Install on quit
+Very light (300 MB), server
+Trash
+Move to Trash
+Checkerboard
+Collapse
+Storage
+Pattern
+Export…
+Could not export
+Exported: {a}
+Export complete
+Shut down the virtual machine before exporting.
+Other
+Other / Unknown
+Other Linux
+Language and accessibility
+Language:
+Languages
+Disk
+Disk (read / write)
+Converting disk {a}/{b}
+Disk not found: {a}
+Disk files stay in the folder.
+Disk file not found:\n{a}
+Could not convert disk: {a}
+Add disk…
+Disk images
+Import Disk…
+Could not create disk: {a}
+Disk encryption
+No disk (live CD / own OS)
+Disk:
+Floppy (A:):
+Boot from floppy
+Enter the password to unlock the disk.
+Hardware acceleration
+Hardware acceleration is off
+How to Turn On Hardware Acceleration?
+No hardware acceleration: the VM may run slowly.
+DOS / Retro
+DOS games and old programs
+Sound Blaster 16, Cirrus graphics and a floppy drive are ready for old systems like DOS and Windows 98.
+File
+File required.
+Could not send the file
+Install Plugin from File…
+Install from file…
+If you drag files onto the virtual machine window, they are copied to the “Incoming Files” share.
+Conversion failed: {a}
+Pause
+Paused
+Pauses / resumes
+STATE
+Could not save state: {a}
+State:
+Sort by State
+Save their states and quit
+Saves the state and turns off
+Save state
+Save state: the machine is frozen as it is and continues later where it left off.
+Plain
+Fix
+Fixes
+Edit
+Extra QEMU arguments:
+Plugin name (ad) is missing.
+Invalid plugin ID (lowercase letters, digits, dot, hyphen; 3–64 characters).
+Could not install the plugin
+Plugin Store
+Plugin Store…
+How to make a plugin?
+Plugin package too large (50 MB at most).
+Plugin package too large.
+Could not read eklenti.json.
+Plugins
+Plugins and the store
+Plugins add new themes, operating system profiles, language packs, tools and interface fixes.
+Search plugins…
+Update plugin
+Display
+Take screenshot (PNG)
+Screenshot saved
+Screenshots and recording
+The screen is not ready yet.
+Graphics card:
+To see the screen, double-click its icon in the RetroVM app.
+Starts headless (no display); Ctrl+C sends a shutdown signal
+Choose a password of at least 6 characters.
+Easiest: in the VM window choose CD/ISO → Insert Guest Additions. Setup maps the Z: drive automatically and turns on the clipboard.
+Newest (max)
+Label
+Label:
+Label…
+Sort by Label
+Activity Monitor
+yes
+F10 opens the menu bar; move with the arrow keys and choose with Enter. Use Tab to move between buttons.
+Mouse captured · press Right Ctrl to release
+Add filter
+Pulling the plug…
+Pull the plug
+Pulls the plug (turns off immediately)
+Wait for GDB (-S)
+GDB server
+Give a valid --sistem. For a list: retrovm profiller
+Invalid repository name
+Invalid file path
+Invalid plugin ID
+Invalid eklenti.json
+Incoming Files
+Advanced
+Developer:
+General
+Generic 64-bit
+Undo
+GIF
+Start GIF recording (20 s at most)
+GitHub request limit reached; try again in a few minutes.
+Report on GitHub
+A pre-filled issue page opens on GitHub. You can see and edit the content before sending; your home folder and user name are hidden.
+Sky
+View
+Browse…
+Gray
+Update
+The update was downloaded. Restart and install now? (Shut down any running VMs first.)
+Days
+Show log
+Last lines of the log:
+Unsafe file path: {a}
+Error:
+no
+Preparing…
+Target file required.
+No snapshots yet. While the VM is running, use the “Snapshot” button on the toolbar.
+No rules yet.
+No virtual machines yet. To create one: retrovm olustur "Name" --sistem Ubuntu
+Send a shutdown signal to all
+Pull the plug on all
+Anyone can publish a plugin: package eklenti.json and your files as .rvplugin, publish it as a release in a public GitHub repository and add the “retrovm-eklenti” topic to the repository. It appears in the store automatically.
+Acceleration: {a} · TPM: {b}
+IMG (raw)
+ISA PC (very old)
+If you have no ISO file, you can download the latest Ubuntu, Debian, Fedora, Alpine, FreeBSD and FreeDOS with “Download a free OS”.
+ISO file
+ISO file not found:\n{a}\nChoose a new ISO in Settings → Storage.
+ISO Library
+Choose and insert ISO…
+No ISO selected
+Grid
+i440FX (classic)
+Import
+Could not import
+Imported: “{a}” ({b})
+Import and export
+The two password fields must match.
+Next ▶
+Download
+Could not download
+Downloading…
+Download failed
+Download failed: HTTP {a}
+Download failed.
+Download page
+English command names also work: list, info, start, shutdown, poweroff, save, pause, resume, create, export, import.
+Can connect to the Internet
+Requested permissions
+Action
+Operation failed
+Processor
+Processor model:
+Number of processors:
+Processor:
+Processor: {a}%
+Operating system
+Can add new addresses to the operating system download catalog
+The operating system is told to “shut down”; open files are saved safely.
+Choose the ISO file to install the operating system from (optional, can be inserted later).
+Operating systems
+The operating systems shut down cleanly, then RetroVM quits.
+Remove
+Off
+Shut down.
+Shut down (signal)
+Shutdown options
+Send shutdown signal
+Send shutdown signal: the operating system shuts itself down cleanly. Pull the plug: turns off immediately, unsaved data may be lost.
+Shutdown signal sent, waiting…
+Shutdown signal sent. The operating system is shutting down…
+Sends a shutdown signal (the operating system shuts down cleanly)
+Dark Platinum
+Stable, network install
+Saved
+Restoring saved state…
+Save…
+Record
+Recording did not start
+With the Record button you can save a screenshot, a video or a GIF. Files are saved in the RetroVM folder inside your Pictures and Videos folders.
+Own OS / Developer
+My Own OS
+Cut
+Red
+ID
+Classic
+Classic Mac
+Classic UNIX
+Folder
+Folder / Label:
+Add folder…
+Folder:
+Show in folder
+Move to Folder…
+No folder (desktop)
+Keyboard and accessibility
+Clone
+Clone…
+Cloning failed: {a}
+Could not clone
+command line
+Command line
+Command-line tool
+Install Command-Line Tool
+Command line:
+Copy
+Bridge (TAP)
+Bridge mode needs a TAP-Windows adapter.
+Lists the available system profiles
+Usage:
+Add rule
+Could not install
+Installed
+Installation media
+Installation Media
+Navy
+On Linux, add the user to the kvm group:
+As List
+Remove from list
+Please try again.
+No OpenCore boot loader image selected for macOS.
+macOS needs the OpenCore boot loader and an SMC key. Apple’s license allows macOS virtual machines only on Apple hardware.
+No SMC key (OSK) entered for macOS; add it in Settings → System → macOS.
+OpenCore and the SMC key must be set up for a macOS guest.
+Could not load the store (HTTP {a}).
+Anyone can publish plugins in the store. When a plugin wants to access files, the network or virtual machines, permission is asked during installation.
+Machine
+With Machine → Export you can save a machine as a .retrovm package or as an OVA that VirtualBox and VMware can open.
+The machine did not shut down within 2 minutes.
+The machine is frozen as it is; it continues later where it left off.
+When you click the machine’s screen, the keyboard and mouse go to it. Press Right Ctrl to release them.
+Desktop Background…
+Desktop and Preferences
+Desktop, the most popular Linux
+Blue
+Use an existing disk
+Microsoft documentation
+Architecture:
+Tiny desktop (250 MB)
+The Guest Additions ISO file was not found in this installation.
+Guest Additions inserted
+Insert Guest Additions
+In the guest, in the “Incoming Files” share: {a}
+In the guest, open the CD drive and start windows\\RetroVM-Kur.cmd with “Run as administrator”.
+In the guest, shares are at \\\\10.0.2.100\\DavWWWRoot on Windows and dav://10.0.2.100/ on Linux.
+In the guest, open a terminal and run linux/retrovm-kur.sh from the CD with sudo.
+Purple
+How to turn it on? (web)
+Dotted
+Notes:
+Create
+Start after creating
+Generated QEMU command (read-only):
+OpenCore image:
+Optical drive
+Optical drive:
+Shared clipboard (copy/paste)
+For a shared clipboard and automatic resolution, choose CD/ISO → Insert Guest Additions and run the setup on the CD.
+Automatic
+Automatic (system language)
+Automatic resolution (guest)
+Start RetroVM at sign-in (for schedules)
+Sign out and back in.
+No .ovf found in the OVA
+Scale:
+Scale: Fit
+Scaling:
+Select a virtual machine first
+Shut down the machine first.
+Shut down the virtual machine first
+E.g. 2222 → 22 (SSH)
+E.g. weekdays: start at 09:00, shut down at 18:00
+For example, “retrovm liste” shows the machines and “retrovm baslat” starts a machine headless.
+Summary
+No eklenti.json in the package.
+Password (again):
+Password too short
+Wrong password
+Wrong password.
+Password:
+Passwords do not match
+If you forget the password, the data on the disk cannot be recovered.
+Shared folders
+Shared folders can only be used in NAT network mode.
+Sharing
+Sharing and guest additions
+Sun
+Fit to window
+Close window
+Thu
+Pixel font
+Pixel-perfect 1x
+Pixel-perfect 2x
+Port forwarding (NAT)
+Protocol
+Mon
+qcow2 (recommended, snapshots)
+QEMU could not start (exit {a}):\n{b}
+QEMU not found
+QEMU output
+QEMU error
+A QEMU-based virtual machine manager with a retro look.
+QMP connection closed
+Could not connect to QMP
+QMP not connected
+Color
+Picture…
+The latest version is downloaded from the official servers and saved in the Documents\\RetroVM\\ISO folder.
+Retro
+Retro sound effects
+RetroVM {a} is out
+RetroVM {a} is ready
+Start this machine automatically when RetroVM opens
+RetroVM ran into an unexpected error.
+About RetroVM
+RetroVM package (.retrovm)
+The QEMU folder in the RetroVM package seems to be missing. Try reinstalling the app.
+RetroVM Help
+Time
+Hard disk
+Hard Disk
+Right Ctrl
+Right Ctrl: release keyboard
+Tue
+Read-only
+Virtual disks
+The virtual disks are deleted too.
+Virtual machine
+Virtual machine name required. For a list: retrovm liste
+Could not start the virtual machine
+The virtual machine stopped unexpectedly
+Virtual machine not found
+Virtual machine stopped
+Import Virtual Machine (.retrovm / .ova)…
+Importing virtual machine
+The virtual machine has shut down
+Could not create the virtual machine
+Virtual machine packages
+Virtual machine window
+Reset the virtual machine?
+The virtual machine is encrypted
+Virtual Machines
+Can start, pause and shut down virtual machines
+Can see the names, states and settings of virtual machines
+Give your virtual machine a name
+What do you want to do with the virtual machine?
+Clone virtual machine
+Yellow
+Page
+Choose…
+The ones you choose are added to RetroVM. Disks are not copied; they are used where they are.
+Serial console window
+Sound
+Sound plays directly through your computer’s speakers.
+Sound card:
+Reset
+Fit
+The wizard asks, in order, for the name and system, memory, disk and installation media. Recommended values for the system you choose are filled in.
+remove
+Delete
+As Icons
+Move between icons with the arrow keys; Enter starts the machine. Ctrl+N new machine, Ctrl+M Activity Monitor, Ctrl+W closes the window.
+System
+SYSTEM
+System:
+SMC key (OSK):
+Last 90 seconds
+They continue later where they left off (VMs with non-qcow2 disks are shut down).
+Report a problem
+Report a Problem…
+Standard format; disks are converted to VMDK.
+Standard VGA
+Drive empty
+Send files by drag and drop
+Files sent by drag and drop land in the “Incoming Files” share.
+Version {a}
+Version:
+No .rvplugin file found in the release.
+Shows the version
+swtpm not found: starting without TPM. For installing Windows 11, RetroVM suggests the method that skips the TPM check.
+Encryption can only be used with qcow2 disks.
+Encrypted
+Encrypted machines need a password, so they cannot be started on a schedule.
+Scheduled start skipped because the machine is encrypted (a password is needed).
+Encrypted virtual machines cannot be exported.
+Encrypted virtual machines cannot be cloned.
+Not now
+Current status: {a}
+Could not insert
+Inserted: {a}
+Full screen
+OK
+Press OK and restart the computer.
+No USB devices defined
+Move
+The portable version cannot update itself; you can get the new version from the download page.
+Theme
+Theme and Desktop…
+Themes
+Themes, operating system profiles, languages and tools
+Preferences…
+In Preferences you can enlarge the text and turn on the high-contrast theme and balloon help.
+Orange
+Keys
+All settings and disks in one file; opens with a double-click in another RetroVM.
+All files
+Delete with all files
+Shows all virtual machines and their states
+All
+Select All
+Types:
+Ubuntu, Debian, Fedora, Alpine, FreeBSD, FreeDOS…
+Could not prepare UEFI variables: {a}
+UEFI firmware not found ({a}); BIOS will be tried.
+USB settings…
+USB devices
+Download a free operating system
+Vendor ID
+Product ID
+Firmware
+Firmware:
+available
+Cancel
+And choose the operating system you will install.
+Bus
+Video
+Video memory (MB):
+Start video recording (WebM)
+VirtIO (Linux, automatic resolution)
+No VirtualBox virtual machines found
+Import from VirtualBox…
+VM not found
+The VM works but will be very slow. To turn on acceleration:
+VM is not running
+VM port
+Accent:
+Secure Boot and TPM 2.0 are enabled automatically for Windows 11.
+Windows key
+To send combinations such as the Windows key or Alt+Tab, use the “Keys” menu.
+On Windows, “Windows Hypervisor Platform” must be on for virtual machines to run fast.
+On Windows, USB passthrough may need the WinUSB driver for the device.
+Paste
+Help
+With Help → Install Command-Line Tool you can use the “retrovm” command.
+Search help…
+Text size:
+Open a new Command Prompt / PowerShell window and type “retrovm yardim”.
+Create a new virtual disk or use an existing disk.
+For a new virtual machine, double-click the “New VM” icon on the desktop or choose File → New Virtual Machine.
+Create a new disk
+New folder
+New Folder
+You can encrypt the disk with a password when creating a new machine. The machine asks for the password every time it starts.
+New Virtual Machine
+New Virtual Machine…
+New technologies, GNOME
+New VM
+Restart
+Green
+Green phosphor
+Start anyway
+not available
+None
+None (TCG)
+Chipset:
+Loading…
+Installed
+High contrast
+Schedule
+Schedules work while RetroVM is open. You can turn on “Start RetroVM at sign-in” in Preferences.
+Schedules work while RetroVM is open. In Preferences you can make RetroVM start when you sign in.
+Scheduled action failed: {a}
+Scheduled actions
+No ISO found in the zip

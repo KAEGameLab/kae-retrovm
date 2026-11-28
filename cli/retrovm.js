@@ -12,9 +12,40 @@ const { PROFILES } = require('../src/profiles');
 const portability = require('../src/portability');
 
 const VERSION = (() => { try { return require('../package.json').version; } catch { return '?'; } })();
+
+// ---- Çeviri: arayüzle aynı dil dosyaları (renderer/i18n/<dil>.json), kaynak dil Türkçe ----
+let DICT = new Map(); let PATTERNS = [];
+function loadLang() {
+  let code = process.env.RETROVM_DIL;
+  if (!code) { try { const st = JSON.parse(fs.readFileSync(path.join(userDataDir(), 'ayarlar.json'), 'utf8')); if (st.lang && st.lang !== 'auto') code = st.lang; } catch { /* yok */ } }
+  if (!code) {
+    const loc = (process.env.LC_ALL || process.env.LC_MESSAGES || process.env.LANG || Intl.DateTimeFormat().resolvedOptions().locale || 'tr').replace('_', '-').split('.')[0];
+    const map = { 'zh-TW': 'zh-TW', 'zh-HK': 'zh-TW', 'pt-BR': 'pt-BR', 'pt-PT': 'pt-BR', nn: 'nb', no: 'nb' };
+    code = map[loc] || map[loc.split('-')[0]] || (/^zh/.test(loc) ? 'zh-CN' : loc.split('-')[0]);
+  }
+  if (code === 'tr') return;
+  let dict = {};
+  try { dict = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'renderer', 'i18n', `${code}.json`), 'utf8')); }
+  catch { try { dict = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'renderer', 'i18n', 'en.json'), 'utf8')); } catch { return; } }
+  for (const [k, v] of Object.entries(dict)) {
+    if (k.startsWith('_') || typeof v !== 'string') continue;
+    if (/\{\w+\}/.test(k)) { const keys = []; const re = new RegExp('^' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\\\{(\w+)\\\}/g, (m, x) => { keys.push(x); return '([\\s\\S]+?)'; }) + '$'); PATTERNS.push({ re, keys, v }); }
+    else DICT.set(k, v);
+  }
+}
+const fill = (s, vars) => s.replace(/\{(\w+)\}/g, (m, k) => (vars && vars[k] !== undefined ? vars[k] : m));
+/** t('“{a}” çalışmıyor.', { a: ad }) */
+function t(src, vars) { const d = DICT.get(src); return fill(d !== undefined ? d : src, vars); }
+/** Arka uçtan gelen (Türkçe) mesajları çevir */
+function tm(msg) {
+  const s = String(msg); if (DICT.has(s)) return DICT.get(s);
+  for (const p of PATTERNS) { const m = s.match(p.re); if (m) { const v = {}; p.keys.forEach((k, i) => { v[k] = m[i + 1]; }); return fill(p.v, v); } }
+  return s;
+}
+
 const out = (s = '') => process.stdout.write(s + '\n');
-const fail = (msg, code = 1) => { process.stderr.write(`Hata: ${msg}\n`); process.exit(code); };
-const STATE_TR = { off: 'Kapalı', running: 'Çalışıyor', saved: 'Kaydedildi', paused: 'Duraklatıldı' };
+const fail = (msg, code = 1) => { process.stderr.write(`${t('Hata:')} ${tm(msg)}\n`); process.exit(code); };
+const STATE = () => ({ off: t('Kapalı'), running: t('Çalışıyor'), saved: t('Kaydedildi'), paused: t('Duraklatıldı') });
 
 function userDataDir() {
   if (process.platform === 'win32') return path.join(process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), 'RetroVM');
@@ -43,7 +74,7 @@ async function setup() {
 }
 
 function findVM(store, key) {
-  if (!key) fail('Sanal makine adı gerekli. Liste için: retrovm liste');
+  if (!key) fail(t('Sanal makine adı gerekli. Liste için: retrovm liste'));
   const all = store.list();
   // Türkçe I/ı ve İ/i farkı yüzünden "CLI" ile "cli" eşleşsin diye normalleştir
   const norm = (s) => String(s).toLocaleLowerCase('tr').replace(/ı/g, 'i').normalize('NFC');
@@ -51,8 +82,8 @@ function findVM(store, key) {
   const hit = all.find((v) => v.id === key) || all.find((v) => norm(v.name) === k) || all.filter((v) => v.id.startsWith(key) || norm(v.name).startsWith(k));
   if (Array.isArray(hit)) {
     if (hit.length === 1) return hit[0];
-    if (hit.length > 1) fail(`“${key}” birden fazla makineyle eşleşiyor: ${hit.map((v) => v.name).join(', ')}`);
-    fail(`“${key}” adında sanal makine yok.`);
+    if (hit.length > 1) fail(t('“{a}” birden fazla makineyle eşleşiyor: {b}', { a: key, b: hit.map((v) => v.name).join(', ') }));
+    fail(t('“{a}” adında sanal makine yok.', { a: key }));
   }
   return hit;
 }
@@ -74,31 +105,35 @@ const parseFlags = (args) => {
   return { flags, pos };
 };
 
-const HELP = `RetroVM ${VERSION} — komut satırı (by KAE Labs)
-
-Kullanım: retrovm <komut> [seçenekler]
-
-  liste                              Tüm sanal makineleri ve durumlarını gösterir
-  bilgi <ad>                         Bir makinenin ayrıntıları
-  baslat <ad> [--parola-dosyasi f]   Ekransız (görüntüsüz) başlatır; Ctrl+C kapatma sinyali gönderir
-                                     (şifreli makinede parola sorulur ya da RETROVM_PAROLA kullanılır)
-  kapat <ad> [--bekle]               Kapatma sinyali gönderir (işletim sistemi düzgün kapanır)
-  durdur <ad>                        Fişi çeker (anında kapatır)
-  kaydet <ad>                        Durumu kaydedip kapatır
-  duraklat <ad> | devam <ad>         Duraklatır / devam ettirir
-  olustur <ad> --sistem <profil> [--ram MB] [--cpu N] [--disk GB] [--iso dosya]
-  disa-aktar <ad> <dosya> [--ova]    .retrovm paketi ya da OVA olarak dışa aktarır
-  ice-aktar <dosya>                  .retrovm / .ova / .ovf içe aktarır
-  profiller                          Kullanılabilir sistem profillerini listeler
-  surum                              Sürümü gösterir
-
-Örnek:  retrovm baslat "Windows 11"
-Arayüzden açık bir makineyi kontrol etmek de mümkündür (kapat, kaydet, duraklat…).`;
+function help() {
+  const rows = [
+    ['liste', t('Tüm sanal makineleri ve durumlarını gösterir')],
+    ['bilgi <ad>', t('Bir makinenin ayrıntıları')],
+    ['baslat <ad> [--parola-dosyasi f]', t('Ekransız (görüntüsüz) başlatır; Ctrl+C kapatma sinyali gönderir')],
+    ['', t('(şifreli makinede parola sorulur ya da RETROVM_PAROLA kullanılır)')],
+    ['kapat <ad> [--bekle]', t('Kapatma sinyali gönderir (işletim sistemi düzgün kapanır)')],
+    ['durdur <ad>', t('Fişi çeker (anında kapatır)')],
+    ['kaydet <ad>', t('Durumu kaydedip kapatır')],
+    ['duraklat <ad> | devam <ad>', t('Duraklatır / devam ettirir')],
+    ['olustur <ad> --sistem <profil>', t('[--ram MB] [--cpu N] [--disk GB] [--iso dosya]')],
+    ['disa-aktar <ad> <dosya> [--ova]', t('.retrovm paketi ya da OVA olarak dışa aktarır')],
+    ['ice-aktar <dosya>', t('.retrovm / .ova / .ovf içe aktarır')],
+    ['profiller', t('Kullanılabilir sistem profillerini listeler')],
+    ['surum', t('Sürümü gösterir')],
+  ];
+  return [`RetroVM ${VERSION} — ${t('komut satırı')} (by KAE Labs)`, '', `${t('Kullanım:')} retrovm <komut> [seçenekler]`, '',
+    ...rows.map(([c, d]) => `  ${pad(c, 34)} ${d}`), '', `${t('Örnek:')}  retrovm baslat "Windows 11"`,
+    t('Arayüzden açık bir makineyi kontrol etmek de mümkündür (kapat, kaydet, duraklat…).'),
+    t('İngilizce komut adları da çalışır: list, info, start, shutdown, poweroff, save, pause, resume, create, export, import.')].join('\n');
+}
+const ALIASES = { list: 'liste', ls: 'liste', info: 'bilgi', start: 'baslat', shutdown: 'kapat', poweroff: 'durdur', stop: 'durdur', save: 'kaydet', pause: 'duraklat', resume: 'devam', create: 'olustur', export: 'disa-aktar', import: 'ice-aktar', profiles: 'profiller', version: 'surum' };
 
 async function main(argv) {
-  const [cmd, ...rest] = argv;
+  loadLang();
+  let [cmd, ...rest] = argv;
+  cmd = ALIASES[cmd] || cmd;
   const { flags, pos } = parseFlags(rest);
-  if (!cmd || ['yardim', 'yardım', 'help', '--help', '-h'].includes(cmd)) return out(HELP);
+  if (!cmd || ['yardim', 'yardım', 'help', '--help', '-h'].includes(cmd)) return out(help());
   if (['surum', 'sürüm', '--version', '-v'].includes(cmd)) return out(`RetroVM ${VERSION}`);
   if (cmd === 'profiller') { for (const [n, p] of Object.entries(PROFILES)) out(`${pad(n, 30)} ${p.arch}`); return; }
 
@@ -107,17 +142,18 @@ async function main(argv) {
   switch (cmd) {
     case 'liste': case 'ls': {
       const vms = store.list();
-      if (!vms.length) return out('Henüz sanal makine yok. Oluşturmak için: retrovm olustur "Adı" --sistem Ubuntu');
-      out(`${pad('AD', 26)}${pad('SİSTEM', 22)}${pad('DURUM', 14)}${pad('BELLEK', 10)}CPU`);
-      for (const v of vms) out(`${pad(v.name, 26)}${pad(v.version || '', 22)}${pad(STATE_TR[stateOf(quick, v)], 14)}${pad(v.ram + ' MB', 10)}${v.cpus}`);
+      if (!vms.length) return out(t('Henüz sanal makine yok. Oluşturmak için: retrovm olustur "Adı" --sistem Ubuntu'));
+      out(`${pad(t('AD'), 26)}${pad(t('SİSTEM'), 22)}${pad(t('DURUM'), 14)}${pad(t('BELLEK'), 10)}CPU`);
+      for (const v of vms) out(`${pad(v.name, 26)}${pad(v.version || '', 22)}${pad(STATE()[stateOf(quick, v)], 14)}${pad(v.ram + ' MB', 10)}${v.cpus}`);
       return;
     }
     case 'bilgi': {
       const v = findVM(store, pos[0]);
-      out(`Ad          : ${v.name}\nKimlik      : ${v.id}\nSistem      : ${v.version} (${v.arch})\nDurum       : ${STATE_TR[stateOf(quick, v)]}`);
-      out(`Bellek      : ${v.ram} MB\nİşlemci     : ${v.cpus}\nÜrün yaz.   : ${v.firmware}${v.secureBoot ? ' + Secure Boot' : ''}${v.tpm ? ' + TPM' : ''}`);
-      (v.disks || []).forEach((d, i) => out(`Disk ${i}      : ${d.path} (${d.format})`));
-      out(`ISO         : ${v.iso || '—'}\nŞifreli     : ${v.encrypted ? 'evet' : 'hayır'}\nKlasör      : ${store.dirOf(v.id)}`);
+      const L = (k, val) => out(`${pad(t(k), 16)}: ${val}`);
+      L('Ad', v.name); L('Kimlik', v.id); L('Sistem', `${v.version} (${v.arch})`); L('Durum', STATE()[stateOf(quick, v)]);
+      L('Bellek', `${v.ram} MB`); L('İşlemci', v.cpus); L('Ürün yazılımı', `${v.firmware}${v.secureBoot ? ' + Secure Boot' : ''}${v.tpm ? ' + TPM' : ''}`);
+      (v.disks || []).forEach((d, i) => out(`${pad(`Disk ${i}`, 16)}: ${d.path} (${d.format})`));
+      L('ISO', v.iso || '—'); L('Şifreli', v.encrypted ? t('evet') : t('hayır')); L('Klasör', store.dirOf(v.id));
       return;
     }
     case 'baslat': case 'başlat': {
@@ -125,59 +161,59 @@ async function main(argv) {
       const runner = await lazyRunner();
       let password;
       if (v.encrypted) {
-        password = process.env.RETROVM_PAROLA || (flags['parola-dosyasi'] ? fs.readFileSync(flags['parola-dosyasi'], 'utf8').trim() : await askHidden(`“${v.name}” parolası: `));
+        password = process.env.RETROVM_PAROLA || (flags['parola-dosyasi'] ? fs.readFileSync(flags['parola-dosyasi'], 'utf8').trim() : await askHidden(t('“{a}” parolası: ', { a: v.name })));
       }
       const info = await runner.start(v, { password });
-      out(`“${v.name}” çalışıyor (ekransız).`);
-      (info.notes || []).forEach((n) => out(`  ⚠ ${n}`));
-      out('Ekranı görmek için RetroVM arayüzünde simgesine çift tıklayın.');
-      out('Ctrl+C: kapatma sinyali gönder · iki kez Ctrl+C: fişi çek');
+      out(t('“{a}” çalışıyor (ekransız).', { a: v.name }));
+      (info.notes || []).forEach((n) => out(`  ⚠ ${tm(n)}`));
+      out(t('Ekranı görmek için RetroVM arayüzünde simgesine çift tıklayın.'));
+      out(t('Ctrl+C: kapatma sinyali gönder · iki kez Ctrl+C: fişi çek'));
       let presses = 0;
       process.on('SIGINT', async () => {
         presses++;
-        if (presses === 1) { out('\nKapatma sinyali gönderildi, bekleniyor…'); try { await runner.acpiShutdown(v.id); } catch { /* yoksay */ } }
-        else { out('Fiş çekiliyor…'); await runner.powerOff(v.id); }
+        if (presses === 1) { out('\n' + t('Kapatma sinyali gönderildi, bekleniyor…')); try { await runner.acpiShutdown(v.id); } catch { /* yoksay */ } }
+        else { out(t('Fiş çekiliyor…')); await runner.powerOff(v.id); }
       });
       await new Promise((resolve) => runner.on('state', (s) => { if (s.id === v.id && (s.state === 'off' || s.state === 'saved')) { if (s.error) process.stderr.write(s.error + '\n'); resolve(); } }));
-      out(`“${v.name}” kapandı.`);
+      out(t('“{a}” kapandı.', { a: v.name }));
       return;
     }
     case 'kapat': {
       const v = findVM(store, pos[0]);
-      if (!quick.isRunning(v.id)) fail(`“${v.name}” çalışmıyor.`);
+      if (!quick.isRunning(v.id)) fail(t('“{a}” çalışmıyor.', { a: v.name }));
       await quick.acpiShutdown(v.id);
-      out(`“${v.name}” makinesine kapatma sinyali gönderildi.`);
+      out(t('“{a}” makinesine kapatma sinyali gönderildi.', { a: v.name }));
       if (flags.bekle) {
         for (let i = 0; i < 240 && quick.isRunning(v.id); i++) await new Promise((r) => setTimeout(r, 500));
-        out(quick.isRunning(v.id) ? 'Makine 2 dakikada kapanmadı.' : 'Kapandı.');
+        out(quick.isRunning(v.id) ? t('Makine 2 dakikada kapanmadı.') : t('Kapandı.'));
       }
       return;
     }
-    case 'durdur': { const v = findVM(store, pos[0]); if (!quick.isRunning(v.id)) fail(`“${v.name}” çalışmıyor.`); await quick.powerOff(v.id); return out(`“${v.name}” kapatıldı.`); }
-    case 'kaydet': { const v = findVM(store, pos[0]); if (!quick.isRunning(v.id)) fail(`“${v.name}” çalışmıyor.`); await quick.saveState(v.id); return out(`“${v.name}” durumu kaydedildi.`); }
-    case 'duraklat': { const v = findVM(store, pos[0]); await quick.pause(v.id); return out(`“${v.name}” duraklatıldı.`); }
-    case 'devam': { const v = findVM(store, pos[0]); await quick.resume(v.id); return out(`“${v.name}” devam ediyor.`); }
+    case 'durdur': { const v = findVM(store, pos[0]); if (!quick.isRunning(v.id)) fail(t('“{a}” çalışmıyor.', { a: v.name })); await quick.powerOff(v.id); return out(t('“{a}” kapatıldı.', { a: v.name })); }
+    case 'kaydet': { const v = findVM(store, pos[0]); if (!quick.isRunning(v.id)) fail(t('“{a}” çalışmıyor.', { a: v.name })); await quick.saveState(v.id); return out(t('“{a}” durumu kaydedildi.', { a: v.name })); }
+    case 'duraklat': { const v = findVM(store, pos[0]); await quick.pause(v.id); return out(t('“{a}” duraklatıldı.', { a: v.name })); }
+    case 'devam': { const v = findVM(store, pos[0]); await quick.resume(v.id); return out(t('“{a}” devam ediyor.', { a: v.name })); }
     case 'olustur': case 'oluştur': {
-      const name = pos[0] || fail('Ad gerekli.');
+      const name = pos[0] || fail(t('Ad gerekli.'));
       const n = (x) => String(x).toLocaleLowerCase('tr').replace(/ı/g, 'i');
       const version = flags.sistem && Object.keys(PROFILES).find((p) => n(p) === n(flags.sistem));
-      if (!version) fail('Geçerli bir --sistem verin. Liste için: retrovm profiller');
+      if (!version) fail(t('Geçerli bir --sistem verin. Liste için: retrovm profiller'));
       const vm = await store.create({ name, version, ram: flags.ram ? +flags.ram : undefined, cpus: flags.cpu ? +flags.cpu : undefined, iso: flags.iso ? path.resolve(flags.iso) : '', disk: { size: flags.disk ? +flags.disk : PROFILES[version].disk, format: 'qcow2' } });
-      return out(`“${vm.name}” oluşturuldu (${vm.id}).`);
+      return out(t('“{a}” oluşturuldu ({b}).', { a: vm.name, b: vm.id }));
     }
     case 'disa-aktar': case 'dışa-aktar': {
-      const v = findVM(store, pos[0]); const file = pos[1] || fail('Hedef dosya gerekli.');
-      if (quick.isRunning(v.id)) fail('Önce makineyi kapatın.');
-      const progress = (p) => out(`  ${p.step}…`);
+      const v = findVM(store, pos[0]); const file = pos[1] || fail(t('Hedef dosya gerekli.'));
+      if (quick.isRunning(v.id)) fail(t('Önce makineyi kapatın.'));
+      const progress = (p) => out(`  ${tm(p.step)}…`);
       await (flags.ova ? portability.exportOVA(store, v.id, path.resolve(file), progress) : portability.exportRetroVM(store, v.id, path.resolve(file), progress));
-      return out(`Dışa aktarıldı: ${path.resolve(file)}`);
+      return out(t('Dışa aktarıldı: {a}', { a: path.resolve(file) }));
     }
     case 'ice-aktar': case 'içe-aktar': {
-      const file = path.resolve(pos[0] || fail('Dosya gerekli.'));
-      const vm = /\.retrovm$/i.test(file) ? await portability.importRetroVM(store, file) : await portability.importOVA(store, file, (p) => out(`  ${p.step}…`));
-      return out(`İçe aktarıldı: “${vm.name}” (${vm.id})`);
+      const file = path.resolve(pos[0] || fail(t('Dosya gerekli.')));
+      const vm = /\.retrovm$/i.test(file) ? await portability.importRetroVM(store, file) : await portability.importOVA(store, file, (p) => out(`  ${tm(p.step)}…`));
+      return out(t('İçe aktarıldı: “{a}” ({b})', { a: vm.name, b: vm.id }));
     }
-    default: fail(`Bilinmeyen komut: ${cmd}\n\n${HELP}`);
+    default: fail(`${t('Bilinmeyen komut: {a}', { a: cmd })}\n\n${help()}`);
   }
 }
 

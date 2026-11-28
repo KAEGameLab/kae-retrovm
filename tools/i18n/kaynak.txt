@@ -1,0 +1,661 @@
+— Yok —
+.retrovm / .ova / .ovf içe aktarır
+.retrovm paketi ya da OVA olarak dışa aktarır
+“{a}” adında sanal makine yok.
+“{a}” birden fazla makineyle eşleşiyor: {b}
+“{a}” çalışıyor (ekransız).
+“{a}” çalışmıyor.
+“{a}” devam ediyor.
+“{a}” dışa aktar
+“{a}” dışa aktarılıyor
+“{a}” duraklatıldı.
+“{a}” durumu kaydedildi.
+“{a}” kaldırılsın mı?
+“{a}” kapandı.
+“{a}” kapatıldı.
+“{a}” kapatılsın mı?
+“{a}” makinesine kapatma sinyali gönderildi.
+“{a}” nereye taşınsın?
+“{a}” oluşturuldu ({b}).
+“{a}” parolası:
+“{a}” şifreli
+(dinamik büyür)
+(şifreli makinede parola sorulur ya da RETROVM_PAROLA kullanılır)
+[--ram MB] [--cpu N] [--disk GB] [--iso dosya]
+{a} — Anlık Görüntüler
+{a} — Ayarlar
+{a} — RetroVM
+{a} · {b} · {c} CPU · {d} disk
+{a} · {b} CPU · {c} · {d}
+{a} [{b}] — RetroVM
+{a} aktarılamadı
+{a} başlatılıyor…
+{a} Bilgileri
+{a} çekirdek
+{a} dosya gönderildi
+{a} eklenti · GitHub “retrovm-eklenti”
+{a} GB kullanılabilir · Hızlandırma: {b}
+{a} GB yeni {b}
+{a} için indirme adresi bulunamadı
+{a} indiriliyor…
+{a} kaydını durdur ve kaydet
+{a} Kopyası
+{a} öğe
+{a} sanal işlemci
+{a} sanal makine çalışıyor
+{a} sanal makine çalışıyor · toplam {b} bellek
+{a}, Çalışıyor
+{a}, Duraklatıldı
+{a}, Kapalı
+{a}, Kaydedildi
+%{a} · {b} / {c} MB
+⇣ Ücretsiz OS indir…
+◀ Geri
+● {a} kaydı {b}
+● Şimdiki durum
+⚠︎ Donanım hızlandırma yok: VM yavaş çalışabilir.
+⚠︎ Parolayı unutursanız diskteki veriler kurtarılamaz. Şifreli makineler klonlanamaz ve dışa aktarılamaz.
+✓ Windows 11 için Secure Boot ve TPM 2.0 otomatik açılır (bu bilgisayarda swtpm yok, TPM atlanacak).
+✓ Windows 11 için Secure Boot ve TPM 2.0 otomatik açılır.
+🔒 Diski parolayla şifrele (qcow2 + LUKS)
+Aç
+Ad
+AD
+Ad gerekli.
+Ad ve Sistem
+Ad:
+Ada Göre Sırala
+Ağ
+Ağ kartı:
+Ağ:
+Al
+Ana makine: {a} · {b} çekirdek · {c}
+Ana makinede {a} bellek ve {b} çekirdek var. Önerilen değerler seçili.
+Ana pencerede VM → Ayarlar → USB sekmesinden cihaz ekleyin.
+Ana port
+Anakart
+Anında kapatır; kaydedilmemiş veriler kaybolabilir.
+Anında kapatır. Kaydedilmemiş veriler kaybolabilir.
+Anlık görüntü
+Anlık görüntü ağacını görmek için bir VM simgesine tıklayın.
+Anlık görüntü al
+Anlık görüntü alınamadı
+Anlık görüntü için tüm diskler qcow2 olmalı.
+Anlık görüntü, makinenin o anki halinin bir kopyasıdır. Bir şeyi denemeden önce alın, sorun olursa geri dönün.
+Anlık görüntüler
+Anlık Görüntüler
+Anlık görüntüler için diskin qcow2 biçiminde olması gerekir.
+Anlık Görüntüler…
+Apple lisansı macOS sanal makinelerine yalnızca Apple donanımında izin verir.
+Araç
+Araç çubuğundan duraklatabilir, sıfırlayabilir, CD takabilir, ölçeği değiştirebilir ve CRT efektini açabilirsiniz.
+Araçlar
+Arayüzden açık bir makineyi kontrol etmek de mümkündür (kapat, kaydet, duraklat…).
+Ayarlanamadı
+Ayarlar → Paylaşım’dan bilgisayarınızdaki klasörleri sanal makineye açabilirsiniz. Misafirde \\\\10.0.2.100\\DavWWWRoot adresinde görünürler.
+Ayarlar → Zamanlama’dan bir makineyi belirli gün ve saatlerde başlatıp kapatabilirsiniz.
+Ayarlar çok büyük (en fazla 256 KB).
+Ayarlar…
+Ayrıntılar
+Ayrıntılar günlüğe yazıldı. İsterseniz GitHub’da sorun bildirebilirsiniz; hiçbir bilgi siz onaylamadan gönderilmez.
+Ayrıntılı rehber: depodaki docs/EKLENTI.md
+Bağlantı:
+Bağlı değil
+Balon ipuçlarını göster
+Balon İpuçlarını Göster/Gizle
+Başlarken
+Başlat
+Başlat menüsünde “Windows özelliklerini aç veya kapat” yazın.
+Bellek
+BELLEK
+Bellek (MB):
+Bellek (RAM)
+Bellek ve işlemci
+Bellek ve İşlemci
+Bellek yetmeyebilir
+Bellek:
+Bellek: {a} MB / {b} MB
+BIOS (eski)
+BIOS’ta Intel VT-x / AMD-V’yi açın.
+BIOS’ta sanallaştırma (Intel VT-x / AMD-V) kapalıysa açın.
+Biçim
+Biçim:
+Bildirim penceresi gösterebilir
+Bilgi Al
+Bilgisayarın reset düğmesine basmak gibidir; kaydedilmemiş veriler kaybolur.
+Bilgisayarınızdaki VirtualBox makineleri otomatik bulunur. Dosya → VirtualBox’tan Aktar ile istediğiniz zaman ekleyebilirsiniz.
+Bilinmeyen işlem
+Bilinmeyen işletim sistemi
+Bilinmeyen komut: {a}
+Bir makinenin ayrıntıları
+Bir sanal makine başlatın; grafikler burada canlı görünecek.
+Boş
+Boş VNC portu yok
+Boyut:
+Bu bilgisayarda içe aktarılmamış VirtualBox VM'i yok. .vbox dosyanız başka bir yerdeyse “Sanal Makine İçe Aktar” ile .ova olarak aktarabilirsiniz.
+Bu bölümde eklenti yok. Kendi eklentinizi yayınlamak için “Eklenti nasıl yapılır?” düğmesine bakın.
+Bu dosya bir RetroVM paketi değil.
+Bu eklentinin yayınlanmış bir sürümü yok.
+Bu işlem geri alınamaz.
+Bu işlem için “{a}” izni gerekli.
+Bu Macintosh (68k) modeli için kendi Quadra 800 ROM dosyanız gerekli.\nAyarlar → Sistem → Macintosh ROM bölümünden seçin.
+Bu Macintosh modeli için ROM dosyası gerekli (Ayarlar → Sistem → ROM).
+Bu mimari donanım hızlandırma kullanamıyor; yazılım emülasyonu (TCG) ile çalışacak.
+Bu mimari için QEMU bulunamadı: {a}
+Bu sanal makine zaten başka bir RetroVM penceresinde veya komut satırında çalışıyor.
+Bu sanal makinenin diski şifreli; başlatmak için parola gerekir.
+Bu sanal makinenin diski şifreli; parola gerekli.
+Bu VM için sürükle-bırak kapalı (Ayarlar → Paylaşım).
+Bu VM’de VirtualBox anlık görüntüleri var; ana disk kullanılacak (anlık görüntüler aktarılmaz).
+Büyüt
+Camgöbeği
+CD/DVD (ISO):
+CD/ISO
+Cirrus Logic (Win95/98)
+Cmt
+CRT efekti (tarama çizgileri)
+Cum
+Çalışan bir makine dışa aktarılamaz.
+Çalışan sanal makine yok
+Çalışan sanal makinelerle birlikte {a} bellek gerekecek; bu bilgisayarda {b} var. Bilgisayar yavaşlayabilir.
+Çalışan VM'in araç çubuğundaki USB menüsünden cihaz takabilirsiniz. Burada her açılışta otomatik takılacak cihazları belirleyin.
+Çalışıyor
+Çar
+çekirdek
+Çekirdek (-kernel):
+Çık
+Çıkar
+Çıkış
+Çıkışta kur
+Çok hafif (300 MB), sunucu
+Çöp Kutusu
+Çöp Kutusuna At
+Dama
+Daralt
+Depolama
+Desen
+Dışa Aktar…
+Dışa aktarılamadı
+Dışa aktarıldı: {a}
+Dışa aktarma tamamlandı
+Dışa aktarmadan önce sanal makineyi kapatın.
+Diğer
+Diğer / Bilinmeyen
+Diğer Linux
+Dil ve erişilebilirlik
+Dil:
+Diller
+Disk
+Disk (okuma / yazma)
+Disk {a}/{b} dönüştürülüyor
+Disk bulunamadı: {a}
+Disk dosyaları klasörde kalır.
+Disk dosyası bulunamadı:\n{a}
+Disk dönüştürülemedi: {a}
+Disk ekle…
+Disk görüntüleri
+Disk İçe Aktar…
+Disk oluşturulamadı: {a}
+Disk şifreleme
+Disk yok (canlı CD / kendi OS)
+Disk:
+Disket (A:):
+Disketten önyükle
+Diski açmak için parolayı girin.
+Donanım hızlandırma
+Donanım hızlandırma kapalı
+Donanım Hızlandırma Nasıl Açılır?
+Donanım hızlandırma yok: VM yavaş çalışabilir.
+DOS / Retro
+DOS oyunları ve eski programlar
+DOS ve Windows 98 gibi eski sistemler için Sound Blaster 16, Cirrus ekran kartı ve disket sürücü hazırdır.
+Dosya
+Dosya gerekli.
+Dosya gönderilemedi
+Dosyadan Eklenti Kur…
+Dosyadan kur…
+Dosyaları sanal makine penceresine sürükleyip bırakırsanız “Gelen Dosyalar” paylaşımına kopyalanır.
+Dönüştürme başarısız: {a}
+Duraklat
+Duraklatıldı
+Duraklatır / devam ettirir
+DURUM
+Durum kaydedilemedi: {a}
+Durum:
+Duruma Göre Sırala
+Durumlarını kaydet ve çık
+Durumu kaydedip kapatır
+Durumu kaydet
+Durumu kaydet: makine olduğu gibi dondurulur ve sonra kaldığı yerden devam eder.
+Düz
+Düzeltme
+Düzeltmeler
+Düzen
+Ek QEMU argümanları:
+Eklenti adı (ad) eksik.
+Eklenti kimliği geçersiz (küçük harf, rakam, nokta, tire; 3–64 karakter).
+Eklenti kurulamadı
+Eklenti Mağazası
+Eklenti Mağazası…
+Eklenti nasıl yapılır?
+Eklenti paketi çok büyük (en fazla 50 MB).
+Eklenti paketi çok büyük.
+eklenti.json okunamadı.
+Eklentiler
+Eklentiler ve mağaza
+Eklentiler yeni temalar, işletim sistemi profilleri, dil paketleri, araçlar ve arayüz düzeltmeleri ekler.
+Eklentilerde ara…
+Eklentiyi güncelle
+Ekran
+Ekran görüntüsü al (PNG)
+Ekran görüntüsü kaydedildi
+Ekran görüntüsü ve kayıt
+Ekran henüz hazır değil.
+Ekran kartı:
+Ekranı görmek için RetroVM arayüzünde simgesine çift tıklayın.
+Ekransız (görüntüsüz) başlatır; Ctrl+C kapatma sinyali gönderir
+En az 6 karakterlik bir parola seçin.
+En kolayı: VM penceresinde CD/ISO → Misafir Eklentilerini Tak. Kurulum Z: sürücüsünü otomatik bağlar ve panoyu açar.
+En yeni (max)
+Etiket
+Etiket:
+Etiket…
+Etikete Göre Sırala
+Etkinlik Monitörü
+evet
+F10 menü çubuğunu açar; oklarla gezinip Enter ile seçebilirsiniz. Tab tuşuyla düğmeler arasında dolaşabilirsiniz.
+Fare yakalandı · bırakmak için Sağ Ctrl
+Filtre ekle
+Fiş çekiliyor…
+Fişi çek
+Fişi çeker (anında kapatır)
+GDB bekle (-S)
+GDB sunucusu
+Geçerli bir --sistem verin. Liste için: retrovm profiller
+Geçersiz depo adı
+Geçersiz dosya yolu
+Geçersiz eklenti kimliği
+Geçersiz eklenti.json
+Gelen Dosyalar
+Gelişmiş
+Geliştirici:
+Genel
+Genel 64-bit
+Geri Al
+GIF
+GIF kaydını başlat (en fazla 20 sn)
+GitHub istek sınırına ulaşıldı; birkaç dakika sonra tekrar deneyin.
+GitHub’da bildir
+GitHub’da önceden doldurulmuş bir sorun sayfası açılır. Göndermeden önce içeriği görebilir ve düzenleyebilirsiniz; ev klasörü ve kullanıcı adınız gizlenir.
+Gökyüzü
+Görünüm
+Gözat…
+Gri
+Güncelle
+Güncelleme indirildi. Şimdi yeniden başlatıp kurulsun mu? (Çalışan VM'leriniz varsa önce kapatın.)
+Günler
+Günlüğü göster
+Günlüğün son satırları:
+Güvensiz dosya yolu: {a}
+Hata:
+hayır
+Hazırlanıyor…
+Hedef dosya gerekli.
+Henüz anlık görüntü yok. VM çalışırken araç çubuğundaki “Anlık görüntü” düğmesini kullanın.
+Henüz kural yok.
+Henüz sanal makine yok. Oluşturmak için: retrovm olustur "Adı" --sistem Ubuntu
+Hepsine kapatma sinyali gönder
+Hepsinin fişini çek
+Herkes eklenti yayınlayabilir: eklenti.json ve dosyalarınızı .rvplugin olarak paketleyin, GitHub’da herkese açık bir repoda sürüm olarak yayınlayın ve repoya “retrovm-eklenti” konusunu ekleyin. Mağazada otomatik görünür.
+Hızlandırma: {a} · TPM: {b}
+IMG (ham)
+ISA PC (çok eski)
+ISO dosyanız yoksa “Ücretsiz OS indir” ile Ubuntu, Debian, Fedora, Alpine, FreeBSD ve FreeDOS’un güncel sürümünü indirebilirsiniz.
+ISO dosyası
+ISO dosyası bulunamadı:\n{a}\nAyarlar → Depolama'dan yeni ISO seçin.
+ISO Kütüphanesi
+ISO seç ve tak…
+ISO seçilmedi
+Izgara
+i440FX (klasik)
+İçe Aktar
+İçe aktarılamadı
+İçe aktarıldı: “{a}” ({b})
+İçe ve dışa aktarma
+İki parola alanı aynı olmalı.
+İleri ▶
+İndir
+İndirilemedi
+İndiriliyor…
+İndirme başarısız
+İndirme başarısız: HTTP {a}
+İndirme başarısız.
+İndirme sayfası
+İngilizce komut adları da çalışır: list, info, start, shutdown, poweroff, save, pause, resume, create, export, import.
+İnternete bağlanabilir
+İstenen izinler
+İşlem
+İşlem başarısız
+İşlemci
+İşlemci modeli:
+İşlemci sayısı:
+İşlemci:
+İşlemci: %{a}
+İşletim sistemi
+İşletim sistemi indirme kataloğuna yeni adresler ekleyebilir
+İşletim sistemine “kapan” denir; açık dosyalar güvenle kaydedilir.
+İşletim sistemini kuracağınız ISO dosyasını seçin (isteğe bağlı, sonra da takılabilir).
+İşletim sistemleri
+İşletim sistemleri düzgünce kapanır, sonra RetroVM çıkar.
+Kaldır
+Kapalı
+Kapandı.
+Kapat (sinyal)
+Kapatma seçenekleri
+Kapatma sinyali gönder
+Kapatma sinyali gönder: işletim sistemi kendisi düzgünce kapanır. Fişi çek: anında kapatır, kaydedilmemiş veriler kaybolabilir.
+Kapatma sinyali gönderildi, bekleniyor…
+Kapatma sinyali gönderildi. İşletim sistemi kapanıyor…
+Kapatma sinyali gönderir (işletim sistemi düzgün kapanır)
+Karanlık Platinum
+Kararlı, ağ üzerinden kurulum
+Kaydedildi
+Kaydedilmiş durum geri yükleniyor…
+Kaydet…
+Kayıt
+Kayıt başlamadı
+Kayıt düğmesiyle ekran görüntüsü, video ya da GIF kaydedebilirsiniz. Dosyalar Resimler ve Videolar klasöründeki RetroVM klasörüne kaydedilir.
+Kendi OS / Geliştirici
+Kendi OS'um
+Kes
+Kırmızı
+Kimlik
+Klasik
+Klasik Mac
+Klasik UNIX
+Klasör
+Klasör / Etiket:
+Klasör ekle…
+Klasör:
+Klasörde göster
+Klasöre Taşı…
+Klasörsüz (masaüstü)
+Klavye ve erişilebilirlik
+Klonla
+Klonla…
+Klonlama başarısız: {a}
+Klonlanamadı
+komut satırı
+Komut satırı
+Komut satırı aracı
+Komut Satırı Aracını Kur
+Komut satırı:
+Kopyala
+Köprü (TAP)
+Köprü modu için TAP-Windows bağdaştırıcısı gerekir.
+Kullanılabilir sistem profillerini listeler
+Kullanım:
+Kural ekle
+Kurulamadı
+Kurulu
+Kurulum medyası
+Kurulum Medyası
+Lacivert
+Linux’ta kullanıcıyı kvm grubuna ekleyin:
+Liste Olarak
+Listeden kaldır
+Lütfen tekrar deneyin.
+macOS için OpenCore önyükleyici imajı seçilmedi.
+macOS için OpenCore önyükleyici ve SMC anahtarı gerekir. Apple lisansı macOS sanal makinelerine yalnızca Apple donanımında izin verir.
+macOS için SMC anahtarı (OSK) girilmedi; Ayarlar → Sistem → macOS bölümünden ekleyin.
+macOS misafiri için OpenCore ve SMC anahtarı ayarlanmalıdır.
+Mağaza yüklenemedi (HTTP {a}).
+Mağazadaki eklentileri herkes yayınlayabilir. Bir eklenti dosyalara, ağa ya da sanal makinelere erişmek istediğinde kurulumda izin sorulur.
+Makine
+Makine → Dışa Aktar ile bir makineyi .retrovm paketi ya da VirtualBox ve VMware’in açabildiği OVA olarak kaydedebilirsiniz.
+Makine 2 dakikada kapanmadı.
+Makine olduğu gibi dondurulur; sonra kaldığı yerden devam eder.
+Makinenin ekranına tıkladığınızda klavye ve fare ona geçer. Bırakmak için Sağ Ctrl tuşuna basın.
+Masaüstü Arka Planı…
+Masaüstü ve Tercihler
+Masaüstü, en popüler Linux
+Mavi
+Mevcut diski kullan
+Microsoft belgesi
+Mimari:
+Minicik masaüstü (250 MB)
+Misafir Eklentileri ISO dosyası bu kurulumda bulunamadı.
+Misafir Eklentileri takıldı
+Misafir Eklentilerini Tak
+Misafirde “Gelen Dosyalar” paylaşımında: {a}
+Misafirde CD sürücüsünü açın ve windows\\RetroVM-Kur.cmd dosyasını “Yönetici olarak çalıştır” ile başlatın.
+Misafirde paylaşımlar Windows’ta \\\\10.0.2.100\\DavWWWRoot, Linux’ta dav://10.0.2.100/ adresindedir.
+Misafirde terminal açıp CD içindeki linux/retrovm-kur.sh betiğini sudo ile çalıştırın.
+Mor
+Nasıl açılır? (web)
+Noktalı
+Notlar:
+Oluştur
+Oluşturduktan sonra başlat
+Oluşturulan QEMU komutu (salt okunur):
+OpenCore imajı:
+Optik sürücü
+Optik sürücü:
+Ortak pano (kopyala/yapıştır)
+Ortak pano ve otomatik çözünürlük için CD/ISO → Misafir Eklentilerini Tak’ı seçip CD’deki kurulumu çalıştırın.
+Otomatik
+Otomatik (sistem dili)
+Otomatik çözünürlük (misafir)
+Oturum açılınca RetroVM'i başlat (zamanlamalar için)
+Oturumu kapatıp açın.
+OVA içinde .ovf bulunamadı
+Ölçek:
+Ölçek: Sığdır
+Ölçekleme:
+Önce bir sanal makine seçin
+Önce makineyi kapatın.
+Önce sanal makineyi kapatın
+Örn: 2222 → 22 (SSH)
+Örn: hafta içi 09:00 başlat, 18:00 kapat
+Örneğin “retrovm liste” makineleri gösterir, “retrovm baslat” bir makineyi ekransız başlatır.
+Özet
+Paket içinde eklenti.json yok.
+Parola (tekrar):
+Parola çok kısa
+Parola yanlış
+Parola yanlış.
+Parola:
+Parolalar eşleşmiyor
+Parolayı unutursanız diskteki veriler kurtarılamaz.
+Paylaşılan klasörler
+Paylaşılan klasörler yalnızca NAT ağ modunda kullanılabilir.
+Paylaşım
+Paylaşım ve misafir eklentileri
+Paz
+Pencereye sığdır
+Pencereyi kapat
+Per
+Piksel yazı tipi
+Piksel-kusursuz 1x
+Piksel-kusursuz 2x
+Port yönlendirme (NAT)
+Protokol
+Pzt
+qcow2 (önerilen, anlık görüntü)
+QEMU başlatılamadı (çıkış {a}):\n{b}
+QEMU bulunamadı
+QEMU çıktısı
+QEMU hatası
+QEMU tabanlı, retro görünümlü sanal makine yöneticisi.
+QMP bağlantısı kapandı
+QMP bağlantısı kurulamadı
+QMP bağlı değil
+Renk
+Resim…
+Resmî sunuculardan en güncel sürüm indirilir ve Belgeler\\RetroVM\\ISO klasörüne kaydedilir.
+Retro
+Retro ses efektleri
+RetroVM {a} çıktı
+RetroVM {a} hazır
+RetroVM açılınca bu makineyi otomatik başlat
+RetroVM beklenmedik bir hatayla karşılaştı.
+RetroVM Hakkında
+RetroVM paketi (.retrovm)
+RetroVM paketindeki QEMU klasörü eksik görünüyor. Uygulamayı yeniden kurmayı deneyin.
+RetroVM Yardım
+Saat
+Sabit disk
+Sabit Disk
+Sağ Ctrl
+Sağ Ctrl: klavyeyi bırak
+Sal
+Salt okunur
+Sanal diskler
+Sanal diskler de silinir.
+Sanal makine
+Sanal makine adı gerekli. Liste için: retrovm liste
+Sanal makine başlatılamadı
+Sanal makine beklenmedik şekilde durdu
+Sanal makine bulunamadı
+Sanal makine durdu
+Sanal Makine İçe Aktar (.retrovm / .ova)…
+Sanal makine içe aktarılıyor
+Sanal makine kapandı
+Sanal makine oluşturulamadı
+Sanal makine paketleri
+Sanal makine penceresi
+Sanal makine sıfırlansın mı?
+Sanal makine şifreli
+Sanal Makineler
+Sanal makineleri başlatabilir, duraklatabilir ve kapatabilir
+Sanal makinelerin adını, durumunu ve ayarlarını görebilir
+Sanal makinenize bir ad verin
+Sanal makineye ne yapmak istersiniz?
+Sanal makineyi klonla
+Sarı
+Sayfası
+Seç…
+Seçtikleriniz RetroVM'e eklenir. Diskler kopyalanmaz, olduğu yerde kullanılır.
+Seri konsol penceresi
+Ses
+Ses doğrudan bilgisayarınızın hoparlöründen çalar.
+Ses kartı:
+Sıfırla
+Sığdır
+Sihirbaz sırasıyla adı ve sistemi, belleği, diski ve kurulum medyasını sorar. Seçtiğiniz sisteme göre önerilen değerler hazır gelir.
+sil
+Sil
+Simge Olarak
+Simgeler arasında ok tuşlarıyla gezinin; Enter makineyi başlatır. Ctrl+N yeni makine, Ctrl+M Etkinlik Monitörü, Ctrl+W pencereyi kapatır.
+Sistem
+SİSTEM
+Sistem:
+SMC anahtarı (OSK):
+Son 90 saniye
+Sonra kaldıkları yerden devam ederler (qcow2 olmayan diskli VM'ler kapatılır).
+Sorun bildir
+Sorun Bildir…
+Standart format; diskler VMDK'ya dönüştürülür.
+Standart VGA
+Sürücü boş
+Sürükle-bırak ile dosya gönder
+Sürükle-bırak ile gönderilen dosyalar “Gelen Dosyalar” paylaşımına düşer.
+Sürüm {a}
+Sürüm:
+Sürümde .rvplugin dosyası bulunamadı.
+Sürümü gösterir
+swtpm bulunamadı: TPM olmadan başlatılıyor. Windows 11 kurulumunda RetroVM TPM denetimini atlama yöntemini önerir.
+Şifreleme yalnızca qcow2 disklerde kullanılabilir.
+Şifreli
+Şifreli makineler parola gerektirdiği için zamanlanmış olarak başlatılamaz.
+Şifreli olduğu için zamanlanmış başlatma atlandı (parola gerekir).
+Şifreli sanal makineler dışa aktarılamaz.
+Şifreli sanal makineler klonlanamaz.
+Şimdi değil
+Şu anki durum: {a}
+Takılamadı
+Takılı: {a}
+Tam ekran
+Tamam
+Tamam’a basın ve bilgisayarı yeniden başlatın.
+Tanımlı USB cihazı yok
+Taşı
+Taşınabilir sürüm kendini güncelleyemez; yeni sürümü indirme sayfasından alabilirsiniz.
+Tema
+Tema ve Masaüstü…
+Temalar
+Temalar, işletim sistemi profilleri, diller ve araçlar
+Tercihler…
+Tercihler’den yazı boyutunu büyütebilir, yüksek kontrast temayı ve balon ipuçlarını açabilirsiniz.
+Turuncu
+Tuşlar
+Tüm ayarlar ve diskler tek dosyada; başka bir RetroVM'de çift tıklayarak açılır.
+Tüm dosyalar
+Tüm dosyalarıyla sil
+Tüm sanal makineleri ve durumlarını gösterir
+Tümü
+Tümünü Seç
+Türler:
+Ubuntu, Debian, Fedora, Alpine, FreeBSD, FreeDOS…
+UEFI değişkenleri hazırlanamadı: {a}
+UEFI ürün yazılımı bulunamadı ({a}); BIOS ile denenecek.
+USB ayarları…
+USB cihazları
+Ücretsiz işletim sistemi indir
+Üretici ID
+Ürün ID
+Ürün yazılımı
+Ürün yazılımı:
+var
+Vazgeç
+Ve kuracağınız işletim sistemini seçin.
+Veri yolu
+Video
+Video belleği (MB):
+Video kaydını başlat (WebM)
+VirtIO (Linux, otomatik çözünürlük)
+VirtualBox sanal makinesi bulunamadı
+VirtualBox’tan Aktar…
+VM bulunamadı
+VM çalışır ama çok yavaş olur. Hızlandırmayı açmak için:
+VM çalışmıyor
+VM portu
+Vurgu:
+Windows 11 için Secure Boot ve TPM 2.0 otomatik açılır.
+Windows tuşu
+Windows tuşu veya Alt+Tab gibi birleşimleri göndermek için “Tuşlar” menüsünü kullanın.
+Windows’ta sanal makinelerin hızlı çalışması için “Windows Hiper Yönetici Platformu” açık olmalıdır.
+Windows'ta USB aktarımı için cihaza WinUSB sürücüsü gerekebilir.
+Yapıştır
+Yardım
+Yardım → Komut Satırı Aracını Kur ile “retrovm” komutunu kullanabilirsiniz.
+Yardımda ara…
+Yazı boyutu:
+Yeni bir Komut İstemi / PowerShell penceresi açın ve “retrovm yardim” yazın.
+Yeni bir sanal disk oluşturun veya mevcut bir diski kullanın.
+Yeni bir sanal makine için masaüstündeki “Yeni VM” simgesine çift tıklayın ya da Dosya → Yeni Sanal Makine’yi seçin.
+Yeni disk oluştur
+Yeni klasör
+Yeni Klasör
+Yeni makine oluştururken diski parolayla şifreleyebilirsiniz. Makine her açılışta parolayı sorar.
+Yeni Sanal Makine
+Yeni Sanal Makine…
+Yeni teknolojiler, GNOME
+Yeni VM
+Yeniden başlat
+Yeşil
+Yeşil fosfor
+Yine de başlat
+yok
+Yok
+Yok (TCG)
+Yonga seti:
+Yükleniyor…
+Yüklü
+Yüksek kontrast
+Zamanlama
+Zamanlama RetroVM açıkken çalışır. Tercihler'den “Oturum açılınca RetroVM'i başlat”ı açabilirsiniz.
+Zamanlama RetroVM açıkken çalışır. Tercihler’den RetroVM’in oturum açılınca başlamasını sağlayabilirsiniz.
+Zamanlanmış işlem başarısız: {a}
+Zamanlanmış işlemler
+Zip içinde ISO bulunamadı

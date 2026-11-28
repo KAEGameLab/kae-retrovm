@@ -105,6 +105,16 @@ module.exports = async function shots(app, ctx) {
     await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openWizard(2).then(w => { const c = w.querySelector('#wEnc'); c.checked = true; c.dispatchEvent(new Event('change',{bubbles:true})); w.querySelector('#wPw').value='parola123'; w.querySelector('#wPw2').value='parola123'; }); 0`);
     await sleep(1000); await shot(main, '30-sihirbaz-sifreleme.png');
   }
+  if (plan.includes('lang')) {
+    for (const [code, file] of (process.env.RETROVM_LANGS || 'en:40-dil-en.png').split(',').map((x) => x.split(':'))) {
+      main.focus();
+      await js(main, `window.retrovm.setSettings({ lang: '${code}' }).then(() => location.reload()); 0`); await sleep(3200);
+      await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openManager(); __rv.openWizard(0); 0`); await sleep(900);
+      await shot(main, file);
+    }
+    await js(main, `window.retrovm.setSettings({ lang: 'tr' }); 0`);
+  }
+  if (plan.includes('collect')) await require('./collect-strings')(ctx, { main, js, alp, gizli });
   if (plan.includes('plugins')) {
     main.focus();
     const dist = path.join(__dirname, '..', 'dist', 'eklentiler');

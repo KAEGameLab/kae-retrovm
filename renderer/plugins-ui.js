@@ -122,7 +122,7 @@
       for (const r of rows) {
         const el = h(`<div class="os-row" style="align-items:flex-start;padding:8px">
           <span class="os-ic">${I().folderIcon(r.tur === 'tema' ? '#f2b55a' : r.tur === 'dil' ? '#6fdc8c' : r.tur === 'profil' ? '#9ab6ff' : r.tur === 'duzeltme' ? '#e98aa5' : '#c8c8c8')}</span>
-          <span class="os-tx"><b>${esc(r.ad)}</b><span class="hint">${esc(TYPE_NAMES[r.tur] || '')} · <span data-notr>${esc(r.yazar || '')}</span>${r.yildiz !== null && r.yildiz !== undefined ? ` · ★ ${r.yildiz}` : ''}${r.installed ? ` · ${esc(r.installed.enabled ? 'Kurulu' : 'Kapalı')}` : ''}</span>
+          <span class="os-tx"><b>${esc(r.ad)}</b><span class="hint"><span>${esc(TYPE_NAMES[r.tur] || '')}</span> · <span data-notr>${esc(r.yazar || '')}</span>${r.yildiz !== null && r.yildiz !== undefined ? ` · ★ ${r.yildiz}` : ''}${r.installed ? ` · <span>${esc(r.installed.enabled ? 'Kurulu' : 'Kapalı')}</span>` : ''}</span>
             <span class="hint" style="margin-top:3px">${esc(r.aciklama || '')}</span></span>
           <span style="display:flex;flex-direction:column;gap:4px"></span></div>`);
         const btns = el.lastElementChild;

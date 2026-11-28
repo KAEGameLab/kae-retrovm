@@ -1,0 +1,661 @@
+— Keine —
+Importiert .retrovm / .ova / .ovf
+Exportiert als .retrovm-Paket oder OVA
+Es gibt keine virtuelle Maschine namens „{a}“.
+„{a}“ passt zu mehreren Maschinen: {b}
+„{a}“ läuft (ohne Anzeige).
+„{a}“ läuft nicht.
+„{a}“ wird fortgesetzt.
+„{a}“ exportieren
+„{a}“ wird exportiert
+„{a}“ angehalten.
+Zustand von „{a}“ gespeichert.
+„{a}“ entfernen?
+„{a}“ heruntergefahren.
+„{a}“ ausgeschaltet.
+„{a}“ herunterfahren?
+Signal zum Herunterfahren an „{a}“ gesendet.
+Wohin soll „{a}“ verschoben werden?
+„{a}“ erstellt ({b}).
+Passwort für „{a}“:
+„{a}“ ist verschlüsselt
+(wächst dynamisch)
+(bei verschlüsselten Maschinen wird das Passwort abgefragt oder RETROVM_PAROLA verwendet)
+[--ram MB] [--cpu N] [--disk GB] [--iso Datei]
+{a} — Schnappschüsse
+{a} — Einstellungen
+{a} — RetroVM
+{a} · {b} · {c} CPU · {d} Datenträger
+{a} · {b} CPU · {c} · {d}
+{a} [{b}] — RetroVM
+{a} konnte nicht importiert werden
+{a} wird gestartet…
+{a} – Informationen
+{a} Kerne
+{a} Datei(en) gesendet
+{a} Plugins · GitHub „retrovm-eklenti“
+{a} GB verfügbar · Beschleunigung: {b}
+{a} GB neu {b}
+Keine Download-Adresse für {a} gefunden
+{a} wird heruntergeladen…
+{a}-Aufnahme beenden und speichern
+{a} Kopie
+{a} Objekte
+{a} virtuelle CPU
+{a} virtuelle Maschinen laufen
+{a} virtuelle Maschinen laufen · {b} Speicher insgesamt
+{a}, läuft
+{a}, angehalten
+{a}, aus
+{a}, gespeichert
+{a} % · {b} / {c} MB
+⇣ Kostenloses Betriebssystem laden…
+◀ Zurück
+● {a}-Aufnahme {b}
+● Aktueller Zustand
+⚠︎ Keine Hardwarebeschleunigung: Die VM kann langsam laufen.
+⚠︎ Wenn Sie das Passwort vergessen, können die Daten auf dem Datenträger nicht wiederhergestellt werden. Verschlüsselte Maschinen können nicht geklont oder exportiert werden.
+✓ Secure Boot und TPM 2.0 werden für Windows 11 automatisch aktiviert (swtpm ist auf diesem Computer nicht verfügbar, TPM wird übersprungen).
+✓ Secure Boot und TPM 2.0 werden für Windows 11 automatisch aktiviert.
+🔒 Datenträger mit Passwort verschlüsseln (qcow2 + LUKS)
+Öffnen
+Name
+NAME
+Name erforderlich.
+Name und System
+Name:
+Nach Name sortieren
+Netzwerk
+Netzwerkadapter:
+Netzwerk:
+Aufnehmen
+Host: {a} · {b} Kerne · {c}
+Dieser Computer hat {a} Speicher und {b} Kerne. Empfohlene Werte sind ausgewählt.
+Fügen Sie im Hauptfenster Geräte unter VM → Einstellungen → USB hinzu.
+Host-Port
+Hauptplatine
+Schaltet sofort aus; nicht gespeicherte Daten können verloren gehen.
+Schaltet sofort aus. Nicht gespeicherte Daten können verloren gehen.
+Schnappschuss
+Klicken Sie auf ein VM-Symbol, um seinen Schnappschussbaum zu sehen.
+Schnappschuss aufnehmen
+Schnappschuss konnte nicht aufgenommen werden
+Für Schnappschüsse müssen alle Datenträger qcow2 sein.
+Ein Schnappschuss ist eine Kopie der Maschine in ihrem aktuellen Zustand. Nehmen Sie einen auf, bevor Sie etwas ausprobieren, und kehren Sie zurück, wenn etwas schiefgeht.
+Schnappschüsse
+Schnappschüsse
+Schnappschüsse erfordern einen Datenträger im qcow2-Format.
+Schnappschüsse…
+Die Apple-Lizenz erlaubt macOS-VMs nur auf Apple-Hardware.
+Werkzeug
+In der Werkzeugleiste können Sie anhalten, zurücksetzen, eine CD einlegen, die Skalierung ändern und den CRT-Effekt einschalten.
+Werkzeuge
+Sie können auch eine in der App geöffnete Maschine steuern (herunterfahren, speichern, anhalten…).
+Konnte nicht angewendet werden
+Unter Einstellungen → Freigabe können Sie Ordner Ihres Computers für die virtuelle Maschine freigeben. Im Gast erscheinen sie unter \\\\10.0.2.100\\DavWWWRoot.
+Unter Einstellungen → Zeitplan können Sie eine Maschine an bestimmten Tagen und Uhrzeiten starten und stoppen.
+Einstellungen zu groß (höchstens 256 KB).
+Einstellungen…
+Details
+Die Details wurden ins Protokoll geschrieben. Sie können das Problem auf GitHub melden; ohne Ihre Zustimmung wird nichts gesendet.
+Ausführliche Anleitung: docs/EKLENTI.md im Repository
+Verbindung:
+Nicht verbunden
+Sprechblasen-Hilfe anzeigen
+Sprechblasen-Hilfe ein/aus
+Erste Schritte
+Starten
+Geben Sie im Startmenü „Windows-Features aktivieren oder deaktivieren“ ein.
+Speicher
+SPEICHER
+Speicher (MB):
+Arbeitsspeicher (RAM)
+Speicher und Prozessor
+Speicher und Prozessor
+Der Speicher reicht möglicherweise nicht aus
+Speicher:
+Speicher: {a} MB / {b} MB
+BIOS (älter)
+Aktivieren Sie Intel VT-x / AMD-V im BIOS.
+Wenn die Virtualisierung (Intel VT-x / AMD-V) im BIOS aus ist, schalten Sie sie ein.
+Format
+Format:
+Kann Benachrichtigungsfenster anzeigen
+Informationen
+Wie das Drücken der Reset-Taste des Computers; nicht gespeicherte Daten gehen verloren.
+VirtualBox-Maschinen auf Ihrem Computer werden automatisch gefunden. Sie können sie jederzeit über Ablage → Aus VirtualBox importieren hinzufügen.
+Unbekannter Vorgang
+Unbekanntes Betriebssystem
+Unbekannter Befehl: {a}
+Details einer Maschine
+Starten Sie eine virtuelle Maschine; hier erscheinen Live-Diagramme.
+Leer
+Kein freier VNC-Port
+Größe:
+Auf diesem Computer gibt es keine zu importierenden VirtualBox-VMs. Wenn Ihre .vbox-Datei woanders liegt, können Sie sie über „Virtuelle Maschine importieren“ als .ova importieren.
+Keine Plugins in diesem Bereich. Wie Sie ein eigenes Plugin veröffentlichen, zeigt die Schaltfläche „Wie erstellt man ein Plugin?“.
+Diese Datei ist kein RetroVM-Paket.
+Für dieses Plugin gibt es keine veröffentlichte Version.
+Dies kann nicht rückgängig gemacht werden.
+Diese Aktion erfordert die Berechtigung „{a}“.
+Dieses Macintosh-(68k)-Modell benötigt Ihre eigene Quadra-800-ROM-Datei.\nWählen Sie sie unter Einstellungen → System → Macintosh-ROM.
+Dieses Macintosh-Modell benötigt eine ROM-Datei (Einstellungen → System → ROM).
+Diese Architektur kann keine Hardwarebeschleunigung nutzen; sie läuft mit Software-Emulation (TCG).
+QEMU für diese Architektur nicht gefunden: {a}
+Diese virtuelle Maschine läuft bereits in einem anderen RetroVM-Fenster oder in der Befehlszeile.
+Der Datenträger dieser virtuellen Maschine ist verschlüsselt; zum Starten wird ein Passwort benötigt.
+Der Datenträger dieser virtuellen Maschine ist verschlüsselt; ein Passwort ist erforderlich.
+Drag & Drop ist für diese VM aus (Einstellungen → Freigabe).
+Diese VM hat VirtualBox-Schnappschüsse; der Basisdatenträger wird verwendet (Schnappschüsse werden nicht importiert).
+Zoomen
+Cyan
+CD/DVD (ISO):
+CD/ISO
+Cirrus Logic (Win95/98)
+Sa
+CRT-Effekt (Rasterzeilen)
+Fr
+Eine laufende Maschine kann nicht exportiert werden.
+Keine virtuellen Maschinen in Betrieb
+Zusammen mit den laufenden virtuellen Maschinen werden {a} Speicher benötigt; dieser Computer hat {b}. Der Computer kann langsamer werden.
+Sie können Geräte über das USB-Menü in der Werkzeugleiste der laufenden VM anschließen. Legen Sie hier die Geräte fest, die bei jedem Start automatisch angeschlossen werden.
+Läuft
+Mi
+Kerne
+Kernel (-kernel):
+Beenden
+Auswerfen
+Beenden
+Beim Beenden installieren
+Sehr leicht (300 MB), Server
+Papierkorb
+In den Papierkorb legen
+Schachbrett
+Einklappen
+Speicher
+Muster
+Exportieren…
+Export fehlgeschlagen
+Exportiert: {a}
+Export abgeschlossen
+Fahren Sie die virtuelle Maschine vor dem Export herunter.
+Andere
+Andere / Unbekannt
+Anderes Linux
+Sprache und Barrierefreiheit
+Sprache:
+Sprachen
+Datenträger
+Datenträger (lesen / schreiben)
+Datenträger {a}/{b} wird konvertiert
+Datenträger nicht gefunden: {a}
+Die Datenträgerdateien bleiben im Ordner.
+Datenträgerdatei nicht gefunden:\n{a}
+Datenträger konnte nicht konvertiert werden: {a}
+Datenträger hinzufügen…
+Datenträgerabbilder
+Datenträger importieren…
+Datenträger konnte nicht erstellt werden: {a}
+Datenträgerverschlüsselung
+Kein Datenträger (Live-CD / eigenes OS)
+Datenträger:
+Diskette (A:):
+Von Diskette starten
+Geben Sie das Passwort ein, um den Datenträger zu entsperren.
+Hardwarebeschleunigung
+Hardwarebeschleunigung ist aus
+Wie aktiviert man die Hardwarebeschleunigung?
+Keine Hardwarebeschleunigung: Die VM kann langsam laufen.
+DOS / Retro
+DOS-Spiele und alte Programme
+Sound Blaster 16, Cirrus-Grafik und ein Diskettenlaufwerk sind für alte Systeme wie DOS und Windows 98 bereit.
+Ablage
+Datei erforderlich.
+Datei konnte nicht gesendet werden
+Plugin aus Datei installieren…
+Aus Datei installieren…
+Wenn Sie Dateien auf das Fenster der virtuellen Maschine ziehen, werden sie in die Freigabe „Eingehende Dateien“ kopiert.
+Konvertierung fehlgeschlagen: {a}
+Anhalten
+Angehalten
+Hält an / setzt fort
+ZUSTAND
+Zustand konnte nicht gespeichert werden: {a}
+Zustand:
+Nach Zustand sortieren
+Zustände speichern und beenden
+Speichert den Zustand und schaltet aus
+Zustand speichern
+Zustand speichern: Die Maschine wird eingefroren und setzt später dort fort, wo sie aufgehört hat.
+Einfarbig
+Korrektur
+Korrekturen
+Bearbeiten
+Zusätzliche QEMU-Argumente:
+Plugin-Name (ad) fehlt.
+Ungültige Plugin-ID (Kleinbuchstaben, Ziffern, Punkt, Bindestrich; 3–64 Zeichen).
+Plugin konnte nicht installiert werden
+Plugin-Shop
+Plugin-Shop…
+Wie erstellt man ein Plugin?
+Plugin-Paket zu groß (höchstens 50 MB).
+Plugin-Paket zu groß.
+eklenti.json konnte nicht gelesen werden.
+Plugins
+Plugins und der Shop
+Plugins fügen neue Themen, Betriebssystemprofile, Sprachpakete, Werkzeuge und Oberflächenkorrekturen hinzu.
+Plugins durchsuchen…
+Plugin aktualisieren
+Anzeige
+Bildschirmfoto aufnehmen (PNG)
+Bildschirmfoto gespeichert
+Bildschirmfotos und Aufnahme
+Der Bildschirm ist noch nicht bereit.
+Grafikkarte:
+Um den Bildschirm zu sehen, doppelklicken Sie in der RetroVM-App auf das Symbol.
+Startet ohne Anzeige; Strg+C sendet ein Signal zum Herunterfahren
+Wählen Sie ein Passwort mit mindestens 6 Zeichen.
+Am einfachsten: Im VM-Fenster CD/ISO → Gasterweiterungen einlegen. Die Einrichtung verbindet Laufwerk Z: automatisch und aktiviert die Zwischenablage.
+Neueste (max)
+Etikett
+Etikett:
+Etikett…
+Nach Etikett sortieren
+Aktivitätsanzeige
+ja
+F10 öffnet die Menüleiste; mit den Pfeiltasten bewegen und mit Enter auswählen. Mit Tab wechseln Sie zwischen Schaltflächen.
+Maus eingefangen · zum Freigeben rechte Strg-Taste
+Filter hinzufügen
+Stecker wird gezogen…
+Stecker ziehen
+Zieht den Stecker (schaltet sofort aus)
+Auf GDB warten (-S)
+GDB-Server
+Geben Sie ein gültiges --sistem an. Liste: retrovm profiller
+Ungültiger Repository-Name
+Ungültiger Dateipfad
+Ungültige Plugin-ID
+Ungültige eklenti.json
+Eingehende Dateien
+Erweitert
+Entwickler:
+Allgemein
+Allgemein 64-Bit
+Widerrufen
+GIF
+GIF-Aufnahme starten (höchstens 20 s)
+GitHub-Anfragelimit erreicht; versuchen Sie es in ein paar Minuten erneut.
+Auf GitHub melden
+Auf GitHub öffnet sich eine vorausgefüllte Problemseite. Sie können den Inhalt vor dem Senden sehen und bearbeiten; Ihr Benutzerordner und Benutzername werden ausgeblendet.
+Himmel
+Darstellung
+Durchsuchen…
+Grau
+Aktualisieren
+Das Update wurde heruntergeladen. Jetzt neu starten und installieren? (Fahren Sie laufende VMs zuerst herunter.)
+Tage
+Protokoll anzeigen
+Letzte Zeilen des Protokolls:
+Unsicherer Dateipfad: {a}
+Fehler:
+nein
+Wird vorbereitet…
+Zieldatei erforderlich.
+Noch keine Schnappschüsse. Verwenden Sie bei laufender VM die Schaltfläche „Schnappschuss“ in der Werkzeugleiste.
+Noch keine Regeln.
+Noch keine virtuellen Maschinen. Zum Erstellen: retrovm olustur "Name" --sistem Ubuntu
+Allen ein Signal zum Herunterfahren senden
+Bei allen den Stecker ziehen
+Jeder kann ein Plugin veröffentlichen: Packen Sie eklenti.json und Ihre Dateien als .rvplugin, veröffentlichen Sie es als Release in einem öffentlichen GitHub-Repository und fügen Sie dem Repository das Thema „retrovm-eklenti“ hinzu. Es erscheint automatisch im Shop.
+Beschleunigung: {a} · TPM: {b}
+IMG (roh)
+ISA-PC (sehr alt)
+Wenn Sie keine ISO-Datei haben, können Sie mit „Kostenloses Betriebssystem laden“ die neueste Version von Ubuntu, Debian, Fedora, Alpine, FreeBSD und FreeDOS herunterladen.
+ISO-Datei
+ISO-Datei nicht gefunden:\n{a}\nWählen Sie unter Einstellungen → Speicher eine neue ISO.
+ISO-Bibliothek
+ISO auswählen und einlegen…
+Keine ISO ausgewählt
+Raster
+i440FX (klassisch)
+Importieren
+Import fehlgeschlagen
+Importiert: „{a}“ ({b})
+Import und Export
+Die beiden Passwortfelder müssen übereinstimmen.
+Weiter ▶
+Herunterladen
+Konnte nicht heruntergeladen werden
+Wird heruntergeladen…
+Download fehlgeschlagen
+Download fehlgeschlagen: HTTP {a}
+Download fehlgeschlagen.
+Download-Seite
+Englische Befehlsnamen funktionieren auch: list, info, start, shutdown, poweroff, save, pause, resume, create, export, import.
+Kann sich mit dem Internet verbinden
+Angeforderte Berechtigungen
+Aktion
+Vorgang fehlgeschlagen
+Prozessor
+Prozessormodell:
+Anzahl der Prozessoren:
+Prozessor:
+Prozessor: {a} %
+Betriebssystem
+Kann dem Download-Katalog für Betriebssysteme neue Adressen hinzufügen
+Das Betriebssystem wird zum „Herunterfahren“ aufgefordert; offene Dateien werden sicher gespeichert.
+Wählen Sie die ISO-Datei, von der das Betriebssystem installiert wird (optional, kann später eingelegt werden).
+Betriebssysteme
+Die Betriebssysteme fahren sauber herunter, dann wird RetroVM beendet.
+Entfernen
+Aus
+Heruntergefahren.
+Herunterfahren (Signal)
+Optionen zum Herunterfahren
+Signal zum Herunterfahren senden
+Signal zum Herunterfahren senden: Das Betriebssystem fährt selbst sauber herunter. Stecker ziehen: schaltet sofort aus, nicht gespeicherte Daten können verloren gehen.
+Signal zum Herunterfahren gesendet, warte…
+Signal zum Herunterfahren gesendet. Das Betriebssystem fährt herunter…
+Sendet ein Signal zum Herunterfahren (das Betriebssystem fährt sauber herunter)
+Dunkles Platinum
+Stabil, Netzwerkinstallation
+Gespeichert
+Gespeicherter Zustand wird wiederhergestellt…
+Speichern…
+Aufnahme
+Aufnahme wurde nicht gestartet
+Mit der Aufnahme-Schaltfläche speichern Sie ein Bildschirmfoto, ein Video oder ein GIF. Die Dateien werden im Ordner RetroVM in Ihren Ordnern Bilder und Videos gespeichert.
+Eigenes OS / Entwickler
+Mein eigenes OS
+Ausschneiden
+Rot
+ID
+Klassisch
+Klassischer Mac
+Klassisches UNIX
+Ordner
+Ordner / Etikett:
+Ordner hinzufügen…
+Ordner:
+Im Ordner zeigen
+In Ordner verschieben…
+Kein Ordner (Schreibtisch)
+Tastatur und Barrierefreiheit
+Klonen
+Klonen…
+Klonen fehlgeschlagen: {a}
+Klonen fehlgeschlagen
+Befehlszeile
+Befehlszeile
+Befehlszeilenwerkzeug
+Befehlszeilenwerkzeug installieren
+Befehlszeile:
+Kopieren
+Brücke (TAP)
+Der Brückenmodus benötigt einen TAP-Windows-Adapter.
+Listet die verfügbaren Systemprofile auf
+Verwendung:
+Regel hinzufügen
+Installation fehlgeschlagen
+Installiert
+Installationsmedium
+Installationsmedium
+Marineblau
+Fügen Sie unter Linux den Benutzer der Gruppe kvm hinzu:
+Als Liste
+Aus der Liste entfernen
+Bitte versuchen Sie es erneut.
+Kein OpenCore-Bootloader-Abbild für macOS ausgewählt.
+macOS benötigt den OpenCore-Bootloader und einen SMC-Schlüssel. Die Apple-Lizenz erlaubt macOS-VMs nur auf Apple-Hardware.
+Kein SMC-Schlüssel (OSK) für macOS eingegeben; fügen Sie ihn unter Einstellungen → System → macOS hinzu.
+Für einen macOS-Gast müssen OpenCore und der SMC-Schlüssel eingerichtet werden.
+Shop konnte nicht geladen werden (HTTP {a}).
+Jeder kann Plugins im Shop veröffentlichen. Wenn ein Plugin auf Dateien, das Netzwerk oder virtuelle Maschinen zugreifen will, wird bei der Installation um Erlaubnis gefragt.
+Maschine
+Mit Maschine → Exportieren können Sie eine Maschine als .retrovm-Paket oder als OVA speichern, das VirtualBox und VMware öffnen können.
+Die Maschine wurde nicht innerhalb von 2 Minuten heruntergefahren.
+Die Maschine wird eingefroren; sie setzt später dort fort, wo sie aufgehört hat.
+Wenn Sie auf den Bildschirm der Maschine klicken, gehen Tastatur und Maus an sie. Mit der rechten Strg-Taste geben Sie sie wieder frei.
+Schreibtischhintergrund…
+Schreibtisch und Einstellungen
+Desktop, das beliebteste Linux
+Blau
+Vorhandenen Datenträger verwenden
+Microsoft-Dokumentation
+Architektur:
+Winziger Desktop (250 MB)
+Die ISO-Datei der Gasterweiterungen wurde in dieser Installation nicht gefunden.
+Gasterweiterungen eingelegt
+Gasterweiterungen einlegen
+Im Gast, in der Freigabe „Eingehende Dateien“: {a}
+Öffnen Sie im Gast das CD-Laufwerk und starten Sie windows\\RetroVM-Kur.cmd mit „Als Administrator ausführen“.
+Im Gast liegen die Freigaben unter Windows bei \\\\10.0.2.100\\DavWWWRoot und unter Linux bei dav://10.0.2.100/.
+Öffnen Sie im Gast ein Terminal und führen Sie linux/retrovm-kur.sh von der CD mit sudo aus.
+Violett
+Wie einschalten? (Web)
+Gepunktet
+Notizen:
+Erstellen
+Nach dem Erstellen starten
+Erzeugter QEMU-Befehl (schreibgeschützt):
+OpenCore-Abbild:
+Optisches Laufwerk
+Optisches Laufwerk:
+Gemeinsame Zwischenablage (Kopieren/Einfügen)
+Für gemeinsame Zwischenablage und automatische Auflösung wählen Sie CD/ISO → Gasterweiterungen einlegen und führen die Einrichtung auf der CD aus.
+Automatisch
+Automatisch (Systemsprache)
+Automatische Auflösung (Gast)
+RetroVM bei der Anmeldung starten (für Zeitpläne)
+Melden Sie sich ab und wieder an.
+Keine .ovf in der OVA gefunden
+Skalierung:
+Skalierung: Anpassen
+Skalierung:
+Wählen Sie zuerst eine virtuelle Maschine
+Fahren Sie die Maschine zuerst herunter.
+Fahren Sie die virtuelle Maschine zuerst herunter
+Z. B. 2222 → 22 (SSH)
+Z. B. werktags: um 09:00 starten, um 18:00 herunterfahren
+Zum Beispiel zeigt „retrovm liste“ die Maschinen an und „retrovm baslat“ startet eine Maschine ohne Anzeige.
+Übersicht
+Keine eklenti.json im Paket.
+Passwort (wiederholen):
+Passwort zu kurz
+Falsches Passwort
+Falsches Passwort.
+Passwort:
+Die Passwörter stimmen nicht überein
+Wenn Sie das Passwort vergessen, können die Daten auf dem Datenträger nicht wiederhergestellt werden.
+Freigegebene Ordner
+Freigegebene Ordner können nur im NAT-Netzwerkmodus verwendet werden.
+Freigabe
+Freigabe und Gasterweiterungen
+So
+An Fenster anpassen
+Fenster schließen
+Do
+Pixelschrift
+Pixelgenau 1x
+Pixelgenau 2x
+Portweiterleitung (NAT)
+Protokoll
+Mo
+qcow2 (empfohlen, Schnappschüsse)
+QEMU konnte nicht starten (Exit {a}):\n{b}
+QEMU nicht gefunden
+QEMU-Ausgabe
+QEMU-Fehler
+Ein QEMU-basierter Manager für virtuelle Maschinen im Retro-Look.
+QMP-Verbindung geschlossen
+Keine Verbindung zu QMP
+QMP nicht verbunden
+Farbe
+Bild…
+Die neueste Version wird von den offiziellen Servern geladen und im Ordner Dokumente\\RetroVM\\ISO gespeichert.
+Retro
+Retro-Soundeffekte
+RetroVM {a} ist erschienen
+RetroVM {a} ist bereit
+Diese Maschine beim Öffnen von RetroVM automatisch starten
+In RetroVM ist ein unerwarteter Fehler aufgetreten.
+Über RetroVM
+RetroVM-Paket (.retrovm)
+Der QEMU-Ordner im RetroVM-Paket scheint zu fehlen. Installieren Sie die App neu.
+RetroVM-Hilfe
+Uhrzeit
+Festplatte
+Festplatte
+Rechte Strg-Taste
+Rechte Strg-Taste: Tastatur freigeben
+Di
+Schreibgeschützt
+Virtuelle Datenträger
+Die virtuellen Datenträger werden ebenfalls gelöscht.
+Virtuelle Maschine
+Name der virtuellen Maschine erforderlich. Liste: retrovm liste
+Virtuelle Maschine konnte nicht gestartet werden
+Die virtuelle Maschine wurde unerwartet beendet
+Virtuelle Maschine nicht gefunden
+Virtuelle Maschine beendet
+Virtuelle Maschine importieren (.retrovm / .ova)…
+Virtuelle Maschine wird importiert
+Die virtuelle Maschine wurde heruntergefahren
+Virtuelle Maschine konnte nicht erstellt werden
+Pakete virtueller Maschinen
+Fenster der virtuellen Maschine
+Virtuelle Maschine zurücksetzen?
+Die virtuelle Maschine ist verschlüsselt
+Virtuelle Maschinen
+Kann virtuelle Maschinen starten, anhalten und herunterfahren
+Kann Namen, Zustände und Einstellungen virtueller Maschinen sehen
+Geben Sie Ihrer virtuellen Maschine einen Namen
+Was möchten Sie mit der virtuellen Maschine tun?
+Virtuelle Maschine klonen
+Gelb
+Seite
+Auswählen…
+Die ausgewählten werden zu RetroVM hinzugefügt. Datenträger werden nicht kopiert, sondern an Ort und Stelle verwendet.
+Fenster für serielle Konsole
+Ton
+Der Ton wird direkt über die Lautsprecher Ihres Computers ausgegeben.
+Soundkarte:
+Zurücksetzen
+Anpassen
+Der Assistent fragt nacheinander nach Name und System, Speicher, Datenträger und Installationsmedium. Für das gewählte System werden empfohlene Werte eingetragen.
+entfernen
+Löschen
+Als Symbole
+Mit den Pfeiltasten zwischen Symbolen wechseln; Enter startet die Maschine. Strg+N neue Maschine, Strg+M Aktivitätsanzeige, Strg+W schließt das Fenster.
+System
+SYSTEM
+System:
+SMC-Schlüssel (OSK):
+Letzte 90 Sekunden
+Sie setzen später dort fort, wo sie aufgehört haben (VMs mit Nicht-qcow2-Datenträgern werden heruntergefahren).
+Problem melden
+Problem melden…
+Standardformat; Datenträger werden in VMDK umgewandelt.
+Standard-VGA
+Laufwerk leer
+Dateien per Drag & Drop senden
+Per Drag & Drop gesendete Dateien landen in der Freigabe „Eingehende Dateien“.
+Version {a}
+Version:
+Keine .rvplugin-Datei im Release gefunden.
+Zeigt die Version an
+swtpm nicht gefunden: Start ohne TPM. Für die Installation von Windows 11 empfiehlt RetroVM die Methode, die die TPM-Prüfung umgeht.
+Verschlüsselung ist nur mit qcow2-Datenträgern möglich.
+Verschlüsselt
+Verschlüsselte Maschinen benötigen ein Passwort und können daher nicht nach Zeitplan gestartet werden.
+Geplanter Start übersprungen, da die Maschine verschlüsselt ist (Passwort erforderlich).
+Verschlüsselte virtuelle Maschinen können nicht exportiert werden.
+Verschlüsselte virtuelle Maschinen können nicht geklont werden.
+Nicht jetzt
+Aktueller Status: {a}
+Einlegen fehlgeschlagen
+Eingelegt: {a}
+Vollbild
+OK
+Klicken Sie auf OK und starten Sie den Computer neu.
+Keine USB-Geräte festgelegt
+Verschieben
+Die portable Version kann sich nicht selbst aktualisieren; die neue Version erhalten Sie auf der Download-Seite.
+Thema
+Thema und Schreibtisch…
+Themen
+Themen, Betriebssystemprofile, Sprachen und Werkzeuge
+Einstellungen…
+In den Einstellungen können Sie die Schrift vergrößern sowie das kontrastreiche Thema und die Sprechblasen-Hilfe einschalten.
+Orange
+Tasten
+Alle Einstellungen und Datenträger in einer Datei; öffnet sich per Doppelklick in einem anderen RetroVM.
+Alle Dateien
+Mit allen Dateien löschen
+Zeigt alle virtuellen Maschinen und ihre Zustände
+Alle
+Alles auswählen
+Typen:
+Ubuntu, Debian, Fedora, Alpine, FreeBSD, FreeDOS…
+UEFI-Variablen konnten nicht vorbereitet werden: {a}
+UEFI-Firmware nicht gefunden ({a}); BIOS wird versucht.
+USB-Einstellungen…
+USB-Geräte
+Kostenloses Betriebssystem herunterladen
+Hersteller-ID
+Produkt-ID
+Firmware
+Firmware:
+vorhanden
+Abbrechen
+Und wählen Sie das Betriebssystem, das Sie installieren.
+Bus
+Video
+Videospeicher (MB):
+Videoaufnahme starten (WebM)
+VirtIO (Linux, automatische Auflösung)
+Keine virtuellen VirtualBox-Maschinen gefunden
+Aus VirtualBox importieren…
+VM nicht gefunden
+Die VM funktioniert, ist aber sehr langsam. So schalten Sie die Beschleunigung ein:
+VM läuft nicht
+VM-Port
+Akzent:
+Secure Boot und TPM 2.0 werden für Windows 11 automatisch aktiviert.
+Windows-Taste
+Um Kombinationen wie die Windows-Taste oder Alt+Tab zu senden, verwenden Sie das Menü „Tasten“.
+Unter Windows muss die „Windows-Hypervisorplattform“ eingeschaltet sein, damit virtuelle Maschinen schnell laufen.
+Unter Windows kann das USB-Durchreichen den WinUSB-Treiber für das Gerät erfordern.
+Einfügen
+Hilfe
+Über Hilfe → Befehlszeilenwerkzeug installieren können Sie den Befehl „retrovm“ verwenden.
+Hilfe durchsuchen…
+Schriftgröße:
+Öffnen Sie ein neues Eingabeaufforderungs- oder PowerShell-Fenster und geben Sie „retrovm yardim“ ein.
+Erstellen Sie einen neuen virtuellen Datenträger oder verwenden Sie einen vorhandenen.
+Für eine neue virtuelle Maschine doppelklicken Sie auf das Symbol „Neue VM“ auf dem Schreibtisch oder wählen Sie Ablage → Neue virtuelle Maschine.
+Neuen Datenträger erstellen
+Neuer Ordner
+Neuer Ordner
+Beim Erstellen einer neuen Maschine können Sie den Datenträger mit einem Passwort verschlüsseln. Die Maschine fragt bei jedem Start nach dem Passwort.
+Neue virtuelle Maschine
+Neue virtuelle Maschine…
+Neue Technologien, GNOME
+Neue VM
+Neu starten
+Grün
+Grüner Phosphor
+Trotzdem starten
+nicht vorhanden
+Keine
+Keine (TCG)
+Chipsatz:
+Wird geladen…
+Installiert
+Hoher Kontrast
+Zeitplan
+Zeitpläne funktionieren, solange RetroVM geöffnet ist. Sie können „RetroVM bei der Anmeldung starten“ in den Einstellungen einschalten.
+Zeitpläne funktionieren, solange RetroVM geöffnet ist. In den Einstellungen können Sie RetroVM bei der Anmeldung starten lassen.
+Geplante Aktion fehlgeschlagen: {a}
+Geplante Aktionen
+Keine ISO in der ZIP-Datei gefunden
