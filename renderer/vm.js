@@ -1,0 +1,237 @@
+// RetroVM — VM ekran penceresi (çerçevesiz Electron penceresi, Platinum başlık çubuğu, noVNC ile QEMU ekranı)
+(() => {
+  const I = window.RVIcons;
+  const { $, $$, h, esc, fmtRam, dialog } = window.RVUI;
+  const api = window.retrovm;
+  const id = new URLSearchParams(location.search).get('id');
+  let vm = null; let rfb = null; let info = null; let state = 'off'; let thumbTimer = null; let scale = 'fit'; let host = {};
+
+  // ---------- Başlık çubuğu (Mac tarzı: kapatma kutusu solda) ----------
+  function buildTitle() {
+    $('#tb').replaceWith(h(window.RVUI.titlebarHtml(`${vm.name} — RetroVM`)));
+    const tb = $('.titlebar');
+    $('.close', tb).addEventListener('click', () => requestClose());
+    $('.zoom', tb).addEventListener('click', () => api.win('zoom'));
+    $('.collapse', tb).addEventListener('click', () => api.win('minimize'));
+    tb.addEventListener('dblclick', () => api.win('zoom'));
+    document.title = `${vm.name} — RetroVM`;
+  }
+  function setTitle() {
+    const t = { running: 'Çalışıyor', paused: 'Duraklatıldı', off: 'Kapalı', saved: 'Kaydedildi' }[state] || state;
+    $('.titlebar .title').textContent = `${vm.name} [${t}] — RetroVM`;
+  }
+
+  // ---------- Kapatma: 3 seçenekli diyalog ----------
+  async function requestClose() {
+    if (state !== 'running' && state !== 'paused') return api.win('close');
+    const canSave = (vm.disks || []).every((d) => d.format === 'qcow2');
+    const r = await dialog({
+      icon: 'vm', title: `“${vm.name}” kapatılsın mı?`, text: 'Sanal makineye ne yapmak istersiniz?',
+      choices: [
+        { value: 'save', label: 'Durumu kaydet', desc: canSave ? 'Makine olduğu gibi dondurulur; sonra kaldığı yerden devam eder.' : '(Yalnızca qcow2 disklerle kullanılabilir.)' },
+        { value: 'acpi', label: 'Kapatma sinyali gönder', desc: 'İşletim sistemine “kapan” denir; açık dosyalar güvenle kaydedilir.' },
+        { value: 'off', label: 'Fişi çek', desc: 'Anında kapatır. Kaydedilmemiş veriler kaybolabilir.' },
+      ].filter((c) => c.value !== 'save' || canSave),
+      buttons: [{ label: 'Vazgeç', value: 'cancel', cancel: true }, { label: 'Tamam', value: 'ok', default: true }],
+    });
+    if (r.button !== 'ok') return;
+    try {
+      if (r.choice === 'save') { showMsg('Durum kaydediliyor…'); await sendThumb(); await api.saveState(id); api.win('close'); }
+      if (r.choice === 'acpi') { await api.acpiShutdown(id); showMsg('Kapatma sinyali gönderildi. İşletim sistemi kapanıyor…', [{ label: 'Fişi çek', fn: () => api.powerOff(id) }]); }
+      if (r.choice === 'off') { await sendThumb(); await api.powerOff(id); api.win('close'); }
+    } catch (e) { hideMsg(); dialog({ icon: 'stop', title: 'İşlem başarısız', text: e.message }); }
+  }
+
+  // ---------- Araç çubuğu ----------
+  const TOOLS = [
+    ['power', 'play', 'Başlat'], ['pause', 'pause', 'Duraklat'], ['acpi', 'stop', 'Kapat'], ['reset', 'reset', 'Sıfırla'], '|',
+    ['snap', 'snap', 'Anlık görüntü'], ['iso', 'disc', 'CD/ISO'], ['usb', 'gear', 'USB'], ['cad', 'gear', 'Ctrl+Alt+Del'], '|',
+    ['scale', 'full', 'Ölçek: Sığdır'], ['crt', 'gear', 'CRT'], ['full', 'full', 'Tam ekran'],
+  ];
+  function buildToolbar() {
+    const bar = $('#toolbar');
+    bar.innerHTML = TOOLS.map((t) => (t === '|' ? '<span class="sep"></span>' : `<span class="tbtn ${['snap', 'usb', 'cad', 'crt', 'full', 'reset'].includes(t[0]) ? 'minor' : ''}" data-t="${t[0]}" title="${t[2]}">${I.toolIcon(t[1])}<span>${t[2]}</span></span>`)).join('');
+    bar.addEventListener('click', async (e) => {
+      const b = e.target.closest('.tbtn'); if (!b || b.classList.contains('disabled')) return;
+      RVSound.play('click');
+      try {
+        switch (b.dataset.t) {
+          case 'power': return state === 'paused' ? api.resumeVM(id) : state === 'running' ? null : boot();
+          case 'pause': return state === 'paused' ? api.resumeVM(id) : api.pauseVM(id);
+          case 'acpi': return requestClose();
+          case 'reset': { const r = await dialog({ title: 'Sanal makine sıfırlansın mı?', text: 'Bilgisayarın reset düğmesine basmak gibidir; kaydedilmemiş veriler kaybolur.', buttons: [{ label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Sıfırla', value: 'yes', default: true }] }); if (r.button === 'yes') api.resetVM(id); return; }
+          case 'snap': return takeSnapshot();
+          case 'iso': return isoMenu(b);
+          case 'usb': return usbMenu(b);
+          case 'cad': return rfb && rfb.sendCtrlAltDel();
+          case 'scale': return cycleScale();
+          case 'crt': $('#screen').classList.toggle('crt'); return api.updateVM(id, { display: { ...vm.display, crt: $('#screen').classList.contains('crt') } });
+          case 'full': return document.fullscreenElement ? document.exitFullscreen() : $('#screen').requestFullscreen();
+        }
+      } catch (err) { dialog({ icon: 'stop', title: 'İşlem başarısız', text: err.message }); }
+    });
+  }
+  function updateToolbar() {
+    const on = state === 'running' || state === 'paused';
+    const t = (k) => $(`.tbtn[data-t=${k}]`);
+    t('power').classList.toggle('disabled', state === 'running');
+    $('span', t('power')).textContent = state === 'paused' ? 'Devam' : 'Başlat';
+    ['pause', 'acpi', 'reset', 'snap', 'iso', 'usb', 'cad'].forEach((k) => t(k).classList.toggle('disabled', !on));
+    $('span', t('pause')).textContent = state === 'paused' ? 'Devam' : 'Duraklat';
+    $('span', t('scale')).textContent = 'Ölçek: ' + { fit: 'Sığdır', 1: '1x', 2: '2x', auto: 'Otomatik' }[scale];
+    setTitle(); updateStatus();
+  }
+  function popup(anchor, items) {
+    const dd = h('<div class="dropdown show"></div>');
+    const r = anchor.getBoundingClientRect(); Object.assign(dd.style, { left: r.left + 'px', top: r.bottom + 2 + 'px' });
+    items.forEach((it) => {
+      if (it === '-') return dd.appendChild(h('<div class="sep"></div>'));
+      const el = h(`<div class="item ${it.disabled ? 'disabled' : ''}"><span>${esc(it.label)}</span></div>`);
+      el.addEventListener('mouseup', () => { dd.remove(); if (!it.disabled) it.fn(); }); dd.appendChild(el);
+    });
+    document.body.appendChild(dd);
+    setTimeout(() => addEventListener('mousedown', function rm(e) { if (!dd.contains(e.target)) { dd.remove(); removeEventListener('mousedown', rm); } }), 0);
+  }
+  function isoMenu(anchor) {
+    popup(anchor, [
+      { label: vm.iso ? `Takılı: ${vm.iso.split(/[\\/]/).pop()}` : 'Sürücü boş', disabled: true }, '-',
+      { label: 'ISO seç ve tak…', fn: async () => { const f = await api.pickFile('iso'); if (f) { await api.changeIso(id, f); vm.iso = f; } } },
+      { label: 'Çıkar', disabled: !vm.iso, fn: async () => { await api.changeIso(id, ''); vm.iso = ''; } },
+    ]);
+  }
+  function usbMenu(anchor) {
+    const devs = (vm.usb && vm.usb.devices) || [];
+    popup(anchor, [
+      ...(devs.length ? devs.map((d) => ({ label: `${d.name} (${d.vendorId}:${d.productId})`, fn: () => api.usbAttach && api.usbAttach(id, d) })) : [{ label: 'Tanımlı USB cihazı yok', disabled: true }]),
+      '-', { label: 'USB ayarları…', fn: () => dialog({ icon: 'none', title: 'USB cihazları', text: 'Ana pencerede VM → Ayarlar → USB sekmesinden cihaz ekleyin.' }) },
+    ]);
+  }
+  async function takeSnapshot() {
+    const r = await dialog({ icon: 'none', title: 'Anlık görüntü al', html: `<div class="row"><label style="width:50px">Ad:</label><input class="field" data-in="name" value="Anlık görüntü ${(vm.snapshots || []).length + 1}"></div>`, buttons: [{ label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Al', value: 'ok', default: true }] });
+    if (r.button !== 'ok') return;
+    RVSound.play('snapshot');
+    try { await api.snapshot(id, r.inputs.name); vm = await api.getVM(id); } catch (e) { dialog({ icon: 'stop', title: 'Anlık görüntü alınamadı', text: (vm.disks || []).some((d) => d.format !== 'qcow2') ? 'Anlık görüntü için tüm diskler qcow2 olmalı.' : e.message }); }
+  }
+
+  // ---------- Ölçekleme ----------
+  function applyScale() {
+    const scr = $('#screen');
+    scr.classList.toggle('int-scale', scale === '1' || scale === '2');
+    if (!rfb) return;
+    rfb.scaleViewport = scale === 'fit';
+    rfb.resizeSession = scale === 'auto';
+    const canvas = $('#screen canvas');
+    if (canvas) canvas.style.zoom = scale === '2' ? 2 : 1;
+  }
+  async function cycleScale() {
+    const order = ['fit', '1', '2', 'auto']; scale = order[(order.indexOf(scale) + 1) % order.length];
+    applyScale(); updateToolbar();
+    api.updateVM(id, { display: { ...vm.display, scale } });
+  }
+
+  // ---------- Durum çubuğu ----------
+  function updateStatus() {
+    const notes = (info && info.notes) || [];
+    $('#status').innerHTML = `<span class="led ${state === 'running' ? 'on' : ''}">HD</span><span class="led ${vm.iso ? 'on' : ''}">CD</span>
+      <span class="led ${vm.net && vm.net.mode !== 'none' && state === 'running' ? 'on' : ''}">NET</span><span class="led">USB</span>
+      <span class="grow" title="${esc(notes.join('\n'))}">${notes.length ? '⚠︎ ' + esc(notes[0]) : ''}</span>
+      <span>${fmtRam(vm.ram)} · ${vm.cpus} CPU · ${esc(vm.arch)} · ${esc(host.accel || '')}</span><span>Sağ Ctrl: klavyeyi bırak</span>`;
+  }
+
+  // ---------- Mesaj katmanı ----------
+  function showMsg(text, buttons = []) {
+    const o = $('#msgOverlay'); o.classList.add('show');
+    o.innerHTML = ''; const d = h(`<div class="dialog"><div class="inner"><div class="msg">${I.computerIcon(vm.os, state)}<div><h3>${esc(text)}</h3></div></div><div class="buttons"></div></div></div>`);
+    buttons.forEach((b) => { const el = h(`<button class="btn ${b.default ? 'default' : ''}">${esc(b.label)}</button>`); el.addEventListener('click', b.fn); $('.buttons', d).appendChild(el); });
+    o.appendChild(d);
+  }
+  function hideMsg() { $('#msgOverlay').classList.remove('show'); }
+
+  // ---------- Açılış animasyonu + başlatma ----------
+  async function boot() {
+    hideMsg();
+    const bootEl = $('#boot'); bootEl.style.display = 'flex'; bootEl.style.opacity = 1;
+    $('#bootBrand').innerHTML = I.brandBlock(132);
+    $('#bootSub').textContent = vm.savedState ? 'Kaydedilmiş durum geri yükleniyor…' : `${vm.version || ''} başlatılıyor…`;
+    const bar = $('#boot .bar i'); bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = '';
+    RVSound.play('startup');
+    const minAnim = new Promise((r) => setTimeout(r, 1900));
+    try {
+      const [ri] = await Promise.all([api.startVM(id), minAnim]);
+      info = ri; state = 'running';
+      connect();
+    } catch (e) {
+      bootEl.style.display = 'none';
+      state = 'off';
+      showMsg('Sanal makine başlatılamadı', [{ label: 'Ayrıntılar', fn: () => dialog({ icon: 'stop', title: 'QEMU hatası', text: e.message }) }, { label: 'Tekrar dene', default: true, fn: () => boot() }]);
+      RVSound.play('error');
+    }
+    updateToolbar();
+  }
+  function connect() {
+    if (rfb) { try { rfb.disconnect(); } catch { /* yoksay */ } rfb = null; }
+    const holder = h('<div class="holder"></div>'); $$('#screen > .holder').forEach((d) => d.remove());
+    $('#screen').prepend(holder);
+    const RFB = window.RFB;
+    rfb = new RFB(holder, `ws://127.0.0.1:${info.wsPort}`, { shared: true });
+    rfb.background = '#000'; rfb.focusOnClick = true; rfb.showDotCursor = false;
+    applyScale();
+    rfb.addEventListener('connect', () => {
+      const b = $('#boot'); b.style.opacity = 0; setTimeout(() => (b.style.display = 'none'), 400);
+      rfb.focus();
+      clearInterval(thumbTimer); thumbTimer = setInterval(sendThumb, 2500); setTimeout(sendThumb, 800);
+    });
+    rfb.addEventListener('disconnect', () => { clearInterval(thumbTimer); });
+    rfb.addEventListener('clipboard', (e) => { if (vm.sharing && vm.sharing.clipboard !== false && navigator.clipboard) navigator.clipboard.writeText(e.detail.text).catch(() => {}); });
+    holder.addEventListener('focusin', () => $('#capHint').classList.add('show'));
+    holder.addEventListener('focusout', () => $('#capHint').classList.remove('show'));
+  }
+  async function sendThumb() {
+    const c = $('#screen canvas'); if (!c || !c.width) return;
+    const t = document.createElement('canvas'); t.width = 160; t.height = 112;
+    t.getContext('2d').drawImage(c, 0, 0, t.width, t.height);
+    try { await api.sendThumb(id, t.toDataURL('image/png')); } catch { /* yoksay */ }
+  }
+
+  // Sağ Ctrl: klavye/fare yakalamayı bırak. Ana makine panosu → misafir panosu.
+  addEventListener('keydown', (e) => {
+    if (e.code === 'ControlRight' && rfb) { e.preventDefault(); rfb.blur(); $('#capHint').classList.remove('show'); }
+  }, true);
+  addEventListener('focus', async () => {
+    if (!rfb || !vm.sharing || vm.sharing.clipboard === false || !navigator.clipboard) return;
+    try { const t = await navigator.clipboard.readText(); if (t) rfb.clipboardPasteFrom(t); } catch { /* izin yoksa geç */ }
+  });
+  // Sürükle-bırak: dosyayı paylaşılan "Gelen Dosyalar" klasörüne kopyalar (ana süreç)
+  $('#screen').addEventListener('dragover', (e) => { if (vm && vm.sharing && vm.sharing.dragDrop !== false) e.preventDefault(); });
+  $('#screen').addEventListener('drop', async (e) => {
+    e.preventDefault();
+    const files = [...e.dataTransfer.files].map((f) => f.path).filter(Boolean);
+    if (!files.length || !api.dropFiles) return;
+    try { const r = await api.dropFiles(id, files); dialog({ icon: 'vm', title: `${files.length} dosya gönderildi`, text: `Misafirde “Gelen Dosyalar” paylaşımında: ${r}` }); } catch (err) { dialog({ icon: 'stop', title: 'Dosya gönderilemedi', text: err.message }); }
+  });
+
+  // ---------- Başlangıç ----------
+  async function init() {
+    [vm, host] = await Promise.all([api.getVM(id), api.hostInfo()]);
+    if (!vm) { document.body.textContent = 'VM bulunamadı'; return; }
+    const settings = await api.getSettings(); RVSound.setEnabled(settings.sounds !== false);
+    document.body.classList.toggle('font-system', settings.font === 'system');
+    scale = (vm.display && vm.display.scale) || 'fit';
+    if (vm.display && vm.display.crt) $('#screen').classList.add('crt');
+    buildTitle(); buildToolbar();
+    api.onState((s) => {
+      if (s.id !== id) return;
+      state = s.state; updateToolbar();
+      if (s.state === 'off' || s.state === 'saved') {
+        if (rfb) { try { rfb.disconnect(); } catch { /* yoksay */ } rfb = null; }
+        showMsg(s.error ? 'Sanal makine beklenmedik şekilde durdu' : s.state === 'saved' ? 'Durum kaydedildi' : 'Sanal makine kapandı', [
+          ...(s.error ? [{ label: 'Ayrıntılar', fn: () => dialog({ icon: 'stop', title: 'QEMU çıktısı', text: s.error }) }] : []),
+          { label: 'Pencereyi kapat', fn: () => api.win('close') }, { label: 'Yeniden başlat', default: true, fn: async () => { vm = await api.getVM(id); boot(); } }]);
+      }
+    });
+    const ri = await api.runInfo(id);
+    if (ri) { info = ri; state = ri.state; $('#boot').style.display = 'none'; connect(); updateToolbar(); }
+    else boot();
+  }
+  init();
+})();

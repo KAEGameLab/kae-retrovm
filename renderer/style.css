@@ -1,0 +1,302 @@
+/* RetroVM — Platinum (Mac OS 9 havası) tema */
+@font-face { font-family: "RetroPixel"; src: url(fonts/pixelify-latin.woff2) format("woff2"); font-weight: 400 700;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "RetroPixel"; src: url(fonts/pixelify-latin-ext.woff2) format("woff2"); font-weight: 400 700;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1E00-1E9F; }
+:root {
+  --plat-bg: #dddddd;
+  --plat-light: #ffffff;
+  --plat-mid: #bbbbbb;
+  --plat-dark: #888888;
+  --plat-darker: #555555;
+  --ink: #000000;
+  --accent: #3355aa;
+  --accent-hi: #ccccff;
+  --desk-1: #5f6b9c;
+  --desk-2: #56618f;
+  --font: "RetroPixel", "Charcoal", "Chicago", "Geneva", "Tahoma", sans-serif;
+  --font-small: "RetroPixel", "Geneva", "Tahoma", "Verdana", sans-serif;
+  --apptitle-h: 20px;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden;
+  font-family: var(--font); font-size: 12px; color: var(--ink);
+  background: var(--desk-1);
+  user-select: none; -webkit-user-select: none;
+}
+
+/* ---------- Menü çubuğu ---------- */
+#menubar {
+  position: fixed; top: var(--apptitle-h); left: 0; right: 0; height: 22px;
+  background: linear-gradient(#f2f2f2, #dcdcdc);
+  border-bottom: 1px solid #000;
+  display: flex; align-items: center; padding: 0 8px; gap: 2px; z-index: 1000;
+}
+#menubar .logo { width: 18px; height: 18px; margin-right: 8px; }
+#menubar .menu {
+  padding: 3px 9px; font-weight: bold; cursor: default; border-radius: 0;
+}
+#menubar .menu:hover, #menubar .menu.open { background: var(--accent); color: #fff; }
+#menubar .spacer { flex: 1; }
+#menubar .clock { font-weight: bold; padding: 0 8px; }
+#menubar .app-badge {
+  display: flex; align-items: center; gap: 4px; padding: 0 6px;
+  border-left: 1px solid var(--plat-dark); font-weight: bold;
+}
+
+.dropdown {
+  position: fixed; top: calc(var(--apptitle-h) + 22px); min-width: 210px; background: var(--plat-bg);
+  border: 1px solid #000; box-shadow: 2px 2px 0 rgba(0,0,0,.45);
+  padding: 2px 0; z-index: 1001; display: none;
+}
+.dropdown.show { display: block; }
+.dropdown .item { padding: 3px 18px; display: flex; justify-content: space-between; gap: 20px; }
+.dropdown .item:hover:not(.disabled) { background: var(--accent); color: #fff; }
+.dropdown .item.disabled { color: var(--plat-dark); }
+.dropdown .sep { height: 1px; background: var(--plat-dark); margin: 3px 1px; }
+.dropdown .key { color: inherit; opacity: .8; }
+
+/* ---------- Masaüstü ---------- */
+#desktop {
+  position: fixed; top: calc(var(--apptitle-h) + 22px); left: 0; right: 0; bottom: 0;
+  background-color: var(--desk-1);
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(255,255,255,.08) 1px, transparent 1.5px),
+    linear-gradient(135deg, var(--desk-1), var(--desk-2));
+  background-size: 6px 6px, 100% 100%;
+}
+.desk-icons {
+  position: absolute; top: 14px; right: 14px; display: flex; flex-direction: column; gap: 18px;
+  align-items: center;
+}
+.desk-icon { width: 84px; text-align: center; cursor: default; }
+.desk-icon svg { width: 48px; height: 48px; display: block; margin: 0 auto 3px; }
+.desk-icon .label {
+  display: inline-block; padding: 1px 4px; color: #fff; background: transparent;
+  font-family: var(--font-small); font-size: 11px; text-shadow: 1px 1px 0 #000;
+}
+.desk-icon.selected .label { background: #000; color: #fff; text-shadow: none; }
+.desk-icon.selected svg { filter: brightness(.55) sepia(1) hue-rotate(190deg) saturate(3); }
+
+/* ---------- Pencere ---------- */
+.window {
+  position: absolute; background: var(--plat-bg);
+  border: 1px solid #000; box-shadow: 1px 1px 0 #000, 3px 3px 0 rgba(0,0,0,.25);
+  display: flex; flex-direction: column; min-width: 240px;
+}
+.window.inactive .titlebar .stripes { visibility: hidden; }
+.window.inactive .titlebar .title { color: var(--plat-dark); }
+.titlebar {
+  height: 20px; position: relative; display: flex; align-items: center;
+  padding: 0 4px; border-bottom: 1px solid var(--plat-dark);
+  background: var(--plat-bg); cursor: default;
+}
+.titlebar .stripes {
+  position: absolute; left: 24px; right: 46px; top: 4px; bottom: 4px;
+  background: repeating-linear-gradient(#fff 0 1px, #9a9a9a 1px 2px);
+}
+.titlebar .title {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  padding: 0 8px; background: var(--plat-bg); font-weight: bold; white-space: nowrap;
+  z-index: 1;
+}
+.wbtn {
+  width: 13px; height: 13px; border: 1px solid #000; background: linear-gradient(135deg, #fff, #aaa);
+  box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #777; position: relative; z-index: 1;
+}
+.wbtn.close { margin-right: auto; }
+.wbtn.zoom::after { content: ""; position: absolute; left: 2px; top: 2px; width: 5px; height: 5px; border: 1px solid #000; }
+.wbtn.collapse { margin-left: 4px; }
+.wbtn.collapse::after { content: ""; position: absolute; left: 1px; right: 1px; top: 5px; height: 2px; border-top: 1px solid #000; border-bottom: 1px solid #000; }
+.wbtn-right { display: flex; gap: 4px; margin-left: auto; }
+
+.window .infobar {
+  display: flex; justify-content: space-between; padding: 3px 10px;
+  font-family: var(--font-small); font-size: 11px; border-bottom: 1px solid var(--plat-dark);
+  background: linear-gradient(#eee, #ddd);
+}
+.window .content {
+  flex: 1; background: #fff; margin: 0; border-top: 1px solid #fff; overflow: auto;
+  box-shadow: inset 1px 1px 0 var(--plat-dark);
+}
+.window .content.gray { background: var(--plat-bg); }
+
+/* VM simge ızgarası */
+.vm-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, 112px); gap: 14px 8px; padding: 16px;
+}
+.vm-icon { text-align: center; cursor: default; padding-top: 4px; }
+.vm-icon svg { width: 64px; height: 64px; display: block; margin: 0 auto 4px; }
+.vm-icon .label { display: inline-block; padding: 1px 4px; font-family: var(--font-small); font-size: 11px; }
+.vm-icon .state { display: block; font-family: var(--font-small); font-size: 10px; color: #555; margin-top: 2px; }
+.vm-icon.selected .label { background: #000; color: #fff; }
+.vm-icon.selected svg { filter: brightness(.6) sepia(1) hue-rotate(190deg) saturate(3); }
+.state-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; border: 1px solid #000; margin-right: 3px; vertical-align: -1px; }
+.state-dot.off { background: #bbb; }
+.state-dot.running { background: #3c3; }
+.state-dot.saved { background: #fc3; }
+.state-dot.paused { background: #f93; }
+
+/* ---------- Platinum kontroller ---------- */
+.btn {
+  font-family: var(--font); font-size: 12px; min-width: 70px; padding: 3px 14px;
+  border: 1px solid #000; border-radius: 4px; background: linear-gradient(#fafafa, #d6d6d6);
+  box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #999;
+}
+.btn:active { background: linear-gradient(#777, #999); color: #fff; }
+.btn.default { outline: 3px solid #000; outline-offset: 1px; border-radius: 4px; }
+.btn:disabled { color: var(--plat-dark); border-color: var(--plat-dark); }
+
+.field {
+  font-family: var(--font-small); font-size: 12px; padding: 3px 4px; border: 1px solid #000;
+  box-shadow: inset 1px 1px 0 var(--plat-dark); background: #fff; width: 100%;
+}
+select.field { appearance: none; background: linear-gradient(#fff, #e6e6e6); padding-right: 22px; border-radius: 3px;
+  background-image: linear-gradient(45deg, transparent 50%, #000 50%), linear-gradient(135deg, #000 50%, transparent 50%), linear-gradient(#fff, #e6e6e6);
+  background-position: calc(100% - 11px) 50%, calc(100% - 7px) 50%, 0 0;
+  background-size: 4px 4px, 4px 4px, 100% 100%; background-repeat: no-repeat; }
+.group {
+  border: 1px solid var(--plat-dark); box-shadow: 1px 1px 0 #fff; padding: 12px 10px 10px;
+  position: relative; margin-top: 10px;
+}
+.group > .legend { position: absolute; top: -8px; left: 8px; background: var(--plat-bg); padding: 0 4px; font-weight: bold; }
+.row { display: flex; gap: 10px; align-items: center; margin: 7px 0; }
+.row label { width: 120px; text-align: right; }
+.hint { font-family: var(--font-small); font-size: 11px; color: #444; }
+
+/* Kaydırıcı */
+input[type=range] { -webkit-appearance: none; width: 100%; height: 18px; background: transparent; }
+input[type=range]::-webkit-slider-runnable-track { height: 6px; border: 1px solid #000; background: linear-gradient(#999,#ddd); border-radius: 3px; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 16px; margin-top: -6px; border: 1px solid #000; background: linear-gradient(90deg, #fff, #bbb); clip-path: polygon(0 0, 100% 0, 100% 65%, 50% 100%, 0 65%); }
+
+/* Sihirbaz */
+.wizard { display: flex; min-height: 300px; }
+.wizard .side {
+  width: 150px; padding: 14px 10px; border-right: 1px solid var(--plat-dark);
+  background: linear-gradient(#cfd6ea, #b6bfdc); font-family: var(--font-small); font-size: 11px;
+}
+.wizard .side .step { padding: 4px 6px; margin-bottom: 3px; color: #333; }
+.wizard .side .step.done { color: #333; }
+.wizard .side .step.done::before { content: "✓ "; }
+.wizard .side .step.current { background: #000; color: #fff; font-weight: bold; }
+.wizard .main { flex: 1; padding: 16px 18px; }
+.wizard h2 { font-size: 14px; margin: 0 0 4px; }
+.wizard .footer { display: flex; justify-content: flex-end; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--plat-dark); }
+
+.os-picks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+.os-pick { border: 1px solid var(--plat-dark); background: #fff; padding: 8px 4px; text-align: center; font-family: var(--font-small); font-size: 11px; border-radius: 3px; }
+.os-pick svg { width: 36px; height: 36px; display: block; margin: 0 auto 4px; }
+.os-pick.selected { border: 2px solid #000; background: var(--accent-hi); padding: 7px 3px; }
+
+/* VM ekran penceresi */
+.vm-screen { background: #000; flex: 1; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+.vm-screen canvas, .vm-screen img { image-rendering: pixelated; max-width: 100%; max-height: 100%; }
+.vm-status {
+  display: flex; gap: 8px; align-items: center; padding: 2px 6px; font-family: var(--font-small); font-size: 10px;
+  border-top: 1px solid var(--plat-dark); background: linear-gradient(#eee, #d8d8d8);
+}
+.vm-status .led { width: 16px; height: 12px; border: 1px solid #555; border-radius: 2px; background: #9a9; font-size: 8px; display: inline-flex; align-items: center; justify-content: center; }
+.vm-status .led.on { background: #5f5; }
+.vm-status .grow { flex: 1; }
+.vm-toolbar { display: flex; gap: 4px; padding: 4px 6px; border-bottom: 1px solid var(--plat-dark); background: linear-gradient(#f0f0f0, #d8d8d8); }
+.tbtn { font-family: var(--font-small); font-size: 11px; padding: 2px 8px; border: 1px solid #555; border-radius: 3px; background: linear-gradient(#fff,#d4d4d4); display: flex; align-items: center; gap: 4px; }
+.tbtn svg { width: 14px; height: 14px; }
+
+/* Detay (Bilgi Al) paneli */
+.info-table { width: 100%; border-collapse: collapse; font-family: var(--font-small); font-size: 11px; }
+.info-table td { padding: 3px 6px; vertical-align: top; }
+.info-table td:first-child { text-align: right; font-weight: bold; width: 42%; color: #222; }
+.info-head { display: flex; gap: 10px; align-items: center; padding: 10px; border-bottom: 1px solid var(--plat-dark); }
+.info-head svg { width: 48px; height: 48px; }
+.info-head .name { font-weight: bold; font-size: 13px; }
+
+body.font-system { --font: "Charcoal", "Chicago", "Geneva", "Tahoma", sans-serif; --font-small: "Geneva", "Tahoma", "Verdana", sans-serif; }
+
+/* ---------- Uygulama başlık çubuğu (çerçevesiz Electron penceresi, Mac tarzı) ---------- */
+.apptitle { position: fixed; top: 0; left: 0; right: 0; height: var(--apptitle-h); z-index: 1100;
+  border-bottom: 1px solid #000; -webkit-app-region: drag; }
+.apptitle .wbtn { -webkit-app-region: no-drag; }
+.apptitle.titlebar .stripes { left: 26px; right: 50px; }
+
+/* ---------- Diyalog (modal) ---------- */
+.modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.15); z-index: 5000; display: flex; align-items: center; justify-content: center; }
+.dialog { background: var(--plat-bg); border: 1px solid #000; box-shadow: 2px 2px 0 #000; padding: 3px; max-width: 460px; }
+.dialog .inner { border: 1px solid var(--plat-dark); box-shadow: inset 1px 1px 0 #fff; padding: 16px 18px 12px; }
+.dialog .msg { display: flex; gap: 14px; }
+.dialog .msg svg { width: 40px; height: 40px; flex: none; }
+.dialog h3 { margin: 0 0 6px; font-size: 13px; }
+.dialog .buttons { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+.choice { display: flex; gap: 8px; align-items: flex-start; padding: 6px; margin: 4px 0; border: 1px solid transparent; }
+.choice:hover { border-color: var(--plat-dark); background: #e8e8f4; }
+.choice input { margin-top: 2px; }
+.choice b { display: block; }
+
+/* ---------- Sekmeler ---------- */
+.tabs { display: flex; gap: 0; padding: 8px 8px 0; flex-wrap: wrap; }
+.tab { padding: 4px 10px; border: 1px solid var(--plat-darker); border-bottom: none; border-radius: 5px 5px 0 0;
+  background: linear-gradient(#e6e6e6, #c8c8c8); margin-right: -1px; font-family: var(--font-small); font-size: 11px; position: relative; top: 1px; }
+.tab.active { background: var(--plat-bg); font-weight: bold; z-index: 1; padding-bottom: 5px; top: 1px; }
+.tabpanel { border: 1px solid var(--plat-darker); margin: 0 8px 8px; padding: 12px; background: var(--plat-bg); min-height: 300px; box-shadow: inset 1px 1px 0 #fff; }
+.tabpanel .row label { width: 150px; }
+.cmd-box { font-family: Consolas, "Courier New", monospace; font-size: 11px; background: #fff; border: 1px solid #000; padding: 6px; height: 120px; overflow: auto; white-space: pre-wrap; word-break: break-all; user-select: text; }
+.mini-table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #000; font-family: var(--font-small); font-size: 11px; }
+.mini-table th { background: linear-gradient(#f4f4f4, #d4d4d4); border-bottom: 1px solid #000; text-align: left; padding: 3px 5px; }
+.mini-table td { padding: 2px 5px; border-bottom: 1px solid #ddd; }
+.mini-table input { width: 100%; border: none; font: inherit; background: transparent; }
+
+/* ---------- Etiketler ve klasörler ---------- */
+.label-dot { display: inline-block; width: 9px; height: 9px; border: 1px solid #000; margin-right: 3px; vertical-align: -1px; }
+.vm-icon .thumbwrap { position: relative; width: 64px; height: 64px; margin: 0 auto 4px; }
+.vm-icon .thumbwrap svg { margin: 0; }
+.vm-icon .thumbwrap img { position: absolute; left: 12px; top: 10px; width: 40px; height: 28px; object-fit: cover; image-rendering: auto; border: 1px solid #000; }
+.vm-icon .tag { position: absolute; left: 0; right: 0; bottom: -2px; height: 3px; }
+.desk-icon.folder svg, .vm-icon.folder svg { width: 56px; height: 56px; }
+.vm-icon.drop-target { outline: 2px dashed #000; outline-offset: 2px; }
+
+/* ---------- VM penceresi ---------- */
+body.vmwin { background: var(--plat-bg); display: flex; flex-direction: column; height: 100vh; }
+body.vmwin .titlebar { -webkit-app-region: drag; flex: none; }
+body.vmwin .titlebar .wbtn { -webkit-app-region: no-drag; }
+body.vmwin .vm-toolbar, body.vmwin .vm-status { flex: none; }
+.vm-toolbar { flex-wrap: nowrap; overflow: hidden; }
+.vm-toolbar .tbtn { cursor: default; white-space: nowrap; flex: none; }
+@media (max-width: 1050px) { .vm-toolbar .tbtn.minor > span { display: none; } }
+@media (max-width: 720px) { .vm-toolbar .tbtn > span { display: none; } }
+.vm-toolbar .tbtn:active { background: linear-gradient(#999, #ccc); }
+.vm-toolbar .tbtn.disabled { opacity: .45; }
+.vm-toolbar .sep { width: 1px; background: var(--plat-dark); margin: 0 3px; }
+.vm-toolbar select { font-family: var(--font-small); font-size: 11px; }
+#screen { flex: 1; background: #000; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+#screen > .holder { width: 100%; height: 100%; }
+#screen.int-scale canvas { image-rendering: pixelated; }
+#screen.crt::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(rgba(0,0,0,.28) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,.55) 100%);
+  box-shadow: inset 0 0 60px rgba(0,0,0,.6); border-radius: 18px / 14px; }
+#boot { position: absolute; inset: 0; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; z-index: 3; transition: opacity .4s; }
+#boot .bar { width: 220px; height: 10px; border: 1px solid #fff; margin-top: 18px; padding: 1px; }
+#boot .bar i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, #6f8fff 0 6px, #3355aa 6px 8px); animation: fill 1.8s steps(18) forwards; }
+#boot .sub { font-family: var(--font-small); font-size: 11px; margin-top: 8px; color: #aab; }
+@keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes fill { to { width: 100%; } }
+#msgOverlay { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; z-index: 4; background: rgba(0,0,0,.6); }
+#msgOverlay.show { display: flex; }
+.capture-hint { position: absolute; right: 8px; bottom: 8px; font-family: var(--font-small); font-size: 10px; color: #fff; background: rgba(0,0,0,.6); padding: 2px 6px; border: 1px solid #888; z-index: 2; display: none; }
+.capture-hint.show { display: block; }
+
+/* ---------- Marka (logo + RetroVM + by KAE Labs) ---------- */
+.brand-block { display: flex; flex-direction: column; align-items: center; }
+.brand-mark { image-rendering: pixelated; filter: drop-shadow(4px 4px 0 rgba(0,0,0,.55)); }
+.brand-mark svg { width: 100%; height: 100%; display: block; }
+#boot .brand-mark { animation: pop .6s steps(6) both; }
+.brand-word { font-family: "RetroPixel", var(--font); font-weight: 700; font-size: 40px; line-height: 1; margin-top: 14px; letter-spacing: 1px; }
+.brand-word .r { color: #fff; text-shadow: 3px 3px 0 #3355aa; }
+.brand-word .v { background: linear-gradient(#ffe066 0 45%, #f08a24 55% 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(3px 3px 0 #8a2f00); margin-left: 2px; }
+.brand-by { font-family: "RetroPixel", var(--font-small); font-size: 12px; letter-spacing: 3px; color: #9aa3c7; margin-top: 8px; text-transform: none; }
+#boot .brand-word, #boot .brand-by { animation: fadein .5s .35s both; }
+@keyframes fadein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.window .brand-word { font-size: 30px; }
+.window .brand-word .r { color: #000; text-shadow: 2px 2px 0 #9aa8d8; }
+.window .brand-by { color: #555; }

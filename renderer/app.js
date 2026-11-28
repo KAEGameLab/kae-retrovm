@@ -1,0 +1,565 @@
+// RetroVM — ana pencere (masaüstü, VM simgeleri, sihirbaz, ayarlar)
+(() => {
+  const I = window.RVIcons;
+  const { $, $$, h, esc, fmtRam, makeWindow, dialog, tabs } = window.RVUI;
+  const api = window.retrovm;
+  const STATE_TR = { off: 'Kapalı', running: 'Çalışıyor', saved: 'Kaydedildi', paused: 'Duraklatıldı' };
+
+  let vms = []; let host = {}; let prof = { families: [], profiles: {} }; let settings = {};
+  let selectedId = null; const liveThumbs = {};
+  const selected = () => vms.find((v) => v.id === selectedId);
+
+  async function refresh() { vms = await api.listVMs(); renderGrids(); renderDeskFolders(); }
+
+  // ================= Uygulama başlık çubuğu + menü =================
+  function buildAppTitle() {
+    const bar = h(window.RVUI.titlebarHtml('RetroVM', 'apptitle'));
+    document.body.prepend(bar);
+    $('.close', bar).addEventListener('click', () => api.win('close'));
+    $('.zoom', bar).addEventListener('click', () => api.win('zoom'));
+    $('.collapse', bar).addEventListener('click', () => api.win('minimize'));
+    bar.addEventListener('dblclick', () => api.win('zoom'));
+  }
+
+  const MENUS = {
+    dosya: [['Yeni Sanal Makine…', 'Ctrl+N', () => openWizard()], ['Yeni Klasör', '', () => newGroup()], ['Disk İçe Aktar…', 'Ctrl+I', () => importDisk()], '-', ['Masaüstü Arka Planı…', '', () => openDesktopPrefs()], ['Tercihler…', 'Ctrl+,', () => openDesktopPrefs()], '-', ['Çıkış', 'Ctrl+Q', () => api.win('close')]],
+    duzen: [['Geri Al', 'Ctrl+Z', null, true], '-', ['Kes', 'Ctrl+X', null, true], ['Kopyala', 'Ctrl+C', null, true], ['Yapıştır', 'Ctrl+V', null, true], ['Tümünü Seç', 'Ctrl+A', null, true]],
+    makine: [['Başlat', 'Ctrl+B', () => selected() && startVM(selected())], ['Ayarlar…', 'Ctrl+S', () => selected() && openSettings(selected())], ['Bilgi Al', 'Ctrl+İ', () => selected() && openInfo(selected())], '-',
+      ['Klonla…', '', () => selected() && cloneVM(selected())], ['Etiket', '', () => selected() && pickLabel(selected())], ['Klasöre Taşı…', '', () => selected() && moveToGroup(selected())], '-', ['Çöp Kutusuna At', 'Del', () => selected() && trashVM(selected())]],
+    gorunum: [['Simge Olarak', '', () => setView('icons')], ['Liste Olarak', '', () => setView('list')], '-', ['Ada Göre Sırala', '', () => sortBy('name')], ['Duruma Göre Sırala', '', () => sortBy('state')], ['Etikete Göre Sırala', '', () => sortBy('label')]],
+    yardim: [['RetroVM Yardım', 'F1', () => api.openHelp('qemu')], ['Donanım Hızlandırma Nasıl Açılır?', '', () => showAccelHelp(true)], '-', ['RetroVM Hakkında', '', () => openAbout()]],
+  };
+  let openMenu = null;
+  function buildMenus() {
+    $('#logo').innerHTML = I.logoIcon(); $('#logo2').innerHTML = I.logoIcon();
+    $$('#menubar .menu').forEach((m) => {
+      const dd = h('<div class="dropdown"></div>');
+      MENUS[m.dataset.menu].forEach((it) => {
+        if (it === '-') return dd.appendChild(h('<div class="sep"></div>'));
+        const [label, key, fn, disabled] = it;
+        const el = h(`<div class="item ${disabled ? 'disabled' : ''}"><span>${esc(label)}</span><span class="key">${esc(key)}</span></div>`);
+        el.addEventListener('mouseup', () => { closeMenus(); if (!disabled && fn) fn(); });
+        dd.appendChild(el);
+      });
+      m._dd = dd; $('#dropdowns').appendChild(dd);
+      m.addEventListener('mousedown', (e) => { e.stopPropagation(); const was = openMenu === m; closeMenus(); if (!was) openDropdown(m); });
+      m.addEventListener('mouseenter', () => { if (openMenu && openMenu !== m) { closeMenus(); openDropdown(m); } });
+    });
+    addEventListener('mousedown', (e) => { if (!e.target.closest('.dropdown')) closeMenus(); });
+    addEventListener('keydown', (e) => {
+      if (!e.ctrlKey) return;
+      const k = e.key.toLowerCase();
+      if (k === 'n') { e.preventDefault(); openWizard(); }
+      if (k === 'b' && selected()) { e.preventDefault(); startVM(selected()); }
+      if (k === 's' && selected()) { e.preventDefault(); openSettings(selected()); }
+      if (k === 'i' && selected()) { e.preventDefault(); openInfo(selected()); }
+    });
+    addEventListener('keydown', (e) => { if (e.key === 'Delete' && selected() && !e.target.closest('input,textarea')) trashVM(selected()); });
+  }
+  function openDropdown(m) { openMenu = m; m.classList.add('open'); m._dd.style.left = m.offsetLeft + 'px'; m._dd.classList.add('show'); RVSound.play('click'); }
+  function closeMenus() { openMenu = null; $$('#menubar .menu').forEach((m) => m.classList.remove('open')); $$('.dropdown').forEach((d) => d.classList.remove('show')); }
+  function tickClock() { $('#clock').textContent = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }); }
+
+  // ================= Masaüstü =================
+  function applySettings() {
+    const d = settings.desktop || {};
+    const desk = $('#desktop');
+    const base = d.color || '#5f6b9c';
+    const patterns = {
+      dots: [`radial-gradient(circle at 1px 1px, rgba(255,255,255,.09) 1px, transparent 1.5px)`, '6px 6px'],
+      grid: [`linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px)`, '8px 8px'],
+      checker: [`conic-gradient(rgba(0,0,0,.08) 25%, transparent 0 50%, rgba(0,0,0,.08) 0 75%, transparent 0)`, '4px 4px'],
+      sky: [`radial-gradient(ellipse 120px 40px at 20% 30%, rgba(255,255,255,.55), transparent 70%), radial-gradient(ellipse 160px 50px at 70% 20%, rgba(255,255,255,.45), transparent 70%), radial-gradient(ellipse 140px 45px at 50% 70%, rgba(255,255,255,.4), transparent 70%), linear-gradient(#6fa0e8, #b8d4f5)`, '100% 100%'],
+      none: ['none', 'auto'],
+    };
+    if (d.kind === 'image' && d.image) {
+      desk.style.backgroundImage = `url("${d.image.replace(/"/g, '%22')}")`; desk.style.backgroundSize = 'cover'; desk.style.backgroundColor = base;
+    } else {
+      const [img, size] = patterns[d.pattern || 'dots'];
+      desk.style.backgroundColor = base;
+      desk.style.backgroundImage = d.pattern === 'sky' ? img : `${img === 'none' ? '' : img + ', '}linear-gradient(135deg, ${base}, ${shade(base, -12)})`;
+      desk.style.backgroundSize = d.pattern === 'sky' ? '100% 100%' : `${size}, 100% 100%`;
+    }
+    document.body.classList.toggle('font-system', settings.font === 'system');
+    RVSound.setEnabled(settings.sounds !== false);
+  }
+  function shade(hex, pct) {
+    const n = parseInt(hex.slice(1), 16); const f = (c) => Math.max(0, Math.min(255, Math.round(c + (pct / 100) * 255)));
+    return '#' + [f(n >> 16), f((n >> 8) & 255), f(n & 255)].map((c) => c.toString(16).padStart(2, '0')).join('');
+  }
+
+  function buildDesk() {
+    const items = [
+      { label: 'Sanal Makineler', icon: I.computerIcon('other', 'running'), fn: () => openManager() },
+      { label: 'Yeni VM', icon: I.newVmIcon(), fn: () => openWizard() },
+      { label: 'ISO Kütüphanesi', icon: I.discIcon(), fn: () => openIsoLibrary() },
+      { label: 'Anlık Görüntüler', icon: I.snapshotIcon(), fn: () => selected() ? openSnapshots(selected()) : dialog({ title: 'Önce bir sanal makine seçin', text: 'Anlık görüntü ağacını görmek için bir VM simgesine tıklayın.' }) },
+    ];
+    const box = $('#deskIcons'); box.innerHTML = '';
+    items.forEach((it) => box.appendChild(deskIcon(it.label, it.icon, it.fn)));
+    box.appendChild(h('<div id="deskFolders" style="display:contents"></div>'));
+    const trash = deskIcon('Çöp Kutusu', I.trashIcon(), () => {});
+    trash.id = 'trashIcon'; makeDropTarget(trash, (id) => trashVM(vms.find((v) => v.id === id)));
+    box.appendChild(trash);
+    renderDeskFolders();
+  }
+  function deskIcon(label, icon, fn) {
+    const el = h(`<div class="desk-icon">${icon}<span class="label">${esc(label)}</span></div>`);
+    el.addEventListener('mousedown', () => { $$('.desk-icon').forEach((d) => d.classList.remove('selected')); el.classList.add('selected'); });
+    el.addEventListener('dblclick', fn);
+    return el;
+  }
+  function renderDeskFolders() {
+    const box = $('#deskFolders'); if (!box) return;
+    box.innerHTML = '';
+    (settings.groups || []).forEach((g) => {
+      const n = vms.filter((v) => v.group === g).length;
+      const el = deskIcon(`${g} (${n})`, I.folderIcon(), () => openManager(g));
+      el.classList.add('folder');
+      makeDropTarget(el, async (id) => { await api.updateVM(id, { group: g }); await refresh(); });
+      box.appendChild(el);
+    });
+  }
+  function makeDropTarget(el, onDrop) {
+    el.addEventListener('dragover', (e) => { e.preventDefault(); el.classList.add('selected'); });
+    el.addEventListener('dragleave', () => el.classList.remove('selected'));
+    el.addEventListener('drop', (e) => { e.preventDefault(); el.classList.remove('selected'); const id = e.dataTransfer.getData('text/x-vm'); if (id) onDrop(id); });
+  }
+
+  // ================= Sanal makineler penceresi (ve klasör pencereleri) =================
+  async function openManager(group = null) {
+    const id = group ? 'grp-' + group : 'mgr';
+    const body = h(`<div style="display:flex;flex-direction:column;flex:1;min-height:0">
+      <div class="infobar"><span class="count"></span><span>${host.freeDisk ?? '?'} GB kullanılabilir · Hızlandırma: ${esc(host.accel || '?')}</span></div>
+      <div class="content"><div class="vm-grid" data-group="${esc(group || '')}"></div></div></div>`);
+    const off = group ? 30 + (settings.groups || []).indexOf(group) * 24 : 0;
+    const win = makeWindow({ id, title: group || 'Sanal Makineler', x: 30 + off, y: 24 + off, w: 600, hgt: 380, body });
+    if (group) makeDropTarget($('.content', win), async (vmId) => { await api.updateVM(vmId, { group }); await refresh(); });
+    else makeDropTarget($('.content', win), async (vmId) => { await api.updateVM(vmId, { group: null }); await refresh(); });
+    renderGrids();
+  }
+  function renderGrids() {
+    $$('.vm-grid').forEach((grid) => {
+      const group = grid.dataset.group || null;
+      const list = group ? vms.filter((v) => v.group === group) : vms;
+      const win = grid.closest('.window');
+      $('.count', win).textContent = `${list.length} öğe`;
+      grid.innerHTML = '';
+      if (settings.view === 'list') { grid.style.display = 'block'; grid.appendChild(listView(list)); return; }
+      grid.style.display = '';
+      list.forEach((vm) => grid.appendChild(vmIcon(vm)));
+      if (!list.length) grid.appendChild(h(`<div class="hint" style="grid-column:1/-1;padding:20px;text-align:center">${group ? 'Bu klasör boş. VM simgelerini buraya sürükleyin.' : 'Henüz sanal makine yok. “Yeni VM” simgesine çift tıklayın.'}</div>`));
+    });
+  }
+  function vmIcon(vm) {
+    const thumb = liveThumbs[vm.id] || vm.thumb;
+    const lc = I.LABEL_COLORS[vm.label || 'yok'];
+    const el = h(`<div class="vm-icon ${vm.id === selectedId ? 'selected' : ''}" draggable="true">
+      <div class="thumbwrap">${I.computerIcon(vm.os, vm.state)}${thumb && vm.state !== 'off' || thumb && vm.state === 'off' ? `<img src="${esc(thumb)}" alt="">` : ''}</div>
+      <span class="label" ${lc ? `style="box-shadow: inset 0 -3px 0 ${lc}"` : ''}>${esc(vm.name)}</span>
+      <span class="state"><span class="state-dot ${vm.state}"></span>${STATE_TR[vm.state] || vm.state}</span></div>`);
+    el.addEventListener('mousedown', () => { selectedId = vm.id; $$('.vm-icon').forEach((x) => x.classList.remove('selected')); $$('.vm-icon').filter((x) => x === el).forEach((x) => x.classList.add('selected')); });
+    el.addEventListener('dblclick', () => startVM(vm));
+    el.addEventListener('contextmenu', (e) => { e.preventDefault(); selectedId = vm.id; renderGrids(); contextMenu(e.clientX, e.clientY, vm); });
+    el.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/x-vm', vm.id); e.dataTransfer.effectAllowed = 'move'; });
+    return el;
+  }
+  function listView(list) {
+    const t = h(`<table class="mini-table" style="border:none"><thead><tr><th>Ad</th><th>Sistem</th><th>Durum</th><th>Bellek</th><th>Klasör</th></tr></thead><tbody></tbody></table>`);
+    list.forEach((vm) => {
+      const lc = I.LABEL_COLORS[vm.label || 'yok'];
+      const tr = h(`<tr style="${vm.id === selectedId ? 'background:#000;color:#fff' : ''}"><td>${lc ? `<span class="label-dot" style="background:${lc}"></span>` : ''}${esc(vm.name)}</td><td>${esc(vm.version || '')}</td><td><span class="state-dot ${vm.state}"></span>${STATE_TR[vm.state]}</td><td>${fmtRam(vm.ram)}</td><td>${esc(vm.group || '—')}</td></tr>`);
+      tr.addEventListener('mousedown', () => { selectedId = vm.id; renderGrids(); });
+      tr.addEventListener('dblclick', () => startVM(vm));
+      $('tbody', t).appendChild(tr);
+    });
+    return t;
+  }
+  function contextMenu(x, y, vm) {
+    const items = [['Başlat', () => startVM(vm)], ['Ayarlar…', () => openSettings(vm)], ['Bilgi Al', () => openInfo(vm)], ['Anlık Görüntüler…', () => openSnapshots(vm)], '-', ['Klonla…', () => cloneVM(vm)], ['Etiket…', () => pickLabel(vm)], ['Klasöre Taşı…', () => moveToGroup(vm)], '-', ['Çöp Kutusuna At', () => trashVM(vm)]];
+    const dd = h('<div class="dropdown show"></div>');
+    Object.assign(dd.style, { left: x + 'px', top: y + 'px' });
+    items.forEach((it) => {
+      if (it === '-') return dd.appendChild(h('<div class="sep"></div>'));
+      const el = h(`<div class="item"><span>${esc(it[0])}</span></div>`);
+      el.addEventListener('mouseup', () => { dd.remove(); it[1](); }); dd.appendChild(el);
+    });
+    document.body.appendChild(dd);
+    setTimeout(() => addEventListener('mousedown', function rm(e) { if (!dd.contains(e.target)) { dd.remove(); removeEventListener('mousedown', rm); } }), 0);
+  }
+  async function setView(v) { settings = await api.setSettings({ view: v }); renderGrids(); }
+  function sortBy(k) {
+    const order = { running: 0, paused: 1, saved: 2, off: 3 };
+    vms.sort((a, b) => (k === 'state' ? order[a.state] - order[b.state] : k === 'label' ? String(a.label || 'zz').localeCompare(String(b.label || 'zz')) : a.name.localeCompare(b.name, 'tr')));
+    renderGrids();
+  }
+
+  // ================= VM işlemleri =================
+  let accelWarned = false;
+  async function startVM(vm) {
+    if (!host.qemu) return dialog({ icon: 'stop', title: 'QEMU bulunamadı', text: 'RetroVM paketindeki QEMU klasörü eksik görünüyor. Uygulamayı yeniden kurmayı deneyin.' });
+    if (host.accelHint && !accelWarned && ['windows', 'linux', 'macos', 'bsd'].includes(vm.os)) { accelWarned = true; const ok = await showAccelHelp(false); if (!ok) return; }
+    await api.openVM(vm.id);
+  }
+  async function showAccelHelp(fromMenu) {
+    const win = host.accelHint === 'whpx' || host.platform === 'win32';
+    const steps = win
+      ? '<ol class="hint" style="padding-left:18px;margin:8px 0"><li>Başlat menüsünde “Windows özelliklerini aç veya kapat” yazın.</li><li><b>Windows Hiper Yönetici Platformu</b> (Windows Hypervisor Platform) kutusunu işaretleyin.</li><li>Tamam’a basın ve bilgisayarı yeniden başlatın.</li><li>BIOS’ta sanallaştırma (Intel VT-x / AMD-V) kapalıysa açın.</li></ol>'
+      : '<ol class="hint" style="padding-left:18px;margin:8px 0"><li>BIOS’ta Intel VT-x / AMD-V’yi açın.</li><li>Linux’ta kullanıcıyı <b>kvm</b> grubuna ekleyin: <code>sudo usermod -aG kvm $USER</code></li><li>Oturumu kapatıp açın.</li></ol>';
+    const r = await dialog({
+      title: fromMenu ? 'Donanım hızlandırma' : 'Donanım hızlandırma kapalı',
+      text: fromMenu ? `Şu anki durum: ${host.accel}` : 'VM çalışır ama çok yavaş olur. Hızlandırmayı açmak için:',
+      html: steps,
+      buttons: fromMenu ? [{ label: 'Microsoft belgesi', value: 'doc' }, { label: 'Tamam', value: 'ok', default: true }] : [{ label: 'Nasıl açılır? (web)', value: 'doc' }, { label: 'Vazgeç', value: 'cancel', cancel: true }, { label: 'Yine de başlat', value: 'go', default: true }],
+    });
+    if (r.button === 'doc') api.openHelp(win ? 'whpx' : 'kvm');
+    return r.button === 'go';
+  }
+  async function trashVM(vm) {
+    if (!vm) return;
+    const r = await dialog({ icon: 'warn', title: `“${vm.name}” silinsin mi?`, text: 'Bu işlem geri alınamaz.', choices: [{ value: 'all', label: 'Tüm dosyalarıyla sil', desc: 'Sanal diskler de silinir.' }, { value: 'keep', label: 'Listeden kaldır', desc: 'Disk dosyaları klasörde kalır.' }], buttons: [{ label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Sil', value: 'yes', default: true }] });
+    if (r.button !== 'yes') return;
+    RVSound.play('trash');
+    await api.deleteVM(vm.id, { deleteFiles: r.choice === 'all' });
+    if (selectedId === vm.id) selectedId = null;
+    await refresh();
+  }
+  async function cloneVM(vm) {
+    const r = await dialog({ icon: 'vm', title: 'Sanal makineyi klonla', html: `<div class="row"><label style="width:60px">Ad:</label><input class="field" data-in="name" value="${esc(vm.name)} Kopyası"></div>`, buttons: [{ label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Klonla', value: 'yes', default: true }] });
+    if (r.button !== 'yes') return;
+    try { const c = await api.cloneVM(vm.id, r.inputs.name); selectedId = c.id; await refresh(); } catch (e) { dialog({ icon: 'stop', title: 'Klonlanamadı', text: e.message }); }
+  }
+  async function pickLabel(vm) {
+    const html = `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px">${Object.keys(I.LABEL_COLORS).map((k) => `<label class="choice"><input type="radio" name="lbl" data-in="lbl_${k}" ${String(vm.label || 'yok') === k ? 'checked' : ''}><span>${I.LABEL_COLORS[k] ? `<span class="label-dot" style="background:${I.LABEL_COLORS[k]}"></span>` : ''}${I.LABEL_NAMES[k]}</span></label>`).join('')}</div>`;
+    const r = await dialog({ icon: 'none', title: `“${vm.name}” etiketi`, html, buttons: [{ label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Tamam', value: 'ok', default: true }] });
+    if (r.button !== 'ok') return;
+    const k = Object.keys(r.inputs).find((x) => r.inputs[x]); await api.updateVM(vm.id, { label: k ? k.slice(4) : 'yok' }); await refresh();
+  }
+  async function newGroup() {
+    const r = await dialog({ icon: 'none', title: 'Yeni klasör', html: `<div class="row"><label style="width:60px">Ad:</label><input class="field" data-in="name" value="Yeni Klasör"></div>`, buttons: [{ label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Oluştur', value: 'ok', default: true }] });
+    const name = (r.inputs.name || '').trim();
+    if (r.button !== 'ok' || !name || (settings.groups || []).includes(name)) return;
+    settings = await api.setSettings({ groups: [...(settings.groups || []), name] }); renderDeskFolders();
+  }
+  async function moveToGroup(vm) {
+    const groups = settings.groups || [];
+    const r = await dialog({ icon: 'none', title: `“${vm.name}” nereye taşınsın?`, choices: [{ value: '', label: 'Klasörsüz (masaüstü)' }, ...groups.map((g) => ({ value: g, label: g }))], buttons: [{ label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Taşı', value: 'ok', default: true }] });
+    if (r.button !== 'ok') return;
+    await api.updateVM(vm.id, { group: r.choice || null }); await refresh();
+  }
+  async function importDisk() {
+    const file = await api.pickFile('disk'); if (!file) return;
+    const name = file.split(/[\\/]/).pop().replace(/\.[^.]+$/, '');
+    openWizard(0, { name, disk: { mode: 'exist', path: file } });
+  }
+
+  // ================= Bilgi Al =================
+  function openInfo(vm) {
+    const body = h(`<div class="content gray" style="box-shadow:none">
+      <div class="info-head">${I.computerIcon(vm.os, vm.state)}<div><div class="name">${esc(vm.name)}</div><div class="hint">${esc(vm.version || '')} · ${esc(vm.arch || '')}</div></div></div>
+      <table class="info-table">
+        <tr><td>Durum:</td><td><span class="state-dot ${vm.state}"></span>${STATE_TR[vm.state]}</td></tr>
+        <tr><td>Bellek:</td><td>${fmtRam(vm.ram)}</td></tr>
+        <tr><td>İşlemci:</td><td>${vm.cpus} çekirdek${vm.cpuModel ? ` (${esc(vm.cpuModel)})` : ''}</td></tr>
+        <tr><td>Disk:</td><td>${(vm.disks || []).map((d) => esc(d.path.split(/[\\/]/).pop()) + ` (${esc(d.format)})`).join('<br>') || '—'}</td></tr>
+        <tr><td>Optik sürücü:</td><td>${esc((vm.iso || '').split(/[\\/]/).pop() || 'Boş')}</td></tr>
+        <tr><td>Ürün yazılımı:</td><td>${{ uefi: 'UEFI', bios: 'BIOS', openbios: 'OpenBIOS', rom: 'Macintosh ROM' }[vm.firmware] || vm.firmware}${vm.secureBoot ? ' + Secure Boot' : ''}${vm.tpm ? ' + TPM 2.0' : ''}</td></tr>
+        <tr><td>Ağ:</td><td>${vm.net && vm.net.mode === 'nat' ? 'NAT' : vm.net && vm.net.mode === 'bridge' ? 'Köprü' : 'Yok'}</td></tr>
+        <tr><td>Klasör / Etiket:</td><td>${esc(vm.group || '—')} / ${I.LABEL_NAMES[vm.label || 'yok']}</td></tr>
+      </table>
+      <div style="padding:10px;text-align:right"><button class="btn" data-a="settings">Ayarlar…</button></div></div>`);
+    const win = makeWindow({ id: 'info-' + vm.id, title: `${vm.name} Bilgileri`, x: 650, y: 40, w: 300, body });
+    $('[data-a=settings]', win).addEventListener('click', () => { win.close(); openSettings(vm); });
+  }
+
+  function openAbout() {
+    const body = h(`<div class="content gray" style="box-shadow:none;padding:16px;text-align:center">
+      ${I.brandBlock(84)}
+      <div style="font-weight:bold;margin:10px 0 6px">Sürüm 0.2</div>
+      <div class="hint">QEMU tabanlı, retro görünümlü sanal makine yöneticisi.<br>Ana makine: ${esc(host.platform || '')} · ${host.cpus || '?'} çekirdek · ${fmtRam(host.ram || 0)}<br>Hızlandırma: ${esc(host.accel || '?')} · TPM: ${host.swtpm ? 'var' : 'yok'}</div></div>`);
+    makeWindow({ id: 'about', title: 'RetroVM Hakkında', x: 320, y: 150, w: 320, body });
+  }
+
+  // ================= Masaüstü tercihleri =================
+  function openDesktopPrefs() {
+    const d = { ...(settings.desktop || {}) };
+    const COLORS = ['#5f6b9c', '#008080', '#3a6ea5', '#6b4f8f', '#7a7a7a', '#2f5f3f', '#8f5f3f', '#202040'];
+    const PATS = [['dots', 'Noktalı'], ['grid', 'Izgara'], ['checker', 'Dama'], ['sky', 'Gökyüzü'], ['none', 'Düz']];
+    const body = h(`<div class="content gray" style="box-shadow:none;padding:12px">
+      <div class="group"><span class="legend">Desen</span><div class="row" style="flex-wrap:wrap">${PATS.map(([k, n]) => `<label class="choice"><input type="radio" name="pat" value="${k}" ${d.kind !== 'image' && (d.pattern || 'dots') === k ? 'checked' : ''}> ${n}</label>`).join('')}
+        <label class="choice"><input type="radio" name="pat" value="image" ${d.kind === 'image' ? 'checked' : ''}> Resim…</label></div></div>
+      <div class="group"><span class="legend">Renk</span><div class="row">${COLORS.map((c) => `<span data-c="${c}" style="width:26px;height:20px;background:${c};border:${c === d.color ? '3px solid #000' : '1px solid #000'};display:inline-block"></span>`).join('')}
+        <input type="color" value="${esc(d.color || '#5f6b9c')}" id="pc"></div></div>
+      <div class="group"><span class="legend">Diğer</span>
+        <div class="row"><label style="width:auto"><input type="checkbox" id="snd" ${settings.sounds !== false ? 'checked' : ''}> Retro ses efektleri</label></div>
+        <div class="row"><label style="width:auto"><input type="checkbox" id="pix" ${settings.font !== 'system' ? 'checked' : ''}> Piksel yazı tipi</label></div></div>
+    </div>`);
+    const win = makeWindow({ id: 'deskprefs', title: 'Masaüstü ve Tercihler', x: 260, y: 90, w: 420, body });
+    const save = async () => { settings = await api.setSettings({ desktop: d, sounds: $('#snd', win).checked, font: $('#pix', win).checked ? 'pixel' : 'system' }); applySettings(); };
+    $$('input[name=pat]', win).forEach((r) => r.addEventListener('change', async () => {
+      if (r.value === 'image') { const f = await api.pickFile('any'); if (f) { d.kind = 'image'; d.image = 'file:///' + f.replace(/\\/g, '/').replace(/^\/+/, ''); } }
+      else { d.kind = 'pattern'; d.pattern = r.value; }
+      save();
+    }));
+    $$('[data-c]', win).forEach((s) => s.addEventListener('click', () => { d.color = s.dataset.c; $$('[data-c]', win).forEach((x) => (x.style.border = x === s ? '3px solid #000' : '1px solid #000')); save(); }));
+    $('#pc', win).addEventListener('input', (e) => { d.color = e.target.value; save(); });
+    $('#snd', win).addEventListener('change', save); $('#pix', win).addEventListener('change', save);
+  }
+
+  // ================= ISO kütüphanesi (basit) =================
+  async function openIsoLibrary() {
+    const isos = [...new Set(vms.map((v) => v.iso).filter(Boolean))];
+    const body = h(`<div class="content" style="padding:10px"><table class="mini-table"><thead><tr><th>ISO dosyası</th><th>Kullanan VM</th></tr></thead><tbody>
+      ${isos.map((f) => `<tr><td>${esc(f.split(/[\\/]/).pop())}</td><td>${esc(vms.filter((v) => v.iso === f).map((v) => v.name).join(', '))}</td></tr>`).join('') || '<tr><td colspan="2" class="hint">Henüz ISO kullanılmadı.</td></tr>'}
+      </tbody></table></div>`);
+    makeWindow({ id: 'isolib', title: 'ISO Kütüphanesi', x: 380, y: 120, w: 420, hgt: 240, body });
+  }
+
+  // ================= Anlık görüntü ağacı =================
+  function openSnapshots(vm) {
+    const snaps = vm.snapshots || [];
+    const kids = (p) => snaps.filter((s) => (s.parent || null) === p);
+    const node = (s, depth) => `<div style="padding:3px 0 3px ${12 + depth * 20}px;font-family:var(--font-small);font-size:11px">
+      ${depth ? '└ ' : ''}${I.toolIcon('snap').replace('<svg', '<svg style="width:12px;height:12px;vertical-align:-2px"')} <b>${esc(s.name)}</b> <span class="hint">${new Date(s.date).toLocaleString('tr-TR')}</span>${vm.currentSnapshot === s.tag ? ' ◀ şu an' : ''}</div>` + kids(s.tag).map((k) => node(k, depth + 1)).join('');
+    const body = h(`<div class="content" style="padding:8px">${snaps.length ? kids(null).map((s) => node(s, 0)).join('') : '<div class="hint" style="padding:16px">Henüz anlık görüntü yok. VM çalışırken araç çubuğundaki “Anlık görüntü” düğmesini kullanın.</div>'}
+      <div style="padding:3px 0 3px 12px;font-family:var(--font-small);font-size:11px">● Şimdiki durum</div></div>`);
+    makeWindow({ id: 'snaps-' + vm.id, title: `${vm.name} — Anlık Görüntüler`, x: 300, y: 80, w: 420, hgt: 300, body });
+  }
+
+  // ================= Yeni VM sihirbazı =================
+  const STEPS = ['Ad ve Sistem', 'Bellek ve İşlemci', 'Sabit Disk', 'Kurulum Medyası', 'Özet'];
+  async function openWizard(startStep = 0, preset = {}) {
+    const versionsOf = (os) => Object.entries(prof.profiles).filter(([, p]) => p.os === os).map(([n]) => n);
+    const applyProfile = (cfg, version) => {
+      const p = prof.profiles[version] || {};
+      Object.assign(cfg, { version, os: p.os, arch: p.arch, ram: p.ram, cpus: p.cpus, firmware: p.firmware });
+      if (cfg.disk.mode === 'new') cfg.disk.size = p.disk;
+    };
+    const cfg = { name: 'Yeni Sanal Makine', disk: { mode: 'new', size: 64, format: 'qcow2' }, iso: '', ...preset };
+    applyProfile(cfg, preset.version || 'Windows 11');
+    let step = startStep; let nameTouched = !!preset.name;
+    const body = h(`<div style="display:flex;flex-direction:column"><div class="content gray" style="box-shadow:none"><div class="wizard"><div class="side"></div><div class="main"></div></div></div>
+      <div class="footer" style="display:flex;justify-content:flex-end;gap:10px;padding:10px 14px;border-top:1px solid #888">
+        <button class="btn" data-a="cancel">Vazgeç</button><button class="btn" data-a="back">◀ Geri</button><button class="btn default" data-a="next">İleri ▶</button></div></div>`);
+    const win = makeWindow({ id: 'wizard', title: 'Yeni Sanal Makine', x: 140, y: 70, w: 640, body });
+    const side = $('.side', win); const main = $('.main', win);
+    const ramMax = Math.max(512, host.ram || 8192);
+
+    const views = [
+      () => `<h2>Sanal makinenize bir ad verin</h2><div class="hint">Ve kuracağınız işletim sistemini seçin.</div>
+        <div class="row"><label>Ad:</label><input class="field" id="wName" value="${esc(cfg.name)}"></div>
+        <div class="os-picks">${prof.families.map((o) => `<div class="os-pick ${o.id === cfg.os ? 'selected' : ''}" data-os="${o.id}">${I.computerIcon(o.id)}${esc(o.name)}</div>`).join('')}</div>
+        <div class="row"><label>Sürüm:</label><select class="field" id="wVer">${versionsOf(cfg.os).map((v) => `<option ${v === cfg.version ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>
+        <div class="hint">Mimari: <b>${esc(cfg.arch)}</b>${cfg.arch !== 'x86_64' && cfg.arch !== 'i386' ? ' (yazılım emülasyonu)' : ''}</div>
+        ${cfg.os === 'macos' ? '<div class="hint" style="margin-top:6px">⚠︎ macOS için OpenCore önyükleyici imajı ve SMC anahtarı gerekir (Ayarlar → Sistem). Apple lisansı macOS sanal makinelerine yalnızca Apple donanımında izin verir.</div>' : ''}
+        ${cfg.os === 'classicmac' && cfg.arch === 'm68k' ? '<div class="hint" style="margin-top:6px">⚠︎ 68k Macintosh için kendi Quadra 800 ROM dosyanız gerekir (Ayarlar → Sistem).</div>' : ''}`,
+      () => `<h2>Bellek ve işlemci</h2><div class="hint">Ana makinede ${fmtRam(host.ram || 0)} bellek ve ${host.cpus || '?'} çekirdek var. Önerilen değerler seçili.</div>
+        <div class="group"><span class="legend">Bellek (RAM)</span>
+          <input type="range" id="wRam" min="16" max="${ramMax}" step="16" value="${cfg.ram}">
+          <div class="row" style="justify-content:space-between"><span class="hint">16 MB</span><b id="wRamV">${fmtRam(cfg.ram)}</b><span class="hint">${fmtRam(ramMax)}</span></div>
+          ${cfg.ram > ramMax * 0.75 ? '<div class="hint">⚠︎ Ana makine belleğinin çoğunu ayırıyorsunuz.</div>' : ''}</div>
+        <div class="group"><span class="legend">İşlemci</span>
+          <input type="range" id="wCpu" min="1" max="${host.cpus || 8}" value="${cfg.cpus}" ${cfg.arch === 'ppc' || cfg.arch === 'm68k' ? 'disabled' : ''}>
+          <div class="row" style="justify-content:space-between"><span class="hint">1</span><b id="wCpuV">${cfg.cpus} çekirdek</b><span class="hint">${host.cpus || 8}</span></div></div>`,
+      () => `<h2>Sabit disk</h2><div class="hint">Yeni bir sanal disk oluşturun veya mevcut bir diski kullanın.</div>
+        <div class="group"><span class="legend">Disk</span>
+          <div class="row"><label style="width:auto"><input type="radio" name="dm" value="new" ${cfg.disk.mode === 'new' ? 'checked' : ''}> Yeni disk oluştur</label></div>
+          <div class="row"><label>Boyut:</label><input class="field" id="wDisk" type="number" min="0.1" step="0.5" value="${cfg.disk.size}" style="width:90px"> GB <span class="hint">(dinamik büyür)</span></div>
+          <div class="row"><label>Biçim:</label><select class="field" id="wFmt" style="width:220px">
+            ${[['qcow2', 'qcow2 (önerilen, anlık görüntü)'], ['raw', 'IMG (ham)'], ['vdi', 'VDI'], ['vmdk', 'VMDK'], ['vhdx', 'VHDX'], ['vhd', 'VHD']].map(([f, n]) => `<option value="${f}" ${f === cfg.disk.format ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+          <div class="row"><label style="width:auto"><input type="radio" name="dm" value="exist" ${cfg.disk.mode === 'exist' ? 'checked' : ''}> Mevcut diski kullan</label><button class="btn" id="wPickDisk">Seç…</button></div>
+          <div class="hint" id="wDiskPath">${esc(cfg.disk.path || '')}</div>
+          <div class="row"><label style="width:auto"><input type="radio" name="dm" value="none" ${cfg.disk.mode === 'none' ? 'checked' : ''}> Disk yok (canlı CD / kendi OS)</label></div></div>`,
+      () => `<h2>Kurulum medyası</h2><div class="hint">İşletim sistemini kuracağınız ISO dosyasını seçin (isteğe bağlı, sonra da takılabilir).</div>
+        <div class="group"><span class="legend">Optik sürücü</span>
+          <div class="row"><input class="field" id="wIso" value="${esc(cfg.iso)}" placeholder="ISO seçilmedi"><button class="btn" id="wPickIso">Gözat…</button></div></div>
+        <div class="group"><span class="legend">Ürün yazılımı</span>
+          <div class="row">${cfg.firmware === 'openbios' || cfg.firmware === 'rom' ? `<span class="hint">${cfg.firmware === 'rom' ? 'Macintosh ROM (Ayarlar → Sistem)' : 'OpenBIOS (PowerPC)'}</span>` :
+            `<label style="width:auto"><input type="radio" name="fw" value="uefi" ${cfg.firmware === 'uefi' ? 'checked' : ''}> UEFI</label>
+             <label style="width:auto"><input type="radio" name="fw" value="bios" ${cfg.firmware === 'bios' ? 'checked' : ''}> BIOS (eski)</label>`}</div>
+          ${cfg.version === 'Windows 11' ? `<div class="hint">✓ Windows 11 için Secure Boot ve TPM 2.0 otomatik açılır${host.swtpm === false ? ' (bu bilgisayarda swtpm yok, TPM atlanacak)' : ''}.</div>` : ''}</div>`,
+      () => `<h2>Özet</h2><div class="hint">“Oluştur”a bastığınızda sanal makine hazırlanacak.</div>
+        <table class="info-table" style="margin-top:10px">
+        <tr><td>Ad:</td><td>${esc(cfg.name)}</td></tr><tr><td>Sistem:</td><td>${esc(cfg.version)} (${esc(cfg.arch)})</td></tr>
+        <tr><td>Bellek:</td><td>${fmtRam(cfg.ram)}</td></tr><tr><td>İşlemci:</td><td>${cfg.cpus} çekirdek</td></tr>
+        <tr><td>Disk:</td><td>${cfg.disk.mode === 'new' ? `${cfg.disk.size} GB yeni ${esc(cfg.disk.format)}` : cfg.disk.mode === 'exist' ? esc(cfg.disk.path || '—') : 'Yok'}</td></tr>
+        <tr><td>ISO:</td><td>${esc((cfg.iso || '—').split(/[\\/]/).pop())}</td></tr>
+        <tr><td>Ürün yazılımı:</td><td>${esc(String(cfg.firmware).toUpperCase())}</td></tr></table>
+        <div class="row"><label style="width:auto"><input type="checkbox" id="wStart" checked> Oluşturduktan sonra başlat</label></div>`,
+    ];
+    function render() {
+      side.innerHTML = STEPS.map((s, i) => `<div class="step ${i < step ? 'done' : i === step ? 'current' : ''}">${i + 1}. ${s}</div>`).join('');
+      $('[data-a=back]', win).disabled = step === 0;
+      $('[data-a=next]', win).textContent = step === STEPS.length - 1 ? 'Oluştur' : 'İleri ▶';
+      main.innerHTML = views[step](); wire();
+    }
+    function wire() {
+      const on = (sel, ev, fn) => { const el = $(sel, win); if (el) el.addEventListener(ev, fn); };
+      on('#wName', 'input', (e) => { cfg.name = e.target.value; nameTouched = true; });
+      $$('.os-pick', win).forEach((p) => p.addEventListener('click', () => { applyProfile(cfg, versionsOf(p.dataset.os)[0]); if (!nameTouched) cfg.name = cfg.version; RVSound.play('click'); render(); }));
+      on('#wVer', 'change', (e) => { applyProfile(cfg, e.target.value); if (!nameTouched) cfg.name = cfg.version; render(); });
+      on('#wRam', 'input', (e) => { cfg.ram = +e.target.value; $('#wRamV', win).textContent = fmtRam(cfg.ram); });
+      on('#wCpu', 'input', (e) => { cfg.cpus = +e.target.value; $('#wCpuV', win).textContent = cfg.cpus + ' çekirdek'; });
+      on('#wDisk', 'input', (e) => (cfg.disk.size = +e.target.value));
+      on('#wFmt', 'change', (e) => (cfg.disk.format = e.target.value));
+      $$('input[name=dm]', win).forEach((r) => r.addEventListener('change', () => (cfg.disk.mode = r.value)));
+      $$('input[name=fw]', win).forEach((r) => r.addEventListener('change', () => (cfg.firmware = r.value)));
+      on('#wPickDisk', 'click', async () => { const f = await api.pickFile('disk'); if (f) { cfg.disk.mode = 'exist'; cfg.disk.path = f; render(); } });
+      on('#wPickIso', 'click', async () => { const f = await api.pickFile('iso'); if (f) { cfg.iso = f; $('#wIso', win).value = f; } });
+      on('#wIso', 'input', (e) => (cfg.iso = e.target.value));
+    }
+    win.addEventListener('click', async (e) => {
+      const a = e.target.dataset && e.target.dataset.a; if (!a) return;
+      if (a === 'cancel') return win.close();
+      if (a === 'back' && step > 0) { step--; render(); }
+      if (a === 'next') {
+        if (step < STEPS.length - 1) { step++; RVSound.play('click'); render(); return; }
+        const startAfter = $('#wStart', win) && $('#wStart', win).checked;
+        e.target.disabled = true; e.target.textContent = 'Hazırlanıyor…';
+        try {
+          const vm = await api.createVM({ ...cfg, disk: cfg.disk.mode === 'none' ? null : cfg.disk });
+          selectedId = vm.id; win.close(); await refresh();
+          if (startAfter) startVM(vm);
+        } catch (err) { e.target.disabled = false; e.target.textContent = 'Oluştur'; dialog({ icon: 'stop', title: 'Sanal makine oluşturulamadı', text: err.message }); }
+      }
+    });
+    render();
+    return win;
+  }
+
+  // ================= Ayarlar (sekmeli) =================
+  async function openSettings(vmIn, tabIndex = 0) {
+    const vm = JSON.parse(JSON.stringify(await api.getVM(vmIn.id) || vmIn));
+    vm.display ||= { vga: 'std', scale: 'fit' }; vm.net ||= { mode: 'nat', model: 'e1000', forwards: [] }; vm.net.forwards ||= [];
+    vm.sharing ||= { folders: [], clipboard: true, dragDrop: true }; vm.usb ||= { devices: [] };
+    const running = vm.state === 'running' || vm.state === 'paused';
+    const sel = (id, opts, val) => `<select class="field" data-k="${id}" style="width:240px">${opts.map(([v, n]) => `<option value="${esc(v)}" ${String(v) === String(val) ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
+    const chk = (id, val, label) => `<label style="width:auto"><input type="checkbox" data-k="${id}" ${val ? 'checked' : ''}> ${esc(label)}</label>`;
+    const inp = (id, val, w = 240, type = 'text') => `<input class="field" type="${type}" data-k="${id}" value="${esc(val ?? '')}" style="width:${w}px">`;
+    const fileRow = (id, val, kind, label) => `<div class="row"><label>${esc(label)}</label>${inp(id, val, 220)}<button class="btn" data-pick="${id}" data-kind="${kind}">Seç…</button></div>`;
+    const get = (path) => path.split('.').reduce((o, k) => (o ? o[k] : undefined), vm);
+    const set = (path, v) => { const ks = path.split('.'); const last = ks.pop(); ks.reduce((o, k) => (o[k] ||= {}), vm)[last] = v; };
+
+    const defs = [
+      { label: 'Genel', render: () => `<div class="row"><label>Ad:</label>${inp('name', vm.name)}</div>
+          <div class="row"><label>Sistem:</label><span>${esc(vm.version || '')} · ${esc(vm.arch)}</span></div>
+          <div class="row"><label>Etiket:</label>${sel('label', Object.keys(I.LABEL_NAMES).map((k) => [k, I.LABEL_NAMES[k]]), vm.label || 'yok')}</div>
+          <div class="row"><label>Klasör:</label>${sel('group', [['', '— Yok —'], ...(settings.groups || []).map((g) => [g, g])], vm.group || '')}</div>
+          <div class="row" style="align-items:flex-start"><label>Notlar:</label><textarea class="field" data-k="notes" rows="5" style="width:300px">${esc(vm.notes || '')}</textarea></div>` },
+      { label: 'Sistem', render: () => `<div class="group"><span class="legend">Anakart</span>
+          <div class="row"><label>Bellek (MB):</label>${inp('ram', vm.ram, 90, 'number')}</div>
+          <div class="row"><label>İşlemci sayısı:</label>${inp('cpus', vm.cpus, 60, 'number')}</div>
+          <div class="row"><label>İşlemci modeli:</label>${sel('cpuModel', [['', 'Otomatik'], ['max', 'En yeni (max)'], ['qemu64', 'Genel 64-bit'], ['pentium', 'Pentium'], ['486', '486'], ['Penryn', 'Intel Penryn (macOS)'], ['cortex-a72', 'ARM Cortex-A72']], vm.cpuModel || '')}</div>
+          <div class="row"><label>Yonga seti:</label>${sel('machine', [['q35', 'Q35 (modern)'], ['pc', 'i440FX (klasik)'], ['isapc', 'ISA PC (çok eski)'], ['virt', 'virt (ARM/RISC-V)'], ['mac99,via=pmu', 'Mac99 (PowerPC)'], ['q800', 'Quadra 800 (68k)']], vm.machine)}</div>
+          <div class="row"><label>Ürün yazılımı:</label>${sel('firmware', [['bios', 'BIOS'], ['uefi', 'UEFI'], ['openbios', 'OpenBIOS (PowerPC)'], ['rom', 'Macintosh ROM']], vm.firmware)}</div>
+          <div class="row"><label></label>${chk('secureBoot', vm.secureBoot, 'Secure Boot')} ${chk('tpm', vm.tpm, 'TPM 2.0')}</div></div>
+          ${vm.os === 'macos' ? `<div class="group"><span class="legend">macOS</span>${fileRow('macos.opencore', vm.macos && vm.macos.opencore, 'disk', 'OpenCore imajı:')}
+            <div class="row"><label>SMC anahtarı (OSK):</label>${inp('macos.osk', vm.macos && vm.macos.osk, 220)}</div><div class="hint">Apple lisansı macOS sanal makinelerine yalnızca Apple donanımında izin verir.</div></div>` : ''}
+          ${vm.arch === 'm68k' ? `<div class="group"><span class="legend">Macintosh ROM</span>${fileRow('rom', vm.rom, 'any', 'ROM dosyası:')}</div>` : ''}
+          <div class="group"><span class="legend">Kendi OS / Geliştirici</span>${fileRow('kernel', vm.kernel, 'any', 'Çekirdek (-kernel):')}${fileRow('initrd', vm.initrd, 'any', 'initrd:')}
+            <div class="row"><label>Komut satırı:</label>${inp('append', vm.append)}</div>
+            <div class="row"><label></label>${chk('serial', vm.serial, 'Seri konsol penceresi')} ${chk('gdb', vm.gdb, 'GDB sunucusu')} ${chk('gdbWait', vm.gdbWait, 'GDB bekle (-S)')}</div></div>` },
+      { label: 'Ekran', render: () => `<div class="row"><label>Ekran kartı:</label>${sel('display.vga', [['std', 'Standart VGA'], ['virtio', 'VirtIO (Linux, otomatik çözünürlük)'], ['qxl', 'QXL'], ['vmware', 'VMware SVGA'], ['cirrus', 'Cirrus Logic (Win95/98)'], ['ramfb', 'ramfb (ARM)']], vm.display.vga)}</div>
+          <div class="row"><label>Video belleği (MB):</label>${inp('display.vram', vm.display.vram || 16, 70, 'number')}</div>
+          <div class="row"><label>Ölçekleme:</label>${sel('display.scale', [['fit', 'Pencereye sığdır'], ['1', 'Piksel-kusursuz 1x'], ['2', 'Piksel-kusursuz 2x'], ['auto', 'Otomatik çözünürlük (misafir)']], vm.display.scale || 'fit')}</div>
+          <div class="row"><label></label>${chk('display.crt', vm.display.crt, 'CRT efekti (tarama çizgileri)')}</div>` },
+      { label: 'Ses', render: () => `<div class="row"><label>Ses kartı:</label>${sel('audio', [['none', 'Yok'], ['hda', 'Intel HD Audio'], ['ac97', 'AC\'97'], ['sb16', 'Sound Blaster 16 + AdLib']], vm.audio || 'none')}</div>
+          <div class="hint">Ses doğrudan bilgisayarınızın hoparlöründen çalar.</div>` },
+      { label: 'Depolama', render: () => `<table class="mini-table"><thead><tr><th>Disk</th><th>Biçim</th><th>Veri yolu</th></tr></thead><tbody>
+          ${(vm.disks || []).map((d, i) => `<tr><td>${esc(d.path)}</td><td>${esc(d.format)}</td><td><select data-k="disks.${i}.bus">${[['ide', 'IDE'], ['sata', 'SATA'], ['virtio', 'VirtIO'], ['nvme', 'NVMe'], ['scsi', 'SCSI']].map(([v, n]) => `<option value="${v}" ${d.bus === v ? 'selected' : ''}>${n}</option>`).join('')}</select></td></tr>`).join('') || '<tr><td colspan="3" class="hint">Disk yok</td></tr>'}
+          </tbody></table><div class="row"><button class="btn" data-act="adddisk">Disk ekle…</button></div>
+          ${fileRow('iso', vm.iso, 'iso', 'CD/DVD (ISO):')}${fileRow('floppy', vm.floppy, 'floppy', 'Disket (A:):')}
+          <div class="row"><label></label>${chk('bootFloppy', vm.bootFloppy, 'Disketten önyükle')}</div>` },
+      { label: 'Ağ', render: () => `<div class="row"><label>Bağlantı:</label>${sel('net.mode', [['nat', 'NAT'], ['bridge', 'Köprü (TAP)'], ['none', 'Bağlı değil']], vm.net.mode)}</div>
+          <div class="row"><label>Ağ kartı:</label>${sel('net.model', [['e1000', 'Intel PRO/1000 (e1000)'], ['e1000e', 'Intel 82574 (e1000e)'], ['virtio', 'VirtIO'], ['rtl8139', 'Realtek 8139'], ['ne2k_pci', 'NE2000 PCI'], ['pcnet', 'AMD PCnet'], ['vmxnet3', 'VMware vmxnet3']], vm.net.model)}</div>
+          <div class="group"><span class="legend">Port yönlendirme (NAT)</span><table class="mini-table"><thead><tr><th>Protokol</th><th>Ana port</th><th>VM portu</th><th></th></tr></thead><tbody>
+          ${vm.net.forwards.map((f, i) => `<tr><td><select data-k="net.forwards.${i}.proto"><option ${f.proto === 'tcp' ? 'selected' : ''}>tcp</option><option ${f.proto === 'udp' ? 'selected' : ''}>udp</option></select></td><td><input data-k="net.forwards.${i}.host" value="${esc(f.host)}"></td><td><input data-k="net.forwards.${i}.guest" value="${esc(f.guest)}"></td><td><a href="#" data-act="delfwd" data-i="${i}">sil</a></td></tr>`).join('')}
+          </tbody></table><div class="row"><button class="btn" data-act="addfwd">Kural ekle</button><span class="hint">Örn: 2222 → 22 (SSH)</span></div></div>` },
+      { label: 'USB', render: () => `<div class="hint">Çalışan VM'in araç çubuğundaki USB menüsünden cihaz takabilirsiniz. Burada her açılışta otomatik takılacak cihazları belirleyin.</div>
+          <table class="mini-table" style="margin-top:8px"><thead><tr><th>Ad</th><th>Üretici ID</th><th>Ürün ID</th><th></th></tr></thead><tbody>
+          ${vm.usb.devices.map((d, i) => `<tr><td><input data-k="usb.devices.${i}.name" value="${esc(d.name)}"></td><td><input data-k="usb.devices.${i}.vendorId" value="${esc(d.vendorId)}"></td><td><input data-k="usb.devices.${i}.productId" value="${esc(d.productId)}"></td><td><a href="#" data-act="delusb" data-i="${i}">sil</a></td></tr>`).join('')}
+          </tbody></table><div class="row"><button class="btn" data-act="addusb">Filtre ekle</button></div>
+          <div class="hint">Windows'ta USB aktarımı için cihaza WinUSB sürücüsü gerekebilir.</div>` },
+      { label: 'Paylaşım', render: () => `<div class="row"><label></label>${chk('sharing.clipboard', vm.sharing.clipboard !== false, 'Ortak pano (kopyala/yapıştır)')}</div>
+          <div class="row"><label></label>${chk('sharing.dragDrop', vm.sharing.dragDrop !== false, 'Sürükle-bırak ile dosya gönder')}</div>
+          <div class="group"><span class="legend">Paylaşılan klasörler</span><table class="mini-table"><thead><tr><th>Klasör</th><th>Ad</th><th>Salt okunur</th><th></th></tr></thead><tbody>
+          ${vm.sharing.folders.map((f, i) => `<tr><td>${esc(f.path)}</td><td><input data-k="sharing.folders.${i}.tag" value="${esc(f.tag)}"></td><td><input type="checkbox" data-k="sharing.folders.${i}.readonly" ${f.readonly ? 'checked' : ''}></td><td><a href="#" data-act="delfolder" data-i="${i}">sil</a></td></tr>`).join('')}
+          </tbody></table><div class="row"><button class="btn" data-act="addfolder">Klasör ekle…</button></div>
+          <div class="hint">Misafirde: Windows → \\\\10.0.2.2@8080\\DavWWWRoot olarak ağ sürücüsü bağlayın. Ortak pano ve sürükle-bırak için misafire “spice-vdagent” kurulmalıdır.</div></div>` },
+      { label: 'Gelişmiş', render: () => `<div class="row" style="align-items:flex-start"><label>Ek QEMU argümanları:</label><textarea class="field" data-k="extraArgs" rows="3" style="width:330px;font-family:Consolas,monospace">${esc(vm.extraArgs || '')}</textarea></div>
+          <div class="hint" style="margin:6px 0">Oluşturulan QEMU komutu (salt okunur):</div><div class="cmd-box" id="cmdBox">yükleniyor…</div>`,
+        wire: async (p) => { try { $('#cmdBox', p).textContent = await api.qemuCommand(vm.id); } catch (e) { $('#cmdBox', p).textContent = e.message; } } },
+    ];
+    const body = h(`<div style="display:flex;flex-direction:column"><div class="content gray" style="box-shadow:none" id="setBody"></div>
+      <div class="footer" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px;border-top:1px solid #888">
+        <span class="hint">${running ? '⚠︎ Çoğu değişiklik VM yeniden başlatılınca geçerli olur.' : ''}</span>
+        <span><button class="btn" data-s="cancel">Vazgeç</button> <button class="btn default" data-s="ok">Tamam</button></span></div></div>`);
+    const win = makeWindow({ id: 'set-' + vm.id, title: `${vm.name} — Ayarlar`, x: 110, y: 40, w: 640, body });
+    const t = tabs($('#setBody', win), defs, tabIndex);
+    let current = tabIndex;
+    $$('.tab', win).forEach((tb, i) => tb.addEventListener('click', () => (current = i)));
+    const rerender = () => t.show(current);
+    win.addEventListener('input', (e) => {
+      const k = e.target.dataset.k; if (!k) return;
+      let v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+      if (['ram', 'cpus', 'display.vram'].includes(k)) v = Number(v);
+      if (k === 'cpuModel' && !v) v = null;
+      set(k, v);
+    });
+    win.addEventListener('change', (e) => { if (e.target.dataset.k) e.target.dispatchEvent(new Event('input', { bubbles: true })); });
+    win.addEventListener('click', async (e) => {
+      const pick = e.target.dataset.pick;
+      if (pick) { const f = await api.pickFile(e.target.dataset.kind); if (f) { set(pick, f); rerender(); } return; }
+      const act = e.target.dataset.act;
+      if (act) {
+        e.preventDefault(); const i = +e.target.dataset.i;
+        if (act === 'addfwd') vm.net.forwards.push({ proto: 'tcp', host: '2222', guest: '22' });
+        if (act === 'delfwd') vm.net.forwards.splice(i, 1);
+        if (act === 'addusb') vm.usb.devices.push({ name: 'USB bellek', vendorId: '0781', productId: '5567' });
+        if (act === 'delusb') vm.usb.devices.splice(i, 1);
+        if (act === 'addfolder') { const f = await api.pickFile('folder'); if (f) vm.sharing.folders.push({ path: f, tag: f.split(/[\\/]/).pop() || 'paylasim', readonly: false }); }
+        if (act === 'delfolder') vm.sharing.folders.splice(i, 1);
+        if (act === 'adddisk') { const f = await api.pickFile('disk'); if (f) vm.disks.push({ path: f, format: f.split('.').pop().toLowerCase().replace('img', 'raw'), bus: (vm.disks[0] || {}).bus || 'sata' }); }
+        rerender(); return;
+      }
+      const s = e.target.dataset.s; if (!s) return;
+      if (s === 'cancel') return win.close();
+      const { state, thumb, ...patch } = vm;
+      try { await api.updateVM(vm.id, patch); win.close(); await refresh(); } catch (err) { dialog({ icon: 'stop', title: 'Kaydedilemedi', text: err.message }); }
+    });
+    return win;
+  }
+
+  // ================= Başlangıç =================
+  async function init() {
+    buildAppTitle(); buildMenus(); tickClock(); setInterval(tickClock, 15000);
+    [host, prof, settings] = await Promise.all([api.hostInfo(), api.profiles(), api.getSettings()]);
+    applySettings(); buildDesk();
+    await refresh();
+    await openManager();
+    api.onState(async (s) => {
+      if (s.error) dialog({ icon: 'stop', title: 'Sanal makine durdu', text: s.error });
+      if (s.state === 'off' || s.state === 'saved') delete liveThumbs[s.id];
+      await refresh();
+    });
+    api.onChanged(() => refresh());
+    api.onSettings((s) => { settings = s; applySettings(); renderDeskFolders(); });
+    api.onThumb(({ id, dataUrl }) => {
+      liveThumbs[id] = dataUrl;
+      $$('.vm-icon').forEach(() => {}); renderGrids();
+    });
+    if (!api.mock && settings.sounds !== false) RVSound.play('startup');
+    window.__rv = { openWizard, openSettings, openInfo, openManager, openSnapshots, openDesktopPrefs, showAccelHelp, trashVM, get vms() { return vms; }, select(id) { selectedId = id; renderGrids(); } };
+    demo();
+  }
+  function demo() {
+    const q = new URLSearchParams(location.search); const d = q.get('demo'); if (!d) return;
+    const pick = (i) => vms[i] || vms[0];
+    if (d === 'wizard') openWizard(+(q.get('step') || 0));
+    if (d === 'settings' && vms.length) { selectedId = pick(0).id; renderGrids(); openSettings(pick(0), +(q.get('tab') || 0)); }
+    if (d === 'info' && vms.length) { selectedId = pick(0).id; renderGrids(); openInfo(pick(0)); }
+    if (d === 'groups') { openManager('Oyun'); }
+    if (d === 'menu') { $('[data-menu=makine]').dispatchEvent(new MouseEvent('mousedown')); }
+  }
+  init();
+})();

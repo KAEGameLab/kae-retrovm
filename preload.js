@@ -1,0 +1,45 @@
+// Renderer'a güvenli API köprüsü (contextIsolation açık)
+'use strict';
+const { contextBridge, ipcRenderer } = require('electron');
+
+async function call(ch, ...args) {
+  const r = await ipcRenderer.invoke(ch, ...args);
+  if (!r.ok) throw new Error(r.error);
+  return r.data;
+}
+const on = (ch) => (fn) => { const l = (e, p) => fn(p); ipcRenderer.on(ch, l); return () => ipcRenderer.removeListener(ch, l); };
+
+contextBridge.exposeInMainWorld('retrovm', {
+  hostInfo: () => call('host:info'),
+  profiles: () => call('profiles'),
+  getSettings: () => call('settings:get'),
+  setSettings: (s) => call('settings:set', s),
+  listVMs: () => call('vm:list'),
+  getVM: (id) => call('vm:get', id),
+  createVM: (cfg) => call('vm:create', cfg),
+  updateVM: (id, patch) => call('vm:update', id, patch),
+  deleteVM: (id, opts) => call('vm:delete', id, opts),
+  cloneVM: (id, name) => call('vm:clone', id, name),
+  qemuCommand: (id) => call('vm:command', id),
+  openVM: (id) => call('vm:open', id),
+  startVM: (id) => call('vm:start', id),
+  runInfo: (id) => call('vm:runinfo', id),
+  pauseVM: (id) => call('vm:pause', id),
+  resumeVM: (id) => call('vm:resume', id),
+  resetVM: (id) => call('vm:reset', id),
+  acpiShutdown: (id) => call('vm:acpi', id),
+  powerOff: (id) => call('vm:poweroff', id),
+  saveState: (id) => call('vm:savestate', id),
+  usbAttach: (id, dev) => call('vm:usb', id, dev, true),
+  usbDetach: (id, dev) => call('vm:usb', id, dev, false),
+  changeIso: (id, file) => call('vm:iso', id, file),
+  snapshot: (id, name, parent) => call('vm:snapshot', id, name, parent),
+  sendThumb: (id, dataUrl) => call('vm:thumb', id, dataUrl),
+  pickFile: (kind) => call('dialog:open', kind),
+  openHelp: (topic) => call('shell:help', topic),
+  win: (action) => ipcRenderer.send('win', action),
+  onState: on('vm:state'),
+  onChanged: on('vm:changed'),
+  onThumb: on('vm:thumb'),
+  onSettings: on('settings'),
+});

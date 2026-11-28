@@ -1,0 +1,48 @@
+# RetroVM — Kararlar (100 soru)
+
+| # | Soru | Cevap |
+|---|------|-------|
+| 1 | Platform | Masaüstü (Electron) |
+| 2 | Emülasyon | Gerçek emülasyon |
+| 3 | Dil | Türkçe |
+| 4 | Stil | Retro / klasik |
+| 5 | Retro dönem | Mac OS 9 / Platinum havası |
+| 6 | İsim | RetroVM |
+| 7 | Motor | QEMU |
+| 8 | Hedef | Windows (+ VM içinde macOS açabilsin) |
+| 9 | macOS | VM içinde macOS boot etsin |
+| 10 | Ana makine | Windows PC |
+| 11 | Misafir OS | Kullanıcının kendi OS'leri, Windows, Linux, macOS, Retro OS'lar |
+| 12 | QEMU kurulumu | Uygulamayla birlikte gelsin |
+| 13 | Ana pencere | Masaüstü simgeleri |
+| 14 | Yeni VM | Adım adım sihirbaz |
+| 15 | VM ekranı | Ayrı RetroVM penceresi |
+| 16 | Disk formatları | ISO, qcow2, VDI/VMDK, raw/img, VHD/VHDX |
+| 17 | Prototip #1 | Beğenildi, devam |
+| 18 | Arka plan | Kullanıcı seçsin |
+| 19 | Font | Piksel/bitmap font |
+| 20 | Sesler | Retro ses efektleri |
+| 21 | Ağ | NAT |
+| 22 | Port yönlendirme | Evet |
+| 23 | Paylaşım | Paylaşılan klasör, sürükle-bırak, ortak pano |
+| 24 | USB | Evet |
+| 25 | Anlık görüntü | Ağaç görünümü |
+| 26 | VM ayarları | Sekmeli pencere |
+| 27 | Fare/klavye | Otomatik yakala (Sağ Ctrl ile bırak) |
+| 28 | Ölçekleme | Pencereye sığdır, piksel-kusursuz 1x/2x, otomatik çözünürlük, CRT efekti |
+| 29 | Ayar sekmeleri | Genel+Sistem, Ekran+Ses, Depolama+Ağ, USB+Paylaşım |
+| 30 | Ham QEMU | Evet, Gelişmiş sekmesi |
+| 31 | Win11 | TPM + Secure Boot otomatik |
+| 32 | WHPX kapalıysa | Uyar + nasıl açılır göster |
+| 33 | macOS yolu | Hepsi: modern macOS profili (OpenCore + kullanıcı dosyası) ve eski Mac OS (PowerPC) |
+| 34 | Retro donanım | Sound Blaster 16, Cirrus/VGA, disket, eski CPU modeli |
+| 35 | Kendi OS | Doğrudan çekirdek boot, ham boot imajı, seri konsol, GDB |
+| 36 | Mimariler | x86_64/i386, ARM64, PowerPC, RISC-V, Macintosh (68k) |
+| 37 | Kapatırken | 3 seçenekli diyalog (kaydet / kapatma sinyali / fişi çek) |
+| 38 | Açılış | RetroVM açılış animasyonu |
+| 39 | Gruplama | Klasörler + renk etiketleri |
+| 40 | Canlı simge | Çalışırken canlı önizleme + kapalıyken son ekran. Tüm pencerelerde Mac tarzı kapatma (Windows çerçevesi yok) |
+| 41 | Prototip #2 | Açılış logosu yenilensin; logonun altında "by KAE Labs" yazsın |
+| 42 | Kod nereye | Yeni GitHub reposu |
+| 43 | Windows paketi | Kurulum sihirbazı (.exe) + taşınabilir sürüm |
+| 44 | VM klasörü | Belgeler\RetroVM |
