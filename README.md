@@ -33,6 +33,9 @@ kullanır; arayüzü ise 90'ların sonundaki klasik masaüstlerinden esinlenmiş
 - **Performans:** VM penceresinde CPU / RAM / disk göstergeleri (disk ışığı gerçek etkinlikle yanar) ve tüm VM'ler için
   canlı grafikli **Etkinlik Monitörü** (Ctrl+M).
 - **Temalar:** Platinum, Karanlık Platinum, Yeşil fosfor + özelleştirilebilir vurgu rengi.
+- **Kayıt:** VM ekranından tek tıkla ekran görüntüsü (PNG), video (WebM) ve GIF; Resimler/Videolar\RetroVM klasörüne.
+- **Zamanlama:** “hafta içi 09:00 başlat, 18:00 kapat” gibi kurallar; RetroVM açılınca otomatik başlatma.
+- **Disk şifreleme:** qcow2 + LUKS; parola başlatırken sorulur, diske veya komut satırına yazılmaz.
 - **Komut satırı:** `retrovm liste`, `retrovm baslat "Windows 11"`, `retrovm kapat … --bekle`, `retrovm kaydet …`,
   `retrovm olustur …`, `retrovm disa-aktar …` — arayüzde açık makineler de komut satırından kontrol edilebilir.
 

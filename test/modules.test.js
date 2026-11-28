@@ -62,3 +62,15 @@ test('Sürüm karşılaştırma', () => {
   assert.ok(newer('1.0.0', '0.9.9'));
   assert.ok(!newer('v0.2.0', '0.2.0'));
 });
+
+test('Zamanlama kuralları doğru anda tetiklenir', () => {
+  const { dueRules } = require('../src/schedule');
+  const vms = [{ id: 'a', schedule: { rules: [{ time: '09:00', days: [1, 2, 3, 4, 5], action: 'start' }, { time: '18:00', days: [1, 2, 3, 4, 5], action: 'acpi' }] } }, { id: 'b' }];
+  const mon9 = new Date(2026, 10, 30, 9, 0, 10); // 30 Kasım 2026 Pazartesi
+  const sat9 = new Date(2026, 11, 5, 9, 0, 0); // Cumartesi
+  const mon18 = new Date(2026, 10, 30, 18, 0, 0);
+  assert.deepStrictEqual(dueRules(vms, mon9).map((j) => j.action), ['start']);
+  assert.strictEqual(dueRules(vms, sat9).length, 0);
+  assert.deepStrictEqual(dueRules(vms, mon18).map((j) => j.action), ['acpi']);
+  assert.strictEqual(dueRules(vms, new Date(2026, 10, 30, 9, 1)).length, 0);
+});

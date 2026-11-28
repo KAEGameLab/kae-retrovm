@@ -118,6 +118,7 @@ function parseVBox(vboxPath) {
 async function exportRetroVM(store, id, outFile, onProgress) {
   const tar = require('tar');
   const vm = store.get(id); const dir = store.dirOf(id);
+  if (vm.encrypted) throw new Error('Şifreli sanal makineler dışa aktarılamaz.');
   // Hazırlık klasörü VM klasörüyle aynı diskte: diskler kopyalanmaz, sabit bağlantı (hard link) yapılır
   const stage = fs.mkdtempSync(path.join(store.root, '.paket-'));
   try {
@@ -195,6 +196,7 @@ const sha256 = (file) => new Promise((resolve, reject) => {
 async function exportOVA(store, id, outFile, onProgress) {
   const tar = require('tar');
   const vm = store.get(id);
+  if (vm.encrypted) throw new Error('Şifreli sanal makineler dışa aktarılamaz.');
   const stage = fs.mkdtempSync(path.join(store.root, '.ova-'));
   const base = vm.name.replace(/[^\w.-]+/g, '_') || 'vm';
   try {

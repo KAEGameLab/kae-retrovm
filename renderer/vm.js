@@ -45,12 +45,12 @@
   // ---------- Araç çubuğu ----------
   const TOOLS = [
     ['power', 'play', 'Başlat'], ['pause', 'pause', 'Duraklat'], ['acpi', 'stop', 'Kapat'], ['reset', 'reset', 'Sıfırla'], '|',
-    ['snap', 'snap', 'Anlık görüntü'], ['iso', 'disc', 'CD/ISO'], ['usb', 'gear', 'USB'], ['cad', 'gear', 'Tuşlar'], '|',
+    ['snap', 'snap', 'Anlık görüntü'], ['rec', 'rec', 'Kayıt'], ['iso', 'disc', 'CD/ISO'], ['usb', 'gear', 'USB'], ['cad', 'gear', 'Tuşlar'], '|',
     ['scale', 'full', 'Ölçek: Sığdır'], ['crt', 'gear', 'CRT'], ['full', 'full', 'Tam ekran'],
   ];
   function buildToolbar() {
     const bar = $('#toolbar');
-    bar.innerHTML = TOOLS.map((t) => (t === '|' ? '<span class="sep"></span>' : `<span class="tbtn ${['snap', 'usb', 'cad', 'crt', 'full', 'reset'].includes(t[0]) ? 'minor' : ''}" data-t="${t[0]}" title="${t[2]}">${I.toolIcon(t[1])}<span>${t[2]}</span></span>`)).join('');
+    bar.innerHTML = TOOLS.map((t) => (t === '|' ? '<span class="sep"></span>' : `<span class="tbtn ${['snap', 'rec', 'usb', 'cad', 'crt', 'full', 'reset'].includes(t[0]) ? 'minor' : ''}" data-t="${t[0]}" title="${t[2]}">${I.toolIcon(t[1])}<span>${t[2]}</span></span>`)).join('');
     bar.addEventListener('click', async (e) => {
       const b = e.target.closest('.tbtn'); if (!b || b.classList.contains('disabled')) return;
       RVSound.play('click');
@@ -61,6 +61,7 @@
           case 'acpi': return requestClose();
           case 'reset': { const r = await dialog({ title: 'Sanal makine sıfırlansın mı?', text: 'Bilgisayarın reset düğmesine basmak gibidir; kaydedilmemiş veriler kaybolur.', buttons: [{ label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Sıfırla', value: 'yes', default: true }] }); if (r.button === 'yes') api.resetVM(id); return; }
           case 'snap': return takeSnapshot();
+          case 'rec': return recMenu(b);
           case 'iso': return isoMenu(b);
           case 'usb': return usbMenu(b);
           case 'cad': return keysMenu(b);
@@ -76,7 +77,7 @@
     const t = (k) => $(`.tbtn[data-t=${k}]`);
     t('power').classList.toggle('disabled', state === 'running');
     $('span', t('power')).textContent = state === 'paused' ? 'Devam' : 'Başlat';
-    ['pause', 'acpi', 'reset', 'snap', 'iso', 'usb', 'cad'].forEach((k) => t(k).classList.toggle('disabled', !on));
+    ['pause', 'acpi', 'reset', 'snap', 'rec', 'iso', 'usb', 'cad'].forEach((k) => t(k).classList.toggle('disabled', !on));
     $('span', t('pause')).textContent = state === 'paused' ? 'Devam' : 'Duraklat';
     $('span', t('scale')).textContent = 'Ölçek: ' + { fit: 'Sığdır', 1: '1x', 2: '2x', auto: 'Otomatik' }[scale];
     setTitle(); updateStatus();
@@ -187,8 +188,23 @@
   function hideMsg() { $('#msgOverlay').classList.remove('show'); }
 
   // ---------- Açılış animasyonu + başlatma ----------
-  async function boot() {
+  /** Şifreli VM için parola sor (Vazgeç → null) */
+  async function askPassword(wrong) {
+    const r = await dialog({
+      icon: wrong ? 'stop' : 'vm', title: wrong ? 'Parola yanlış' : `“${vm.name}” şifreli`,
+      text: wrong ? 'Lütfen tekrar deneyin.' : 'Diski açmak için parolayı girin.',
+      html: '<div class="row"><label style="width:60px">Parola:</label><input class="field" type="password" data-in="pw" autocomplete="off"></div>',
+      buttons: [{ label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Aç', value: 'ok', default: true }],
+    });
+    return r.button === 'ok' && r.inputs.pw ? r.inputs.pw : null;
+  }
+  async function boot(wrongPassword = false) {
     hideMsg();
+    let password;
+    if (vm.encrypted) {
+      password = await askPassword(wrongPassword);
+      if (!password) { state = 'off'; showMsg('Sanal makine şifreli', [{ label: 'Pencereyi kapat', fn: () => api.win('close') }, { label: 'Parola gir', default: true, fn: () => boot() }]); updateToolbar(); return; }
+    }
     const bootEl = $('#boot'); bootEl.style.display = 'flex'; bootEl.style.opacity = 1;
     $('#bootBrand').innerHTML = I.brandBlock(132);
     $('#bootSub').textContent = vm.savedState ? 'Kaydedilmiş durum geri yükleniyor…' : `${vm.version || ''} başlatılıyor…`;
@@ -196,12 +212,13 @@
     RVSound.play('startup');
     const minAnim = new Promise((r) => setTimeout(r, 1900));
     try {
-      const [ri] = await Promise.all([api.startVM(id), minAnim]);
+      const [ri] = await Promise.all([api.startVM(id, password), minAnim]);
       info = ri; state = 'running';
       connect();
     } catch (e) {
       bootEl.style.display = 'none';
       state = 'off';
+      if (/Parola yanlış/.test(e.message)) { RVSound.play('error'); return boot(true); }
       showMsg('Sanal makine başlatılamadı', [{ label: 'Ayrıntılar', fn: () => dialog({ icon: 'stop', title: 'QEMU hatası', text: e.message }) }, { label: 'Tekrar dene', default: true, fn: () => boot() }]);
       RVSound.play('error');
     }
@@ -225,6 +242,65 @@
     holder.addEventListener('focusin', () => $('#capHint').classList.add('show'));
     holder.addEventListener('focusout', () => $('#capHint').classList.remove('show'));
   }
+  // ---------- Kayıt: ekran görüntüsü (PNG), video (WebM), GIF ----------
+  let rec = null; // { kind, started, stop() }
+  const screenCanvas = () => { const c = $('#screen canvas'); if (!c || !c.width) throw new Error('Ekran henüz hazır değil.'); return c; };
+  async function saveBlob(blob, ext) {
+    const file = await api.saveMedia(id, ext, await blob.arrayBuffer());
+    RVSound.play('snapshot');
+    const r = await dialog({ icon: 'vm', title: ext === 'png' ? 'Ekran görüntüsü kaydedildi' : ext === 'gif' ? 'GIF kaydedildi' : 'Video kaydedildi', text: file,
+      buttons: [{ label: 'Tamam', value: 'ok', cancel: true }, { label: 'Klasörde göster', value: 'show', default: true }] });
+    if (r.button === 'show') api.showMedia(file);
+  }
+  async function screenshotPng() {
+    const c = screenCanvas();
+    await saveBlob(await new Promise((res) => c.toBlob(res, 'image/png')), 'png');
+  }
+  function startVideo() {
+    const c = screenCanvas();
+    const mime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find((m) => MediaRecorder.isTypeSupported(m));
+    const mr = new MediaRecorder(c.captureStream(25), { mimeType: mime, videoBitsPerSecond: 4e6 });
+    const chunks = []; mr.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+    mr.onstop = () => saveBlob(new Blob(chunks, { type: 'video/webm' }), 'webm');
+    mr.start(1000);
+    rec = { kind: 'Video', started: Date.now(), stop: () => mr.stop() };
+  }
+  function startGif() {
+    const c = screenCanvas();
+    const scale = Math.min(1, 480 / c.width);
+    const w = Math.round(c.width * scale); const hh = Math.round(c.height * scale);
+    const t = document.createElement('canvas'); t.width = w; t.height = hh; const tc = t.getContext('2d', { willReadFrequently: true });
+    const frames = [];
+    const timer = setInterval(() => { tc.drawImage(c, 0, 0, w, hh); frames.push(tc.getImageData(0, 0, w, hh).data); if (frames.length >= 200) stopRec(); }, 100); // 10 kare/sn, en fazla 20 sn
+    rec = {
+      kind: 'GIF', started: Date.now(),
+      stop: async () => {
+        clearInterval(timer);
+        const { GIFEncoder, quantize, applyPalette } = window.GIFEnc;
+        const gif = GIFEncoder();
+        for (const f of frames) { const palette = quantize(f, 256); gif.writeFrame(applyPalette(f, palette), w, hh, { palette, delay: 100 }); await new Promise((r) => setTimeout(r)); }
+        gif.finish();
+        await saveBlob(new Blob([gif.bytes()], { type: 'image/gif' }), 'gif');
+      },
+    };
+  }
+  async function stopRec() { if (!rec) return; const r = rec; rec = null; updateRecIndicator(); await r.stop(); }
+  function updateRecIndicator() {
+    let el = $('#recInd');
+    if (!rec) { if (el) el.remove(); return; }
+    if (!el) { el = h('<span id="recInd" style="color:#c00;font-weight:bold"></span>'); $('#status').prepend(el); }
+    const s = Math.floor((Date.now() - rec.started) / 1000);
+    el.textContent = `● ${rec.kind} kaydı ${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  }
+  setInterval(() => rec && updateRecIndicator(), 500);
+  function recMenu(anchor) {
+    popup(anchor, rec ? [{ label: `${rec.kind} kaydını durdur ve kaydet`, fn: () => stopRec() }] : [
+      { label: 'Ekran görüntüsü al (PNG)', fn: () => screenshotPng().catch((e) => dialog({ icon: 'stop', title: 'Kaydedilemedi', text: e.message })) }, '-',
+      { label: 'Video kaydını başlat (WebM)', fn: () => { try { startVideo(); updateRecIndicator(); } catch (e) { dialog({ icon: 'stop', title: 'Kayıt başlamadı', text: e.message }); } } },
+      { label: 'GIF kaydını başlat (en fazla 20 sn)', fn: () => { try { startGif(); updateRecIndicator(); } catch (e) { dialog({ icon: 'stop', title: 'Kayıt başlamadı', text: e.message }); } } },
+    ]);
+  }
+
   async function sendThumb() {
     const c = $('#screen canvas'); if (!c || !c.width) return;
     const t = document.createElement('canvas'); t.width = 160; t.height = 112;

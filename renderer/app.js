@@ -324,7 +324,8 @@
         <input type="color" value="${esc(d.color || '#5f6b9c')}" id="pc"></div></div>
       <div class="group"><span class="legend">Diğer</span>
         <div class="row"><label style="width:auto"><input type="checkbox" id="snd" ${settings.sounds !== false ? 'checked' : ''}> Retro ses efektleri</label></div>
-        <div class="row"><label style="width:auto"><input type="checkbox" id="pix" ${settings.font !== 'system' ? 'checked' : ''}> Piksel yazı tipi</label></div></div>
+        <div class="row"><label style="width:auto"><input type="checkbox" id="pix" ${settings.font !== 'system' ? 'checked' : ''}> Piksel yazı tipi</label></div>
+        <div class="row"><label style="width:auto"><input type="checkbox" id="login" ${settings.openAtLogin ? 'checked' : ''}> Oturum açılınca RetroVM'i başlat (zamanlamalar için)</label></div></div>
     </div>`);
     const win = makeWindow({ id: 'deskprefs', title: 'Masaüstü ve Tercihler', x: 260, y: 60, w: 440, body });
     let accent = settings.accent || '';
@@ -343,6 +344,7 @@
     $$('[data-c]', win).forEach((s) => s.addEventListener('click', () => { d.color = s.dataset.c; $$('[data-c]', win).forEach((x) => (x.style.border = x === s ? '3px solid #000' : '1px solid #000')); save(); }));
     $('#pc', win).addEventListener('input', (e) => { d.color = e.target.value; save(); });
     $('#snd', win).addEventListener('change', save); $('#pix', win).addEventListener('change', save);
+    $('#login', win).addEventListener('change', async (e) => { try { const on = await api.setLoginItem(e.target.checked); settings = await api.setSettings({ openAtLogin: on }); } catch (err) { dialog({ icon: 'stop', title: 'Ayarlanamadı', text: err.message }); } });
   }
 
   // ================= ISO kütüphanesi (basit) =================
@@ -406,6 +408,11 @@
           <div class="row"><label>Boyut:</label><input class="field" id="wDisk" type="number" min="0.1" step="0.5" value="${cfg.disk.size}" style="width:90px"> GB <span class="hint">(dinamik büyür)</span></div>
           <div class="row"><label>Biçim:</label><select class="field" id="wFmt" style="width:220px">
             ${[['qcow2', 'qcow2 (önerilen, anlık görüntü)'], ['raw', 'IMG (ham)'], ['vdi', 'VDI'], ['vmdk', 'VMDK'], ['vhdx', 'VHDX'], ['vhd', 'VHD']].map(([f, n]) => `<option value="${f}" ${f === cfg.disk.format ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+          <div class="row"><label style="width:auto"><input type="checkbox" id="wEnc" ${cfg.disk.encrypt ? 'checked' : ''} ${cfg.disk.format !== 'qcow2' ? 'disabled' : ''}> 🔒 Diski parolayla şifrele (qcow2 + LUKS)</label></div>
+          <div id="wEncBox" style="display:${cfg.disk.encrypt ? 'block' : 'none'}">
+            <div class="row"><label>Parola:</label><input class="field" type="password" id="wPw" value="${esc(cfg.disk.password || '')}" style="width:200px" autocomplete="new-password"></div>
+            <div class="row"><label>Parola (tekrar):</label><input class="field" type="password" id="wPw2" value="${esc(cfg.disk.password || '')}" style="width:200px" autocomplete="new-password"></div>
+            <div class="hint">⚠︎ Parolayı unutursanız diskteki veriler kurtarılamaz. Şifreli makineler klonlanamaz ve dışa aktarılamaz.</div></div>
           <div class="row"><label style="width:auto"><input type="radio" name="dm" value="exist" ${cfg.disk.mode === 'exist' ? 'checked' : ''}> Mevcut diski kullan</label><button class="btn" id="wPickDisk">Seç…</button></div>
           <div class="hint" id="wDiskPath">${esc(cfg.disk.path || '')}</div>
           <div class="row"><label style="width:auto"><input type="radio" name="dm" value="none" ${cfg.disk.mode === 'none' ? 'checked' : ''}> Disk yok (canlı CD / kendi OS)</label></div></div>`,
@@ -422,7 +429,7 @@
         <table class="info-table" style="margin-top:10px">
         <tr><td>Ad:</td><td>${esc(cfg.name)}</td></tr><tr><td>Sistem:</td><td>${esc(cfg.version)} (${esc(cfg.arch)})</td></tr>
         <tr><td>Bellek:</td><td>${fmtRam(cfg.ram)}</td></tr><tr><td>İşlemci:</td><td>${cfg.cpus} çekirdek</td></tr>
-        <tr><td>Disk:</td><td>${cfg.disk.mode === 'new' ? `${cfg.disk.size} GB yeni ${esc(cfg.disk.format)}` : cfg.disk.mode === 'exist' ? esc(cfg.disk.path || '—') : 'Yok'}</td></tr>
+        <tr><td>Disk:</td><td>${cfg.disk.mode === 'new' ? `${cfg.disk.size} GB yeni ${esc(cfg.disk.format)}${cfg.disk.encrypt ? ' · 🔒 şifreli' : ''}` :cfg.disk.mode === 'exist' ? esc(cfg.disk.path || '—') : 'Yok'}</td></tr>
         <tr><td>ISO:</td><td>${esc((cfg.iso || '—').split(/[\\/]/).pop())}</td></tr>
         <tr><td>Ürün yazılımı:</td><td>${esc(String(cfg.firmware).toUpperCase())}</td></tr></table>
         <div class="row"><label style="width:auto"><input type="checkbox" id="wStart" checked> Oluşturduktan sonra başlat</label></div>`,
@@ -441,7 +448,10 @@
       on('#wRam', 'input', (e) => { cfg.ram = +e.target.value; $('#wRamV', win).textContent = fmtRam(cfg.ram); });
       on('#wCpu', 'input', (e) => { cfg.cpus = +e.target.value; $('#wCpuV', win).textContent = cfg.cpus + ' çekirdek'; });
       on('#wDisk', 'input', (e) => (cfg.disk.size = +e.target.value));
-      on('#wFmt', 'change', (e) => (cfg.disk.format = e.target.value));
+      on('#wFmt', 'change', (e) => { cfg.disk.format = e.target.value; if (cfg.disk.format !== 'qcow2') cfg.disk.encrypt = false; render(); });
+      on('#wEnc', 'change', (e) => { cfg.disk.encrypt = e.target.checked; $('#wEncBox', win).style.display = e.target.checked ? 'block' : 'none'; });
+      on('#wPw', 'input', (e) => (cfg.disk.password = e.target.value));
+      on('#wPw2', 'input', (e) => (cfg.disk.password2 = e.target.value));
       $$('input[name=dm]', win).forEach((r) => r.addEventListener('change', () => (cfg.disk.mode = r.value)));
       $$('input[name=fw]', win).forEach((r) => r.addEventListener('change', () => (cfg.firmware = r.value)));
       on('#wPickDisk', 'click', async () => { const f = await api.pickFile('disk'); if (f) { cfg.disk.mode = 'exist'; cfg.disk.path = f; render(); } });
@@ -459,11 +469,18 @@
       if (a === 'cancel') return win.close();
       if (a === 'back' && step > 0) { step--; render(); }
       if (a === 'next') {
+        if (step === 2 && cfg.disk.mode === 'new' && cfg.disk.encrypt) {
+          const pw = cfg.disk.password || ''; const pw2 = cfg.disk.password2 ?? pw;
+          if (pw.length < 6) return dialog({ icon: 'stop', title: 'Parola çok kısa', text: 'En az 6 karakterlik bir parola seçin.' });
+          if (pw !== pw2) return dialog({ icon: 'stop', title: 'Parolalar eşleşmiyor', text: 'İki parola alanı aynı olmalı.' });
+        }
         if (step < STEPS.length - 1) { step++; RVSound.play('click'); render(); return; }
         const startAfter = $('#wStart', win) && $('#wStart', win).checked;
         e.target.disabled = true; e.target.textContent = 'Hazırlanıyor…';
         try {
-          const vm = await api.createVM({ ...cfg, disk: cfg.disk.mode === 'none' ? null : cfg.disk });
+          const { password, password2, encrypt, ...disk } = cfg.disk;
+          const vm = await api.createVM({ ...cfg, disk: cfg.disk.mode === 'none' ? null : { ...disk, ...(encrypt && disk.mode === 'new' ? { password } : {}) } });
+          cfg.disk.password = cfg.disk.password2 = ''; // parola bellekte tutulmaz
           selectedId = vm.id; win.close(); await refresh();
           if (startAfter) startVM(vm);
         } catch (err) { e.target.disabled = false; e.target.textContent = 'Oluştur'; dialog({ icon: 'stop', title: 'Sanal makine oluşturulamadı', text: err.message }); }
@@ -627,6 +644,7 @@
     const vm = JSON.parse(JSON.stringify(await api.getVM(vmIn.id) || vmIn));
     vm.display ||= { vga: 'std', scale: 'fit' }; vm.net ||= { mode: 'nat', model: 'e1000', forwards: [] }; vm.net.forwards ||= [];
     vm.sharing ||= { folders: [], clipboard: true, dragDrop: true }; vm.usb ||= { devices: [] };
+    vm.schedule ||= { autostart: false, rules: [] }; vm.schedule.rules ||= [];
     const running = vm.state === 'running' || vm.state === 'paused';
     const sel = (id, opts, val) => `<select class="field" data-k="${id}" style="width:240px">${opts.map(([v, n]) => `<option value="${esc(v)}" ${String(v) === String(val) ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
     const chk = (id, val, label) => `<label style="width:auto"><input type="checkbox" data-k="${id}" ${val ? 'checked' : ''}> ${esc(label)}</label>`;
@@ -681,6 +699,18 @@
           ${vm.sharing.folders.map((f, i) => `<tr><td>${esc(f.path)}</td><td><input data-k="sharing.folders.${i}.tag" value="${esc(f.tag)}"></td><td><input type="checkbox" data-k="sharing.folders.${i}.readonly" ${f.readonly ? 'checked' : ''}></td><td><a href="#" data-act="delfolder" data-i="${i}">sil</a></td></tr>`).join('')}
           </tbody></table><div class="row"><button class="btn" data-act="addfolder">Klasör ekle…</button></div>
           <div class="hint">Misafirde paylaşımlar <b>\\\\10.0.2.100\\DavWWWRoot</b> (Windows) veya <b>dav://10.0.2.100/</b> (Linux) adresindedir. En kolayı: VM penceresinde CD/ISO → <b>Misafir Eklentilerini Tak</b>; kurulum Z: sürücüsünü otomatik bağlar ve panoyu açar. Sürükle-bırak ile gönderilen dosyalar “Gelen Dosyalar” paylaşımına düşer.</div></div>` },
+      { label: 'Zamanlama', render: () => {
+        const DAYS = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+        const ACT = [['start', 'Başlat'], ['acpi', 'Kapat (sinyal)'], ['save', 'Durumu kaydet'], ['off', 'Fişi çek']];
+        return `<div class="row"><label></label>${chk('schedule.autostart', vm.schedule.autostart, 'RetroVM açılınca bu makineyi otomatik başlat')}</div>
+          <div class="group"><span class="legend">Zamanlanmış işlemler</span><table class="mini-table"><thead><tr><th>Saat</th><th>Günler</th><th>İşlem</th><th></th></tr></thead><tbody>
+          ${vm.schedule.rules.map((r, i) => `<tr><td><input type="time" class="field" data-k="schedule.rules.${i}.time" value="${esc(r.time)}" style="width:100px"></td>
+            <td style="white-space:nowrap">${DAYS.map((d, j) => `<label class="daychip"><input type="checkbox" data-day="${i},${j + 1}" ${(r.days || []).includes(j + 1) ? 'checked' : ''}><span>${d}</span></label>`).join('')}</td>
+            <td><select class="field" style="width:140px" data-k="schedule.rules.${i}.action">${ACT.map(([v, n]) => `<option value="${v}" ${r.action === v ? 'selected' : ''}>${n}</option>`).join('')}</select></td>
+            <td><a href="#" data-act="delrule" data-i="${i}">sil</a></td></tr>`).join('') || '<tr><td colspan="4" class="hint">Henüz kural yok.</td></tr>'}
+          </tbody></table><div class="row"><button class="btn" data-act="addrule">Kural ekle</button><span class="hint">Örn: hafta içi 09:00 başlat, 18:00 kapat</span></div></div>
+          <div class="hint">Zamanlama RetroVM açıkken çalışır. Tercihler'den “Oturum açılınca RetroVM'i başlat”ı açabilirsiniz.${vm.encrypted ? ' Şifreli makineler parola gerektirdiği için zamanlanmış olarak başlatılamaz.' : ''}</div>`;
+      } },
       { label: 'Gelişmiş', render: () => `<div class="row" style="align-items:flex-start"><label>Ek QEMU argümanları:</label><textarea class="field" data-k="extraArgs" rows="3" style="width:330px;font-family:Consolas,monospace">${esc(vm.extraArgs || '')}</textarea></div>
           <div class="hint" style="margin:6px 0">Oluşturulan QEMU komutu (salt okunur):</div><div class="cmd-box" id="cmdBox">yükleniyor…</div>`,
         wire: async (p) => { try { $('#cmdBox', p).textContent = await api.qemuCommand(vm.id); } catch (e) { $('#cmdBox', p).textContent = e.message; } } },
@@ -695,6 +725,10 @@
     $$('.tab', win).forEach((tb, i) => tb.addEventListener('click', () => (current = i)));
     const rerender = () => t.show(current);
     win.addEventListener('input', (e) => {
+      if (e.target.dataset.day) { // zamanlama gün seçimi
+        const [ri, d] = e.target.dataset.day.split(',').map(Number); const days = new Set(vm.schedule.rules[ri].days || []);
+        e.target.checked ? days.add(d) : days.delete(d); vm.schedule.rules[ri].days = [...days].sort(); return;
+      }
       const k = e.target.dataset.k; if (!k) return;
       let v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
       if (['ram', 'cpus', 'display.vram'].includes(k)) v = Number(v);
@@ -714,6 +748,8 @@
         if (act === 'delusb') vm.usb.devices.splice(i, 1);
         if (act === 'addfolder') { const f = await api.pickFile('folder'); if (f) vm.sharing.folders.push({ path: f, tag: f.split(/[\\/]/).pop() || 'paylasim', readonly: false }); }
         if (act === 'delfolder') vm.sharing.folders.splice(i, 1);
+        if (act === 'addrule') vm.schedule.rules.push({ time: '09:00', days: [1, 2, 3, 4, 5], action: 'start' });
+        if (act === 'delrule') vm.schedule.rules.splice(i, 1);
         if (act === 'adddisk') { const f = await api.pickFile('disk'); if (f) vm.disks.push({ path: f, format: f.split('.').pop().toLowerCase().replace('img', 'raw'), bus: (vm.disks[0] || {}).bus || 'sata' }); }
         rerender(); return;
       }
@@ -739,6 +775,7 @@
     }
     if (api.onOpenFile) api.onOpenFile((f) => importVMFile(f)); // .retrovm / .ova çift tıklama
     if (api.onStats) api.onStats(recordStats);
+    if (api.onNotice) api.onNotice((n) => dialog({ icon: 'vm', title: n.title, text: n.text }));
     if (api.onUpdate) api.onUpdate(async (kind, p) => {
       if (kind === 'available' && p.portable) {
         const r = await dialog({ icon: 'vm', title: `RetroVM ${p.version} çıktı`, text: 'Taşınabilir sürüm kendini güncelleyemez; yeni sürümü indirme sayfasından alabilirsiniz.', buttons: [{ label: 'Sonra', value: 'no', cancel: true }, { label: 'İndirme sayfası', value: 'go', default: true }] });

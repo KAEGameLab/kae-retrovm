@@ -7,6 +7,13 @@ const { run } = require('./host');
 const { defaultsFor } = require('./profiles');
 const { formatFor } = require('./qemu-args');
 
+/** Parolayı kısa süreliğine 0600 izinli bir dosyaya yazar, işi bitince siler */
+async function withSecretFile(dir, password, fn) {
+  const file = path.join(dir, `.parola-${crypto.randomBytes(6).toString('hex')}`);
+  fs.writeFileSync(file, password, { mode: 0o600 });
+  try { return await fn(file); } finally { try { fs.rmSync(file, { force: true }); } catch { /* yoksay */ } }
+}
+
 class VmStore {
   constructor(rootDir, getQemuDir, getFirmware) {
     this.root = path.join(rootDir, 'Sanal Makineler');
@@ -66,9 +73,17 @@ class VmStore {
         const ext = { raw: 'img', vhd: 'vhd', vpc: 'vhd' }[fmt] || fmt;
         const file = path.join(dir, `disk0.${ext}`);
         const qfmt = formatFor(file, fmt);
-        const r = await run(this.qemuImg(), ['create', '-f', qfmt, file, `${Math.round(input.disk.size * 1024)}M`], 60000);
+        const size = `${Math.round(input.disk.size * 1024)}M`;
+        const encrypt = !!input.disk.password && qfmt === 'qcow2';
+        if (input.disk.password && !encrypt) throw new Error('Şifreleme yalnızca qcow2 disklerde kullanılabilir.');
+        let r;
+        if (encrypt) {
+          // Parola komut satırında görünmesin diye geçici, yalnızca kullanıcının okuyabildiği bir dosyadan verilir
+          r = await withSecretFile(dir, input.disk.password, (sec) => run(this.qemuImg(), ['create', '-f', 'qcow2', '--object', `secret,id=sec0,file=${sec}`, '-o', 'encrypt.format=luks,encrypt.key-secret=sec0', file, size], 120000));
+        } else r = await run(this.qemuImg(), ['create', '-f', qfmt, file, size], 60000);
         if (r.err) throw new Error('Disk oluşturulamadı: ' + r.out.trim());
-        vm.disks.push({ path: file, format: qfmt, bus: base.diskDefaults.bus });
+        vm.disks.push({ path: file, format: qfmt, bus: base.diskDefaults.bus, ...(encrypt ? { encrypted: true } : {}) });
+        if (encrypt) vm.encrypted = true;
       }
       if (vm.firmware === 'uefi') await this.makeEfiVars(vm);
       this.save(vm);
@@ -103,6 +118,7 @@ class VmStore {
 
   async clone(id, newName) {
     const src = this.get(id); if (!src) throw new Error('VM bulunamadı');
+    if (src.encrypted) throw new Error('Şifreli sanal makineler klonlanamaz.');
     const nid = crypto.randomBytes(4).toString('hex');
     const dir = this.dirOf(nid); fs.mkdirSync(dir, { recursive: true });
     const disks = [];
@@ -129,4 +145,4 @@ class VmStore {
   }
 }
 
-module.exports = { VmStore };
+module.exports = { VmStore, withSecretFile };

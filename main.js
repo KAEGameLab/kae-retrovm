@@ -21,6 +21,7 @@ const DEV_SHOTS = process.env.RETROVM_SHOTS; // ekran görüntüsü otomasyonu i
 if (process.env.RETROVM_DATA) app.setPath('userData', process.env.RETROVM_DATA);
 // Arkada kalan ana pencere de canlı VM simgelerini güncellemeye devam etsin
 app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
+app.commandLine.appendSwitch('lang', 'tr'); // saat alanları vb. her zaman Türkçe (24 saat)
 
 let mainWin = null;
 const vmWindows = new Map(); // vmId -> BrowserWindow
@@ -166,7 +167,7 @@ handle('vm:command', (e, id) => {
 });
 
 handle('vm:open', (e, id) => { openVmWindow(id); return true; });
-handle('vm:start', async (e, id) => runner.start(store.get(id)));
+handle('vm:start', async (e, id, password) => runner.start(store.get(id), { password }));
 handle('vm:runinfo', (e, id) => runner.info(id));
 handle('vm:pause', (e, id) => runner.pause(id));
 handle('vm:resume', (e, id) => runner.resume(id));
@@ -187,7 +188,7 @@ handle('vm:thumb', (e, id, dataUrl) => {
   // Çalışan VM penceresinden gelen küçük resim: ana pencereye canlı gönder, diske de son ekran olarak yaz
   if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('vm:thumb', { id, dataUrl });
   const png = nativeImage.createFromDataURL(dataUrl).toPNG();
-  fs.writeFile(path.join(store.dirOf(id), 'son-ekran.png'), png, () => {});
+  if (!(store.get(id) || {}).encrypted) fs.writeFile(path.join(store.dirOf(id), 'son-ekran.png'), png, () => {}); // şifreli VM'in ekranı diske yazılmaz
   return true;
 });
 
@@ -260,6 +261,19 @@ handle('vm:import', async (e, file) => {
   return runJob(e, (send) => importFile(file, send));
 });
 
+// --- Ekran görüntüsü / video / GIF kaydetme ---
+handle('media:save', async (e, id, ext, buf) => {
+  const vm = store.get(id) || { name: 'VM' };
+  const base = ext === 'webm' ? app.getPath('videos') : app.getPath('pictures');
+  const dir = path.join(base, 'RetroVM'); fs.mkdirSync(dir, { recursive: true });
+  const d = new Date(); const p2 = (n) => String(n).padStart(2, '0');
+  const stamp = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}.${p2(d.getMinutes())}.${p2(d.getSeconds())}`;
+  const file = path.join(dir, `${vm.name.replace(/[\\/:*?"<>|]+/g, '_')} ${stamp}.${ext}`);
+  await fs.promises.writeFile(file, Buffer.from(buf));
+  return file;
+});
+handle('media:show', (e, file) => { shell.showItemInFolder(file); return true; });
+
 handle('dialog:open', async (e, kind) => {
   const filters = {
     iso: [{ name: 'Disk görüntüleri', extensions: ['iso', 'img', 'dmg', 'cdr'] }],
@@ -297,6 +311,38 @@ ipcMain.on('win', (e, action) => {
   if (action === 'zoom') (w.isMaximized() ? w.unmaximize() : w.maximize());
 });
 
+// ---------------- Zamanlama ----------------
+// vm.schedule = { autostart: bool, rules: [{ days: [1..7] (1=Pzt), time: 'HH:MM', action: 'start'|'acpi'|'save'|'off' }] }
+function scheduleNotice(vm, text) { broadcast('app:notice', { title: vm.name, text }); }
+async function runScheduled(vm, action) {
+  const running = runner.isRunning(vm.id);
+  try {
+    if (action === 'start') {
+      if (running) return;
+      if (vm.encrypted) return scheduleNotice(vm, 'Şifreli olduğu için zamanlanmış başlatma atlandı (parola gerekir).');
+      openVmWindow(vm.id); // pencere açılınca makine kendiliğinden başlar
+    } else if (running) {
+      if (action === 'acpi') await runner.acpiShutdown(vm.id);
+      if (action === 'save') await runner.saveState(vm.id);
+      if (action === 'off') await runner.powerOff(vm.id);
+    }
+  } catch (err) { scheduleNotice(vm, `Zamanlanmış işlem başarısız: ${err.message}`); }
+}
+function startScheduler() {
+  // RetroVM açılınca otomatik başlayacak VM'ler
+  setTimeout(() => { for (const vm of store.list()) if (vm.schedule && vm.schedule.autostart && !vm.encrypted) openVmWindow(vm.id); }, 2500);
+  const fired = new Set();
+  const { dueRules } = require('./src/schedule');
+  setInterval(() => {
+    for (const job of dueRules(store.list())) if (!fired.has(job.key)) { fired.add(job.key); runScheduled(job.vm, job.action); }
+    if (fired.size > 500) fired.clear();
+  }, 15000);
+}
+handle('app:loginItem', (e, enable) => {
+  app.setLoginItemSettings({ openAtLogin: !!enable, args: ['--gizli'] });
+  return app.getLoginItemSettings().openAtLogin;
+});
+
 // ---------------- Uygulama yaşam döngüsü ----------------
 // Tek örnek: .retrovm / .ova dosyasına çift tıklanınca açık olan RetroVM'e iletilir
 const pkgArg = (argv) => argv.find((a) => /\.(retrovm|ova)$/i.test(a));
@@ -313,6 +359,8 @@ app.whenReady().then(async () => {
   const first = pkgArg(process.argv);
   if (first) mainWin.webContents.once('did-finish-load', () => setTimeout(() => mainWin && mainWin.webContents.send('app:openFile', first), 1500));
   if (!DEV_SHOTS) require('./src/updater').init(mainWin, broadcast);
+  if (!DEV_SHOTS) startScheduler();
+  if (process.argv.includes('--gizli')) mainWin.once('ready-to-show', () => mainWin.minimize()); // oturum açılışında simge durumunda
   if (DEV_SHOTS) require('./tools/shots')(app, { mainWin: () => mainWin, openVmWindow, vmWindows, store, runner });
 });
 app.on('window-all-closed', async () => { if (runner) await runner.stopAll(); app.quit(); });

@@ -133,17 +133,22 @@ function buildQemuCommand(vm, ctx) {
   let bootIdx = 1;
   const hasIso = !!vm.iso;
   const diskBootStart = hasIso ? 2 : 1;
+  if ((vm.disks || []).some((d) => d.encrypted)) {
+    if (ctx.secretFile) a.push('-object', `secret,id=sec0,file=${ctx.secretFile}`);
+    else notes.push('Bu sanal makinenin diski şifreli; başlatmak için parola gerekir.');
+  }
   (vm.disks || []).forEach((d, i) => {
     const id = `hd${i}`;
     const fmt = formatFor(d.path, d.format);
     const bus = d.bus || 'ide';
     const bi = i === 0 && !vm.kernel ? `,bootindex=${diskBootStart}` : '';
-    if (bus === 'virtio') a.push('-drive', `id=${id},if=none,file=${d.path},format=${fmt},cache=writeback,discard=unmap`, '-device', `virtio-blk-pci,drive=${id}${bi}`);
-    else if (bus === 'sata' && isX86(arch)) { ensureAhci(); a.push('-drive', `id=${id},if=none,file=${d.path},format=${fmt}`, '-device', `ide-hd,drive=${id},bus=${sataBus()}${bi}`); }
-    else if (bus === 'nvme') a.push('-drive', `id=${id},if=none,file=${d.path},format=${fmt}`, '-device', `nvme,drive=${id},serial=RVM${i}${bi}`);
-    else if (bus === 'scsi') { ensureScsi(); a.push('-drive', `id=${id},if=none,file=${d.path},format=${fmt}`, '-device', `scsi-hd,drive=${id},scsi-id=${scsiId++}${arch === 'm68k' ? '' : bi}`); }
-    else if (!isX86(arch) && arch !== 'ppc') a.push('-drive', `id=${id},if=none,file=${d.path},format=${fmt}`, '-device', `virtio-blk-pci,drive=${id}${bi}`);
-    else { a.push('-drive', `id=${id},if=ide,index=${ideIndex++},media=disk,file=${d.path},format=${fmt}`); }
+    const src = `file=${d.path},format=${fmt}${d.encrypted ? ',encrypt.key-secret=sec0' : ''}`; // şifreli qcow2 (LUKS)
+    if (bus === 'virtio') a.push('-drive', `id=${id},if=none,${src},cache=writeback,discard=unmap`, '-device', `virtio-blk-pci,drive=${id}${bi}`);
+    else if (bus === 'sata' && isX86(arch)) { ensureAhci(); a.push('-drive', `id=${id},if=none,${src}`, '-device', `ide-hd,drive=${id},bus=${sataBus()}${bi}`); }
+    else if (bus === 'nvme') a.push('-drive', `id=${id},if=none,${src}`, '-device', `nvme,drive=${id},serial=RVM${i}${bi}`);
+    else if (bus === 'scsi') { ensureScsi(); a.push('-drive', `id=${id},if=none,${src}`, '-device', `scsi-hd,drive=${id},scsi-id=${scsiId++}${arch === 'm68k' ? '' : bi}`); }
+    else if (!isX86(arch) && arch !== 'ppc') a.push('-drive', `id=${id},if=none,${src}`, '-device', `virtio-blk-pci,drive=${id}${bi}`);
+    else { a.push('-drive', `id=${id},if=ide,index=${ideIndex++},media=disk,${src}`); }
     if (fmt !== 'qcow2') vm._nonQcow = true;
   });
   if (vm.macos && vm.macos.opencore) {

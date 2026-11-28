@@ -16,6 +16,7 @@ module.exports = async function shots(app, ctx) {
   await ensure('FreeDOS', 'FreeDOS');
   await ensure('Windows 98 SE', 'Windows 98');
   await ensure('Mac OS 9.2', 'Mac OS 9 (PowerPC)');
+  const gizli = await ensure('Gizli Kasa', 'Alpine', { iso, disk: { size: 1, format: 'qcow2', password: 'kae-labs-42' } });
   const all = store.list();
   const set = (n, patch) => { const v = all.find((x) => x.name === n); if (v) store.update(v.id, patch); };
   set('Alpine Linux', { label: 'turuncu', sharing: { folders: [{ path: require('os').homedir() + '/Belgeler', tag: 'Belgelerim', readonly: false }, { path: '/home/user/vm-images', tag: 'ISO Arşivi', readonly: true }], clipboard: true, dragDrop: true } }); set('Windows 11', { label: 'mavi', group: 'İş' }); set('FreeDOS', { label: 'yesil', group: 'Oyun' }); set('Windows 98 SE', { label: 'kirmizi', group: 'Oyun' }); set('Mac OS 9.2', { label: 'mor' });
@@ -24,7 +25,7 @@ module.exports = async function shots(app, ctx) {
   const main = ctx.mainWin();
   const shot = async (win, name) => { const img = await win.webContents.capturePage(); fs.writeFileSync(path.join(out, name), img.toPNG()); console.log('SHOT', name); };
   const js = (win, code) => win.webContents.executeJavaScript(code).catch((e) => console.log('JS-HATA', e.message));
-  await new Promise((r) => main.webContents.once('did-finish-load', r));
+  if (main.webContents.isLoading()) await new Promise((r) => main.webContents.once('did-finish-load', r));
   await js(main, 'location.reload()'); await sleep(2500);
 
   if (plan.includes('main')) { await js(main, `__rv.openManager('Oyun')`); await sleep(400); await shot(main, '03-electron-masaustu.png'); }
@@ -77,6 +78,32 @@ module.exports = async function shots(app, ctx) {
     main.focus();
     await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openManager(); __rv.openActivityMonitor(); 0`); await sleep(9000);
     await shot(main, '20-etkinlik-monitoru.png');
+  }
+  if (plan.includes('media')) {
+    const vw = ctx.vmWindows.get(alp.id); vw.focus();
+    const menu = async (label) => { await js(vw, `document.querySelector('.tbtn[data-t=rec]').click()`); await sleep(300); await js(vw, `[...document.querySelectorAll('.dropdown .item')].find(i=>i.textContent.includes(${JSON.stringify(label)})).dispatchEvent(new MouseEvent('mouseup')); 0`); };
+    await js(vw, `document.querySelector('.tbtn[data-t=rec]').click()`); await sleep(400); await shot(vw, '24-kayit-menusu.png');
+    await js(vw, `document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))`); await sleep(200);
+    await menu('Ekran görüntüsü'); await sleep(1500); await shot(vw, '25-ekran-goruntusu-kaydedildi.png');
+    await js(vw, `document.querySelector('.modal-backdrop [data-v=ok]').click()`); await sleep(300);
+    await menu('Video kaydını'); await sleep(3500); await shot(vw, '26-video-kaydediliyor.png');
+    await menu('durdur'); await sleep(2500); await js(vw, `(document.querySelector('.modal-backdrop [data-v=ok]')||{click(){}}).click()`); await sleep(300);
+    await menu('GIF kaydını'); await sleep(2500); await menu('durdur'); await sleep(6000);
+    await js(vw, `(document.querySelector('.modal-backdrop [data-v=ok]')||{click(){}}).click()`); await sleep(300);
+  }
+  if (plan.includes('enc')) {
+    ctx.openVmWindow(gizli.id); await sleep(1500);
+    const gw = ctx.vmWindows.get(gizli.id); gw.setSize(860, 640); await sleep(500);
+    await shot(gw, '27-sifreli-parola.png');
+    await js(gw, `document.querySelector('[data-in=pw]').value='kae-labs-42'; document.querySelector('.modal-backdrop [data-v=ok]').click(); 0`);
+    await sleep(12000); await shot(gw, '28-sifreli-acildi.png');
+  }
+  if (plan.includes('sched')) {
+    main.focus();
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openSettings(__rv.vms.find(v=>v.name==='Windows 11'), 8).then(w => { w.querySelector('[data-act=addrule]').click(); setTimeout(() => { w.querySelector('[data-act=addrule]').click(); setTimeout(() => { const sel = w.querySelectorAll('select[data-k$=action]'); sel[1].value='acpi'; sel[1].dispatchEvent(new Event('change',{bubbles:true})); const t = w.querySelectorAll('input[type=time]'); t[1].value='18:00'; t[1].dispatchEvent(new Event('input',{bubbles:true})); }, 200); }, 200); }); 0`);
+    await sleep(1500); await shot(main, '29-zamanlama.png');
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openWizard(2).then(w => { const c = w.querySelector('#wEnc'); c.checked = true; c.dispatchEvent(new Event('change',{bubbles:true})); w.querySelector('#wPw').value='parola123'; w.querySelector('#wPw2').value='parola123'; }); 0`);
+    await sleep(1000); await shot(main, '30-sihirbaz-sifreleme.png');
   }
   if (plan.includes('themes')) {
     main.focus();

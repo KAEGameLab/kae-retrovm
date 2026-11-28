@@ -370,3 +370,12 @@ body.theme-phosphor :is(.vm-icon.selected .label, .desk-icon.selected .label, .w
 :is(body.theme-dark, body.theme-phosphor) select.field {
   background-image: linear-gradient(45deg, transparent 50%, var(--t-ink) 50%), linear-gradient(135deg, var(--t-ink) 50%, transparent 50%);
   background-position: calc(100% - 11px) 50%, calc(100% - 7px) 50%; background-size: 4px 4px, 4px 4px; background-repeat: no-repeat; }
+
+/* Zamanlama: gün düğmeleri */
+.mini-table input[type=checkbox], .mini-table input[type=radio] { width: auto; }
+.daychip { display: inline-block; margin-right: 2px; }
+.daychip input { position: absolute; opacity: 0; pointer-events: none; }
+.daychip span { display: inline-block; padding: 1px 5px; border: 1px solid #555; border-radius: 3px; background: #fff; font-size: 10px; cursor: default; }
+.daychip input:checked + span { background: var(--sel, #000); color: #fff; border-color: var(--sel, #000); }
+:is(body.theme-dark, body.theme-phosphor) .daychip span { background: var(--t-field); color: var(--t-ink); border-color: var(--t-line); }
+:is(body.theme-dark, body.theme-phosphor) .daychip input:checked + span { background: var(--t-ink); color: var(--t-panel); }

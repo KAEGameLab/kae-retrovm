@@ -69,3 +69,7 @@
 | 65 | Performans | Durum çubuğunda mini grafik + ayrı Etkinlik Monitörü penceresi |
 | 66 | Komut satırı | Evet (`retrovm` aracı) |
 | 67 | Temalar | Karanlık Platinum, Yeşil fosfor, vurgu rengi özelleştirme |
+| 68 | Temalar | Beğenildi, böyle kalsın |
+| 69 | Zamanlama | Evet: kurallar (gün + saat + işlem), açılışta otomatik başlatma, oturum açılınca RetroVM |
+| 70 | Kayıt | Ekran görüntüsü (PNG), video (WebM), GIF |
+| 71 | Şifreleme | qcow2 + LUKS, başlatırken parola |

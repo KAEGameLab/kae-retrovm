@@ -7,6 +7,7 @@ const { spawn } = require('child_process');
 const { EventEmitter } = require('events');
 const { buildQemuCommand } = require('./qemu-args');
 const { WebDavServer } = require('./webdav');
+const crypto = require('crypto');
 
 /** VM'in misafire açılan paylaşımları: kullanıcı klasörleri + sürükle-bırak için "Gelen Dosyalar" */
 function sharesFor(vm, vmDir) {
@@ -103,8 +104,10 @@ class QemuRunner extends EventEmitter {
     try { return await fn(q, null); } finally { q.close(); }
   }
 
-  async start(vm) {
+  /** opts.password: şifreli diskler için parola */
+  async start(vm, opts = {}) {
     if (this.running.has(vm.id)) return this.info(vm.id);
+    if (vm.encrypted && !opts.password) { const e = new Error('Bu sanal makinenin diski şifreli; parola gerekli.'); e.code = 'PAROLA_GEREKLI'; throw e; }
     // Başlatmadan önce eksik zorunlu dosyaları anlaşılır şekilde bildir
     if (vm.arch === 'm68k' && !vm.rom) throw new Error('Bu Macintosh (68k) modeli için kendi Quadra 800 ROM dosyanız gerekli.\nAyarlar → Sistem → Macintosh ROM bölümünden seçin.');
     const exe = this.env.platform === 'win32' ? '.exe' : '';
@@ -128,10 +131,14 @@ class QemuRunner extends EventEmitter {
       shares.filter((s) => s.tag === 'Gelen Dosyalar').forEach((s) => fs.mkdirSync(s.path, { recursive: true }));
       if (shares.length) { dav = new WebDavServer(() => sharesFor(this.env.store.get(vm.id) || vm, vmDir)); ports.dav = await dav.start(); }
     }
+    // Parola: QEMU açılana kadar 0600 izinli geçici dosyada durur, sonra silinir
+    let secretFile = null;
+    if (vm.encrypted) { secretFile = path.join(vmDir, `.parola-${crypto.randomBytes(6).toString('hex')}`); fs.writeFileSync(secretFile, opts.password, { mode: 0o600 }); }
+    const dropSecret = () => { if (secretFile) { try { fs.rmSync(secretFile, { force: true }); } catch { /* yoksay */ } secretFile = null; } };
     const cmd = buildQemuCommand(vm, {
       platform: this.env.platform, hostArch: this.env.hostArch, qemuDir: this.env.qemuDir, accel: this.env.accel,
       firmware: this.env.firmware, vmDir, ports, tpmSocket, audioBackend: this.env.audioBackend,
-      loadState: vm.savedState || null, davPort: ports.dav || null,
+      loadState: vm.savedState || null, davPort: ports.dav || null, secretFile,
     });
     const log = fs.createWriteStream(path.join(vmDir, 'qemu.log'), { flags: 'w' });
     log.write(`# ${cmd.bin} ${cmd.args.join(' ')}\n`);
@@ -159,14 +166,17 @@ class QemuRunner extends EventEmitter {
       const qmp = new QmpClient(ports.qmp);
       await Promise.race([qmp.connect(), exited.then((code) => { throw new Error(`QEMU başlatılamadı (çıkış ${code}):\n${stderr.trim().split('\n').slice(-4).join('\n')}`); })]);
       rec.qmp = qmp;
+      dropSecret();
       qmp.on('event', (ev) => {
         if (ev.event === 'STOP') this._set(vm.id, 'paused');
         if (ev.event === 'RESUME') this._set(vm.id, 'running');
       });
     } catch (e) {
+      dropSecret();
       try { proc.kill(); } catch { /* yoksay */ }
       if (dav) dav.stop();
       this.running.delete(vm.id);
+      if (/Invalid password|cannot unlock any keyslot/i.test(e.message)) { const pe = new Error('Parola yanlış.'); pe.code = 'PAROLA_YANLIS'; throw pe; }
       throw e;
     }
     // Kayıtlı durumdan dönüldüyse o anlık görüntüyü temizle

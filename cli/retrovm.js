@@ -57,6 +57,14 @@ function findVM(store, key) {
   return hit;
 }
 const stateOf = (r, vm) => (r.isRunning(vm.id) ? 'running' : vm.savedState ? 'saved' : 'off');
+/** Terminalde parolayı ekrana yazmadan sor */
+function askHidden(question) {
+  return new Promise((resolve) => {
+    const rl = require('readline').createInterface({ input: process.stdin, output: process.stdout, terminal: true });
+    rl._writeToOutput = (str) => { if (str.includes(question)) process.stdout.write(str); };
+    rl.question(question, (a) => { rl.close(); process.stdout.write('\n'); resolve(a); });
+  });
+}
 const pad = (s, n) => { s = String(s); return s.length >= n ? s.slice(0, n - 1) + '…' : s + ' '.repeat(n - s.length); };
 const parseFlags = (args) => {
   const flags = {}; const pos = [];
@@ -72,7 +80,8 @@ Kullanım: retrovm <komut> [seçenekler]
 
   liste                              Tüm sanal makineleri ve durumlarını gösterir
   bilgi <ad>                         Bir makinenin ayrıntıları
-  baslat <ad>                        Ekransız (arka planda görüntüsüz) başlatır; Ctrl+C kapatma sinyali gönderir
+  baslat <ad> [--parola-dosyasi f]   Ekransız (görüntüsüz) başlatır; Ctrl+C kapatma sinyali gönderir
+                                     (şifreli makinede parola sorulur ya da RETROVM_PAROLA kullanılır)
   kapat <ad> [--bekle]               Kapatma sinyali gönderir (işletim sistemi düzgün kapanır)
   durdur <ad>                        Fişi çeker (anında kapatır)
   kaydet <ad>                        Durumu kaydedip kapatır
@@ -108,13 +117,17 @@ async function main(argv) {
       out(`Ad          : ${v.name}\nKimlik      : ${v.id}\nSistem      : ${v.version} (${v.arch})\nDurum       : ${STATE_TR[stateOf(quick, v)]}`);
       out(`Bellek      : ${v.ram} MB\nİşlemci     : ${v.cpus}\nÜrün yaz.   : ${v.firmware}${v.secureBoot ? ' + Secure Boot' : ''}${v.tpm ? ' + TPM' : ''}`);
       (v.disks || []).forEach((d, i) => out(`Disk ${i}      : ${d.path} (${d.format})`));
-      out(`ISO         : ${v.iso || '—'}\nKlasör      : ${store.dirOf(v.id)}`);
+      out(`ISO         : ${v.iso || '—'}\nŞifreli     : ${v.encrypted ? 'evet' : 'hayır'}\nKlasör      : ${store.dirOf(v.id)}`);
       return;
     }
     case 'baslat': case 'başlat': {
       const v = findVM(store, pos[0]);
       const runner = await lazyRunner();
-      const info = await runner.start(v);
+      let password;
+      if (v.encrypted) {
+        password = process.env.RETROVM_PAROLA || (flags['parola-dosyasi'] ? fs.readFileSync(flags['parola-dosyasi'], 'utf8').trim() : await askHidden(`“${v.name}” parolası: `));
+      }
+      const info = await runner.start(v, { password });
       out(`“${v.name}” çalışıyor (ekransız).`);
       (info.notes || []).forEach((n) => out(`  ⚠ ${n}`));
       out('Ekranı görmek için RetroVM arayüzünde simgesine çift tıklayın.');
