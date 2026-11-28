@@ -674,3 +674,12 @@ Une erreur inattendue s'est produite
 QEMU s'est fermé de manière inattendue. Vous pouvez redémarrer la machine ou consulter les détails.
 Mo
 Éteindre
+Afficher la fenêtre
+Afficher RetroVM
+Aucune machine virtuelle pour l'instant
+Les machines virtuelles continuent de fonctionner. RetroVM se trouve dans l'icône près de l'horloge.
+Créer un raccourci sur le bureau
+Raccourci créé
+Impossible de créer le raccourci
+« {a} » a été ajouté au bureau. Double-cliquez dessus pour ouvrir directement la machine.
+La création de raccourcis n'est pas prise en charge sur ce système

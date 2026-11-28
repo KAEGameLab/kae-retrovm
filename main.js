@@ -13,6 +13,7 @@ const { PluginHost } = require('./src/plugin-host');
 const downloads = require('./src/downloads');
 const portability = require('./src/portability');
 const logger = require('./src/logger');
+const { RetroTray, resolveLang } = require('./src/tray');
 
 /** Misafir Eklentileri ISO'su: paketlenmiş uygulamada resources/, geliştirmede vendor/ */
 function guestIsoPath() {
@@ -101,6 +102,7 @@ async function initBackend() {
 
 function broadcast(ch, payload) {
   for (const w of BrowserWindow.getAllWindows()) if (!w.isDestroyed()) w.webContents.send(ch, payload);
+  if (tray && /^(vm:state|vm:changed|settings)$/.test(ch)) { clearTimeout(broadcast.tt); broadcast.tt = setTimeout(() => tray && tray.refresh(), 300); }
 }
 
 function withState(vm) {
@@ -122,8 +124,8 @@ function createMainWindow() {
   mainWin.on('close', (e) => {
     if (allowQuit || !runner || runner.running.size === 0) { allowQuit = true; return; }
     e.preventDefault();
-    const list = [...runner.running.keys()].map((id) => ({ id, name: (store.get(id) || {}).name || id }));
-    mainWin.webContents.send('app:confirmQuit', list);
+    if (tray && tray.tray) { mainWin.hide(); tray.notifyHidden(); return; } // Q98: VM'ler çalışırken tepside devam
+    askQuit();
   });
   mainWin.on('closed', () => {
     mainWin = null;
@@ -131,6 +133,30 @@ function createMainWindow() {
   });
 }
 let allowQuit = false;
+let tray = null;
+function showMain() { if (!mainWin) return; if (mainWin.isMinimized()) mainWin.restore(); mainWin.show(); mainWin.focus(); }
+/** Çalışan VM'ler varsa ne yapılacağını sor (renderer Platinum diyaloğu) */
+function askQuit() {
+  const list = [...runner.running.keys()].map((id) => ({ id, name: (store.get(id) || {}).name || id }));
+  showMain(); mainWin.webContents.send('app:confirmQuit', list);
+}
+/** Dosya → Çıkış ve tepsi → Çıkış */
+function requestQuit() {
+  if (!runner || runner.running.size === 0) { allowQuit = true; app.quit(); return; }
+  askQuit();
+}
+function setupTray() {
+  if (DEV_SHOTS && !process.env.RETROVM_TRAY) return;
+  tray = new RetroTray({
+    iconPath: path.join(__dirname, 'build', 'icon.png'),
+    getLang: () => resolveLang(settings.lang, app.getLocale()),
+    listVMs: () => store.list().map(withState),
+    show: showMain, openVM: (id) => openVmWindow(id),
+    acpi: (id) => runner.acpiShutdown(id).catch(() => {}), save: (id) => runner.saveState(id).catch(() => {}),
+    quit: requestQuit,
+  });
+  if (!tray.create()) tray = null;
+}
 
 /** Çıkış: mode = save | acpi | off */
 async function quitWith(mode) {
@@ -340,6 +366,40 @@ handle('shell:help', (e, topic) => {
 });
 
 handle('app:quit', (e, mode) => { quitWith(mode || 'off'); return true; });
+handle('app:requestQuit', () => { requestQuit(); return true; });
+
+// ---- Masaüstü kısayolu (Q99): kısayol RetroVM'i --vm=<id> ile açar, VM doğrudan başlar ----
+/** PNG verisini tek görüntülü ICO dosyasına sarar (Windows Vista+ PNG'li ICO'yu destekler) */
+function pngToIco(png) {
+  const h = Buffer.alloc(22);
+  h.writeUInt16LE(0, 0); h.writeUInt16LE(1, 2); h.writeUInt16LE(1, 4); // ICONDIR
+  h.writeUInt8(0, 6); h.writeUInt8(0, 7); h.writeUInt8(0, 8); h.writeUInt8(0, 9); // 256x256
+  h.writeUInt16LE(1, 10); h.writeUInt16LE(32, 12); h.writeUInt32LE(png.length, 14); h.writeUInt32LE(22, 18);
+  return Buffer.concat([h, png]);
+}
+handle('vm:shortcut', (e, id, pngDataUrl) => {
+  const vm = store.get(id); if (!vm) throw new Error('Sanal makine bulunamadı');
+  const safe = vm.name.replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').trim() || 'RetroVM';
+  const desk = app.getPath('desktop');
+  const iconDir = path.join(app.getPath('userData'), 'kisayol-simgeleri'); fs.mkdirSync(iconDir, { recursive: true });
+  const png = pngDataUrl && /^data:image\/png;base64,/.test(pngDataUrl) ? Buffer.from(pngDataUrl.split(',')[1], 'base64') : null;
+  const appArgs = app.isPackaged ? [] : [app.getAppPath()];
+  if (process.platform === 'win32') {
+    const ico = path.join(iconDir, `${id}.ico`); if (png) fs.writeFileSync(ico, pngToIco(png));
+    const file = path.join(desk, `${safe}.lnk`);
+    const ok = shell.writeShortcutLink(file, { target: process.execPath, args: [...appArgs.map((a) => `"${a}"`), `--vm=${id}`].join(' '), icon: png ? ico : process.execPath, iconIndex: 0, description: `${vm.name} — RetroVM` });
+    if (!ok) throw new Error('Kısayol oluşturulamadı');
+    return file;
+  }
+  if (process.platform === 'linux') {
+    const icon = path.join(iconDir, `${id}.png`); if (png) fs.writeFileSync(icon, png);
+    const q = (a) => '"' + String(a).replace(/(["\\$`])/g, '\\$1') + '"'; // .desktop Exec alıntısı
+    const file = path.join(desk, `retrovm-${id}.desktop`);
+    fs.writeFileSync(file, `[Desktop Entry]\nType=Application\nName=${vm.name.replace(/\n/g, ' ')}\nComment=RetroVM\nExec=${[process.execPath, ...appArgs, `--vm=${id}`].map(q).join(' ')}\nIcon=${png ? icon : path.join(__dirname, 'build', 'icon.png')}\nTerminal=false\n`, { mode: 0o755 });
+    return file;
+  }
+  throw new Error('Kısayol oluşturma bu sistemde desteklenmiyor');
+});
 
 // --- Günlük ve sorun bildirme ---
 ipcMain.on('log:renderer', (e, msg, stack) => logger.write('arayüz', msg, stack));
@@ -400,12 +460,13 @@ handle('app:loginItem', (e, enable) => {
 // ---------------- Uygulama yaşam döngüsü ----------------
 // Tek örnek: .retrovm / .ova dosyasına çift tıklanınca açık olan RetroVM'e iletilir
 const pkgArg = (argv) => argv.find((a) => /\.(retrovm|ova|rvplugin)$/i.test(a));
+const vmArg = (argv) => { const a = argv.find((x) => x.startsWith('--vm=')); return a ? a.slice(5) : null; };
 if (!DEV_SHOTS && !app.requestSingleInstanceLock()) app.quit();
 app.on('second-instance', (e, argv) => {
   if (!mainWin) return;
-  if (mainWin.isMinimized()) mainWin.restore();
-  mainWin.focus();
+  if (!vmArg(argv)) showMain();
   const f = pkgArg(argv); if (f) mainWin.webContents.send('app:openFile', f);
+  const v = vmArg(argv); if (v && store.get(v)) openVmWindow(v);
 });
 app.whenReady().then(async () => {
   await initBackend();
@@ -415,8 +476,15 @@ app.whenReady().then(async () => {
   if (!DEV_SHOTS) require('./src/updater').init(mainWin, broadcast);
   if (!DEV_SHOTS) startScheduler();
   mainWin.webContents.once('did-finish-load', () => pluginHost.startAll());
-  if (process.argv.includes('--gizli')) mainWin.once('ready-to-show', () => mainWin.minimize()); // oturum açılışında simge durumunda
+  setupTray();
+  if (process.argv.includes('--gizli')) mainWin.once('ready-to-show', () => (tray ? mainWin.hide() : mainWin.minimize())); // oturum açılışında tepside / simge durumunda
+  const firstVm = vmArg(process.argv);
+  if (firstVm && store.get(firstVm)) { mainWin.once('ready-to-show', () => mainWin.minimize()); mainWin.webContents.once('did-finish-load', () => openVmWindow(firstVm)); }
   if (DEV_SHOTS) require('./tools/shots')(app, { mainWin: () => mainWin, openVmWindow, vmWindows, store, runner });
 });
-app.on('window-all-closed', async () => { if (runner) await runner.stopAll(); app.quit(); });
+app.on('window-all-closed', async () => {
+  if (tray && runner && runner.running.size && !allowQuit) return; // tepside çalışmaya devam
+  if (runner) await runner.stopAll();
+  app.quit();
+});
 app.on('before-quit', () => { if (runner) runner.stopAll(); });

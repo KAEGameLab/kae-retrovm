@@ -674,3 +674,12 @@ An unexpected error occurred
 QEMU closed unexpectedly. You can restart the machine or look at the details.
 MB
 Shut down
+Show window
+Show RetroVM
+No virtual machines yet
+Virtual machines keep running. RetroVM is in the icon next to the clock.
+Create Desktop Shortcut
+Shortcut created
+Could not create shortcut
+“{a}” was added to the desktop. Double-click it to open the machine directly.
+Creating shortcuts is not supported on this system

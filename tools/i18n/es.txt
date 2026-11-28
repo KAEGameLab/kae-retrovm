@@ -674,3 +674,12 @@ Se produjo un error inesperado
 QEMU se cerró inesperadamente. Puede reiniciar la máquina o ver los detalles.
 MB
 Apagar
+Mostrar ventana
+Mostrar RetroVM
+Aún no hay máquinas virtuales
+Las máquinas virtuales siguen funcionando. RetroVM está en el icono junto al reloj.
+Crear acceso directo en el escritorio
+Acceso directo creado
+No se pudo crear el acceso directo
+Se añadió «{a}» al escritorio. Haga doble clic para abrir la máquina directamente.
+Crear accesos directos no es compatible con este sistema

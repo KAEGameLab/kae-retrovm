@@ -7,6 +7,9 @@
 
   let vms = []; let host = {}; let prof = { families: [], profiles: {} }; let settings = {};
   let selectedId = null; const liveThumbs = {};
+  let multi = new Set(); // Ctrl/Shift ile seçilen VM'ler (Q100)
+  const isSel = (id) => (multi.size ? multi.has(id) : id === selectedId);
+  const selectedList = () => (multi.size ? vms.filter((v) => multi.has(v.id)) : vms.filter((v) => v.id === selectedId));
   const selected = () => vms.find((v) => v.id === selectedId);
 
   async function refresh() { vms = await api.listVMs(); renderGrids(); renderDeskFolders(); }
@@ -22,7 +25,7 @@
   }
 
   const MENUS = {
-    dosya: [['Yeni Sanal Makine…', 'Ctrl+N', () => openWizard()], ['Yeni Klasör', '', () => newGroup()], ['Disk İçe Aktar…', 'Ctrl+I', () => importDisk()], '-', ['Sanal Makine İçe Aktar (.retrovm / .ova)…', '', () => importVMFile()], ['VirtualBox’tan Aktar…', '', () => vboxImport(false)], '-', ['Masaüstü Arka Planı…', '', () => openDesktopPrefs()], ['Tercihler…', 'Ctrl+,', () => openDesktopPrefs()], '-', ['Çıkış', 'Ctrl+Q', () => api.win('close')]],
+    dosya: [['Yeni Sanal Makine…', 'Ctrl+N', () => openWizard()], ['Yeni Klasör', '', () => newGroup()], ['Disk İçe Aktar…', 'Ctrl+I', () => importDisk()], '-', ['Sanal Makine İçe Aktar (.retrovm / .ova)…', '', () => importVMFile()], ['VirtualBox’tan Aktar…', '', () => vboxImport(false)], '-', ['Masaüstü Arka Planı…', '', () => openDesktopPrefs()], ['Tercihler…', 'Ctrl+,', () => openDesktopPrefs()], '-', ['Çıkış', 'Ctrl+Q', () => (api.requestQuit ? api.requestQuit() : api.win('close'))]],
     duzen: [['Geri Al', 'Ctrl+Z', null, true], '-', ['Kes', 'Ctrl+X', null, true], ['Kopyala', 'Ctrl+C', null, true], ['Yapıştır', 'Ctrl+V', null, true], ['Tümünü Seç', 'Ctrl+A', null, true]],
     makine: [['Başlat', 'Ctrl+B', () => selected() && startVM(selected())], ['Ayarlar…', 'Ctrl+S', () => selected() && openSettings(selected())], ['Bilgi Al', 'Ctrl+İ', () => selected() && openInfo(selected())], '-',
       ['Klonla…', '', () => selected() && cloneVM(selected())], ['Dışa Aktar…', '', () => selected() && exportVM(selected())], ['Etiket', '', () => selected() && pickLabel(selected())], ['Klasöre Taşı…', '', () => selected() && moveToGroup(selected())], '-', ['Çöp Kutusuna At', 'Del', () => selected() && trashVM(selected())]],
@@ -168,13 +171,17 @@
   function vmIcon(vm) {
     const thumb = liveThumbs[vm.id] || vm.thumb;
     const lc = I.LABEL_COLORS[vm.label || 'yok'];
-    const el = h(`<div class="vm-icon ${vm.id === selectedId ? 'selected' : ''}" draggable="true">
+    const el = h(`<div class="vm-icon ${isSel(vm.id) ? 'selected' : ''}" data-id="${esc(vm.id)}" draggable="true">
       <div class="thumbwrap">${I.computerIcon(vm.os, vm.state)}${thumb && vm.state !== 'off' || thumb && vm.state === 'off' ? `<img src="${esc(thumb)}" alt="">` : ''}</div>
       <span class="label" ${lc ? `style="box-shadow: inset 0 -3px 0 ${lc}"` : ''}>${esc(vm.name)}</span>
       <span class="state"><span class="state-dot ${vm.state}"></span>${STATE_TR[vm.state] || vm.state}</span></div>`);
-    el.addEventListener('mousedown', () => { selectedId = vm.id; $$('.vm-icon').forEach((x) => x.classList.remove('selected')); $$('.vm-icon').filter((x) => x === el).forEach((x) => x.classList.add('selected')); });
+    el.addEventListener('mousedown', (e) => { if (e.button === 2 && isSel(vm.id)) return; selectClick(vm.id, e, el); });
     el.addEventListener('dblclick', () => startVM(vm));
-    el.addEventListener('contextmenu', (e) => { e.preventDefault(); selectedId = vm.id; renderGrids(); contextMenu(e.clientX, e.clientY, vm); });
+    el.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      if (multi.size > 1 && multi.has(vm.id)) return batchMenu(e.clientX, e.clientY, selectedList());
+      multi.clear(); selectedId = vm.id; renderGrids(); contextMenu(e.clientX, e.clientY, vm);
+    });
     el.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/x-vm', vm.id); e.dataTransfer.effectAllowed = 'move'; });
     return el;
   }
@@ -182,8 +189,9 @@
     const t = h(`<table class="mini-table" style="border:none"><thead><tr><th>Ad</th><th>Sistem</th><th>Durum</th><th>Bellek</th><th>Klasör</th></tr></thead><tbody></tbody></table>`);
     list.forEach((vm) => {
       const lc = I.LABEL_COLORS[vm.label || 'yok'];
-      const tr = h(`<tr style="${vm.id === selectedId ? 'background:#000;color:#fff' : ''}"><td>${lc ? `<span class="label-dot" style="background:${lc}"></span>` : ''}${esc(vm.name)}</td><td>${esc(vm.version || '')}</td><td><span class="state-dot ${vm.state}"></span>${STATE_TR[vm.state]}</td><td>${fmtRam(vm.ram)}</td><td>${esc(vm.group || '—')}</td></tr>`);
-      tr.addEventListener('mousedown', () => { selectedId = vm.id; renderGrids(); });
+      const tr = h(`<tr data-id="${esc(vm.id)}" style="${isSel(vm.id) ? 'background:#000;color:#fff' : ''}"><td>${lc ? `<span class="label-dot" style="background:${lc}"></span>` : ''}${esc(vm.name)}</td><td>${esc(vm.version || '')}</td><td><span class="state-dot ${vm.state}"></span>${STATE_TR[vm.state]}</td><td>${fmtRam(vm.ram)}</td><td>${esc(vm.group || '—')}</td></tr>`);
+      tr.addEventListener('mousedown', (e) => { if (e.button === 2 && isSel(vm.id)) return; selectClick(vm.id, e, tr); });
+      tr.addEventListener('contextmenu', (e) => { e.preventDefault(); if (multi.size > 1 && multi.has(vm.id)) batchMenu(e.clientX, e.clientY, selectedList()); else { multi.clear(); selectedId = vm.id; renderGrids(); contextMenu(e.clientX, e.clientY, vm); } });
       tr.addEventListener('dblclick', () => startVM(vm));
       $('tbody', t).appendChild(tr);
     });
@@ -194,8 +202,61 @@
     const total = host.ram || max; const g = Math.min(100, (total * 0.5 / max) * 100); const y = Math.min(100, (total * 0.75 / max) * 100);
     return `--zones:linear-gradient(90deg,#4caf50 0 ${g}%,#e0b020 ${g}% ${y}%,#d04030 ${y}% 100%)`;
   }
+  /** Tıklama ile seçim: tek / Ctrl (ekle-çıkar) / Shift (aralık) */
+  function selectClick(id, e, el) {
+    if (e.ctrlKey || e.metaKey) {
+      if (!multi.size && selectedId) multi.add(selectedId);
+      if (multi.has(id)) multi.delete(id); else multi.add(id);
+      selectedId = id;
+    } else if (e.shiftKey && selectedId) {
+      const scope = el.parentElement; const ids = [...scope.querySelectorAll('[data-id]')].map((x) => x.dataset.id);
+      const a = ids.indexOf(selectedId); const b = ids.indexOf(id);
+      if (a >= 0 && b >= 0) { multi = new Set(ids.slice(Math.min(a, b), Math.max(a, b) + 1)); } else multi = new Set([selectedId, id]);
+    } else { multi.clear(); selectedId = id; }
+    if (multi.size === 1) { selectedId = [...multi][0]; multi.clear(); }
+    renderGrids();
+  }
+  /** Birden fazla VM seçiliyken sağ tık menüsü */
+  function batchMenu(x, y, list) {
+    const off = list.filter((v) => v.state === 'off' || v.state === 'saved'); const on = list.filter((v) => v.state === 'running' || v.state === 'paused');
+    const items = [
+      [`${t('{a} öğe', { a: list.length })}`, null, true], '-',
+      ['Başlat', async () => { for (const v of off) await startVM(v); }, !off.length],
+      ['Kapatma sinyali gönder', () => on.forEach((v) => api.acpiShutdown(v.id)), !on.length],
+      ['Durumu kaydet', () => on.forEach((v) => api.saveState(v.id).catch((e) => dialog({ icon: 'stop', title: v.name, text: e.message }))), !on.length], '-',
+      ['Etiket…', () => pickLabel(list)], ['Klasöre Taşı…', () => moveToGroup(list)], '-',
+      ['Çöp Kutusuna At', () => trashVM(list), !!on.length],
+    ];
+    showMenuAt(x, y, items);
+  }
+  function showMenuAt(x, y, items) {
+    const dd = h('<div class="dropdown show"></div>');
+    Object.assign(dd.style, { left: x + 'px', top: y + 'px' });
+    items.forEach((it) => {
+      if (it === '-') return dd.appendChild(h('<div class="sep"></div>'));
+      const el = h(`<div class="item ${it[2] ? 'disabled' : ''}"><span>${esc(it[0])}</span></div>`);
+      el.addEventListener('mouseup', () => { if (it[2]) return; dd.remove(); it[1](); }); dd.appendChild(el);
+    });
+    document.body.appendChild(dd);
+    const r = dd.getBoundingClientRect(); if (r.bottom > innerHeight) dd.style.top = Math.max(0, y - r.height) + 'px'; if (r.right > innerWidth) dd.style.left = Math.max(0, x - r.width) + 'px';
+    setTimeout(() => addEventListener('mousedown', function rm(e) { if (!dd.contains(e.target)) { dd.remove(); removeEventListener('mousedown', rm); } }), 0);
+  }
+  /** Masaüstüne kısayol (Q99): simge, VM'in işletim sistemi simgesinden üretilir */
+  async function createShortcut(vm) {
+    let png = null;
+    try {
+      let svg = I.computerIcon(vm.os, 'off').replace('<svg ', '<svg width="256" height="256" ');
+      if (!/xmlns=/.test(svg)) svg = svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
+      const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+      const img = new Image(); await new Promise((r, j) => { img.onload = r; img.onerror = j; img.src = url; });
+      const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(img, 0, 0, 256, 256);
+      URL.revokeObjectURL(url); png = c.toDataURL('image/png');
+    } catch { /* simgesiz kısayol */ }
+    try { await api.createShortcut(vm.id, png); RVSound.play('click'); dialog({ icon: 'vm', title: 'Kısayol oluşturuldu', text: `“${vm.name}” masaüstüne eklendi. Çift tıklayınca doğrudan açılır.` }); }
+    catch (e) { dialog({ icon: 'stop', title: 'Kısayol oluşturulamadı', text: e.message }); }
+  }
   function contextMenu(x, y, vm) {
-    const items = [['Başlat', () => startVM(vm)], ['Ayarlar…', () => openSettings(vm)], ['Bilgi Al', () => openInfo(vm)], ['Anlık Görüntüler…', () => openSnapshots(vm)], '-', ['Klonla…', () => cloneVM(vm)], ['Dışa Aktar…', () => exportVM(vm)], ['Etiket…', () => pickLabel(vm)], ['Klasöre Taşı…', () => moveToGroup(vm)], '-', ['Çöp Kutusuna At', () => trashVM(vm)]];
+    const items = [['Başlat', () => startVM(vm)], ['Ayarlar…', () => openSettings(vm)], ['Bilgi Al', () => openInfo(vm)], ['Anlık Görüntüler…', () => openSnapshots(vm)], '-', ['Klonla…', () => cloneVM(vm)], ['Dışa Aktar…', () => exportVM(vm)], ['Etiket…', () => pickLabel(vm)], ['Klasöre Taşı…', () => moveToGroup(vm)], ['Masaüstüne Kısayol Oluştur', () => createShortcut(vm)], '-', ['Çöp Kutusuna At', () => trashVM(vm)]];
     const dd = h('<div class="dropdown show"></div>');
     Object.assign(dd.style, { left: x + 'px', top: y + 'px' });
     items.forEach((it) => {
@@ -262,13 +323,16 @@
     if (r.button === 'doc') api.openHelp(win ? 'whpx' : 'kvm');
     return r.button === 'go';
   }
-  async function trashVM(vm) {
-    if (!vm) return;
+  const many = (x) => (Array.isArray(x) ? x : [x]).filter(Boolean);
+  const nameOf = (list) => (list.length > 1 ? t('{a} öğe', { a: list.length }) : list[0].name);
+  async function trashVM(x) {
+    const list = many(x); if (!list.length) return;
+    const vm = list.length > 1 ? { name: nameOf(list) } : list[0];
     const r = await dialog({ icon: 'warn', title: `“${vm.name}” silinsin mi?`, text: 'Bu işlem geri alınamaz.', choices: [{ value: 'all', label: 'Tüm dosyalarıyla sil', desc: 'Sanal diskler de silinir.' }, { value: 'keep', label: 'Listeden kaldır', desc: 'Disk dosyaları klasörde kalır.' }], buttons: [{ label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Sil', value: 'yes', default: true }] });
     if (r.button !== 'yes') return;
     RVSound.play('trash');
-    await api.deleteVM(vm.id, { deleteFiles: r.choice === 'all' });
-    if (selectedId === vm.id) selectedId = null;
+    for (const v of list) { await api.deleteVM(v.id, { deleteFiles: r.choice === 'all' }); if (selectedId === v.id) selectedId = null; }
+    multi.clear();
     await refresh();
   }
   async function cloneVM(vm) {
@@ -276,11 +340,12 @@
     if (r.button !== 'yes') return;
     try { const c = await api.cloneVM(vm.id, r.inputs.name); selectedId = c.id; await refresh(); } catch (e) { dialog({ icon: 'stop', title: 'Klonlanamadı', text: e.message }); }
   }
-  async function pickLabel(vm) {
+  async function pickLabel(x) {
+    const list = many(x); const vm = list.length > 1 ? { name: nameOf(list) } : list[0];
     const html = `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px">${Object.keys(I.LABEL_COLORS).map((k) => `<label class="choice"><input type="radio" name="lbl" data-in="lbl_${k}" ${String(vm.label || 'yok') === k ? 'checked' : ''}><span>${I.LABEL_COLORS[k] ? `<span class="label-dot" style="background:${I.LABEL_COLORS[k]}"></span>` : ''}${I.LABEL_NAMES[k]}</span></label>`).join('')}</div>`;
     const r = await dialog({ icon: 'none', title: `“${vm.name}” etiketi`, html, buttons: [{ label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Tamam', value: 'ok', default: true }] });
     if (r.button !== 'ok') return;
-    const k = Object.keys(r.inputs).find((x) => r.inputs[x]); await api.updateVM(vm.id, { label: k ? k.slice(4) : 'yok' }); await refresh();
+    const k = Object.keys(r.inputs).find((y) => r.inputs[y]); for (const v of list) await api.updateVM(v.id, { label: k ? k.slice(4) : 'yok' }); await refresh();
   }
   async function newGroup() {
     const r = await dialog({ icon: 'none', title: 'Yeni klasör', html: `<div class="row"><label style="width:60px">Ad:</label><input class="field" data-in="name" value="Yeni Klasör"></div>`, buttons: [{ label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Oluştur', value: 'ok', default: true }] });
@@ -288,11 +353,12 @@
     if (r.button !== 'ok' || !name || (settings.groups || []).includes(name)) return;
     settings = await api.setSettings({ groups: [...(settings.groups || []), name] }); renderDeskFolders();
   }
-  async function moveToGroup(vm) {
+  async function moveToGroup(x) {
+    const list = many(x); const vm = list.length > 1 ? { name: nameOf(list) } : list[0];
     const groups = settings.groups || [];
     const r = await dialog({ icon: 'none', title: `“${vm.name}” nereye taşınsın?`, choices: [{ value: '', label: 'Klasörsüz (masaüstü)' }, ...groups.map((g) => ({ value: g, label: g }))], buttons: [{ label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Taşı', value: 'ok', default: true }] });
     if (r.button !== 'ok') return;
-    await api.updateVM(vm.id, { group: r.choice || null }); await refresh();
+    for (const v of list) await api.updateVM(v.id, { group: r.choice || null }); await refresh();
   }
   async function importDisk() {
     const file = await api.pickFile('disk'); if (!file) return;
@@ -863,7 +929,7 @@
       $$('.vm-icon').forEach(() => {}); renderGrids();
     });
     if (!api.mock && settings.sounds !== false) RVSound.play('startup');
-    window.__rv = { chooseFirstTheme, openStore: () => window.RVPlugins.openStore(), openHelp: (id) => window.RVHelp.open(id), openActivityMonitor, vboxImport, exportVM, importVMFile, openWizard, openSettings, openInfo, openManager, openSnapshots, openDesktopPrefs, showAccelHelp, trashVM, get vms() { return vms; }, select(id) { selectedId = id; renderGrids(); } };
+    window.__rv = { chooseFirstTheme, batchMenu, selectedList, get multi() { return multi; }, set multi(v) { multi = v; renderGrids(); }, createShortcut, openStore: () => window.RVPlugins.openStore(), openHelp: (id) => window.RVHelp.open(id), openActivityMonitor, vboxImport, exportVM, importVMFile, openWizard, openSettings, openInfo, openManager, openSnapshots, openDesktopPrefs, showAccelHelp, trashVM, get vms() { return vms; }, select(id) { selectedId = id; renderGrids(); } };
     demo();
   }
   function demo() {

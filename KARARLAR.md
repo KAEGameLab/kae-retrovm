@@ -104,3 +104,7 @@
 - **Q96:** Sihirbazda RAM: yeşil/sarı/kırmızı bölgeli sürgü + elle yazılabilen kutu.
 - **Q97:** Sağ tık menüsü tam (zaten öyleydi): Başlat, Ayarlar, Bilgi, Anlık görüntüler, Klonla, Dışa aktar, Etiket, Klasöre taşı, Çöp kutusu.
 - Düzeltme: VM penceresinin güvenlik ayarı (CSP) dil dosyasını engelliyordu; VM penceresi artık her dilde tam çevrili.
+- **Q98:** VM'ler çalışırken ana pencere kapatılırsa RetroVM sistem tepsisine gizlenir (bir kez bilgi balonu). Tepsi menüsü: RetroVM'i göster, her VM için Başlat / Pencereyi göster / Kapatma sinyali / Durumu kaydet, Çıkış. Dosya → Çıkış gerçekten çıkar (çalışan VM varsa ne yapılacağını sorar).
+- **Q99:** Sağ tık → "Masaüstüne Kısayol Oluştur": kısayol `RetroVM.exe --vm=<id>` çalıştırır, VM doğrudan açılır; simgesi VM'in işletim sistemi simgesidir (.ico olarak üretilir).
+- **Q100:** Ctrl/Shift ile çoklu seçim; toplu menü: Başlat, Kapatma sinyali, Durumu kaydet, Etiket, Klasöre taşı, Çöp kutusu.
+- **Q101:** Sıralı/grup başlatma yok (zamanlama yeterli).

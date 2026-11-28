@@ -33,6 +33,24 @@ module.exports = async function shots(app, ctx) {
     await sleep(1200); await shot(main, '45-ilk-acilis-tema.png');
     await js(main, `document.querySelector('.modal-backdrop [data-v=ok]').click(); window.retrovm.setSettings({ theme: 'platinum' }); 0`); await sleep(600);
   }
+  if (plan.includes('multi')) {
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openManager(); 0`); await sleep(600);
+    await js(main, `__rv.multi = new Set(__rv.vms.filter(v => ['Windows 11','FreeDOS','Windows 98 SE'].includes(v.name)).map(v => v.id)); setTimeout(() => { const el = document.querySelector('.window .vm-icon.selected'); const r = el.getBoundingClientRect(); el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: r.left + 40, clientY: r.top + 40 })); }, 300); 0`);
+    await sleep(900); await shot(main, '49-coklu-secim.png');
+    await js(main, `document.dispatchEvent(new MouseEvent('mousedown')); __rv.multi = new Set(); 0`); await sleep(300);
+  }
+  if (plan.includes('shortcut')) {
+    await js(main, `__rv.createShortcut(__rv.vms.find(v => v.name === 'Windows 98 SE')); 0`); await sleep(1500);
+    await shot(main, '50-kisayol-olusturuldu.png');
+    await js(main, `(document.querySelector('.modal-backdrop [data-v=ok]')||{click(){}}).click(); 0`);
+    console.log('KISAYOL', JSON.stringify(fs.readdirSync(app.getPath('desktop')).filter((f) => f.startsWith('retrovm-'))));
+  }
+  if (plan.includes('trayhide')) {
+    const v = store.list().find((x) => x.name === 'Alpine Linux'); await ctx.runner.start(v); await sleep(1500);
+    main.close(); await sleep(800);
+    console.log('TEPSI', JSON.stringify({ gorunur: main.isVisible(), yokEdildi: main.isDestroyed(), calisan: ctx.runner.running.size }));
+    main.show(); await ctx.runner.powerOff(v.id);
+  }
   if (plan.includes('ramw')) {
     await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openWizard(1); 0`); await sleep(900);
     await shot(main, '48-sihirbaz-ram.png');

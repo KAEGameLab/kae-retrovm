@@ -674,3 +674,12 @@ Beklenmedik bir hata oluştu
 QEMU beklenmedik şekilde kapandı. Makineyi yeniden başlatabilir ya da ayrıntılara bakabilirsiniz.
 MB
 Kapat
+Pencereyi göster
+RetroVM’i göster
+Henüz sanal makine yok
+Sanal makineler çalışmaya devam ediyor. RetroVM saatin yanındaki simgede.
+Masaüstüne Kısayol Oluştur
+Kısayol oluşturuldu
+Kısayol oluşturulamadı
+“{a}” masaüstüne eklendi. Çift tıklayınca doğrudan açılır.
+Kısayol oluşturma bu sistemde desteklenmiyor

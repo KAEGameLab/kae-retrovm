@@ -674,3 +674,12 @@ Ein unerwarteter Fehler ist aufgetreten
 QEMU wurde unerwartet beendet. Sie können die Maschine neu starten oder die Details ansehen.
 MB
 Herunterfahren
+Fenster anzeigen
+RetroVM anzeigen
+Noch keine virtuellen Maschinen
+Die virtuellen Maschinen laufen weiter. RetroVM befindet sich im Symbol neben der Uhr.
+Desktopverknüpfung erstellen
+Verknüpfung erstellt
+Verknüpfung konnte nicht erstellt werden
+„{a}“ wurde zum Desktop hinzugefügt. Doppelklicken Sie darauf, um die Maschine direkt zu öffnen.
+Verknüpfungen werden auf diesem System nicht unterstützt

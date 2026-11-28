@@ -61,6 +61,8 @@ contextBridge.exposeInMainWorld('retrovm', {
   win: (action) => ipcRenderer.send('win', action),
   setZoom: (f) => webFrame.setZoomFactor(Math.min(2, Math.max(0.75, +f || 1))),
   quit: (mode) => call('app:quit', mode),
+  requestQuit: () => call('app:requestQuit'),
+  createShortcut: (id, png) => call('vm:shortcut', id, png),
   onConfirmQuit: on('app:confirmQuit'),
   onRequestClose: on('vm:requestClose'),
   pluginList: () => call('plugins:list'),

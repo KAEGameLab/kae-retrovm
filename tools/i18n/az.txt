@@ -674,3 +674,12 @@ Gözlənilməz xəta baş verdi
 QEMU gözlənilmədən bağlandı. Maşını yenidən başlada və ya təfərrüatlara baxa bilərsiniz.
 MB
 Söndür
+Pəncərəni göstər
+RetroVM-i göstər
+Hələ virtual maşın yoxdur
+Virtual maşınlar işləməyə davam edir. RetroVM saatın yanındakı ikondadır.
+İş masasında qısayol yarat
+Qısayol yaradıldı
+Qısayol yaradıla bilmədi
+“{a}” iş masasına əlavə edildi. Maşını birbaşa açmaq üçün iki dəfə klikləyin.
+Bu sistemdə qısayol yaratmaq dəstəklənmir

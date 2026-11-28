@@ -674,3 +674,12 @@ Ocorreu um erro inesperado
 O QEMU foi fechado inesperadamente. Você pode reiniciar a máquina ou ver os detalhes.
 MB
 Desligar
+Mostrar janela
+Mostrar o RetroVM
+Ainda não há máquinas virtuais
+As máquinas virtuais continuam em execução. O RetroVM está no ícone ao lado do relógio.
+Criar atalho na área de trabalho
+Atalho criado
+Não foi possível criar o atalho
+“{a}” foi adicionado à área de trabalho. Clique duas vezes para abrir a máquina diretamente.
+Criar atalhos não é suportado neste sistema

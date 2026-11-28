@@ -674,3 +674,12 @@ Er is een onverwachte fout opgetreden
 QEMU is onverwacht gesloten. U kunt de machine herstarten of de details bekijken.
 MB
 Afsluiten
+Venster tonen
+RetroVM tonen
+Nog geen virtuele machines
+De virtuele machines blijven draaien. RetroVM staat in het pictogram naast de klok.
+Snelkoppeling op bureaublad maken
+Snelkoppeling gemaakt
+Kon geen snelkoppeling maken
+‘{a}’ is aan het bureaublad toegevoegd. Dubbelklik om de machine direct te openen.
+Snelkoppelingen maken wordt op dit systeem niet ondersteund
