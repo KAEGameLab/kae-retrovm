@@ -1,6 +1,6 @@
 {
   "name": "retrovm",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "description": "QEMU tabanlı, retro (Platinum) görünümlü sanal makine yöneticisi",
   "main": "main.js",
   "scripts": {
