@@ -726,3 +726,25 @@ Uygulama kilidini kaldır
 Kilit kaldırılamadı
 Açılışta parola sor (uygulama kilidi)
 RetroVM parolası: 
+Ara…
+Sanal makinelerde ara
+Ad, sistem, etiket veya notlarda arar (Ctrl+F)
+Aramayla eşleşen sanal makine yok.
+Küçük Simgeler
+Orta Simgeler
+Büyük Simgeler
+Açılışta günün ipucunu göster
+Günün ipucu
+Günün İpucu…
+Bir daha gösterme
+Sonraki ipucu
+Bir VM simgesine sağ tıklayıp “Masaüstüne Kısayol Oluştur” ile makineyi tek tıkla açabilirsiniz.
+Ctrl veya Shift ile birden fazla VM seçip hepsini birlikte başlatabilir, etiketleyebilir ya da klasöre taşıyabilirsiniz.
+Ctrl+F ile sanal makineleriniz arasında ad, sistem, etiket ve notlara göre arama yapabilirsiniz.
+Bir şeyi denemeden önce anlık görüntü alın; sorun çıkarsa Anlık Görüntüler penceresinden geri dönebilirsiniz.
+VM penceresindeki “Küçük pencere” düğmesi makineyi her zaman üstte duran küçük bir pencereye çevirir.
+Ayarlar → Zamanlama’da makineleri belirli saatlerde başlatıp kapatabilir, otomatik anlık görüntü alabilirsiniz.
+Durum çubuğundaki CD veya USB ışığına tıklayarak ilgili menüyü hızlıca açabilirsiniz.
+Sağ Ctrl tuşu, VM’e yakalanan klavye ve fareyi bırakır.
+Sanal makineler çalışırken pencereyi kapatırsanız RetroVM saatin yanındaki simgede çalışmaya devam eder.
+Eklenti Mağazası’ndan yeni temalar, işletim sistemi profilleri ve dil paketleri ekleyebilirsiniz.

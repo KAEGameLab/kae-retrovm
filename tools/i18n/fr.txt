@@ -726,3 +726,25 @@ Supprimer le verrou de l'application
 Impossible de supprimer le verrou
 Demander un mot de passe au démarrage (verrou de l'application)
 Mot de passe RetroVM : 
+Rechercher…
+Rechercher des machines virtuelles
+Recherche dans les noms, systèmes, étiquettes et notes (Ctrl+F)
+Aucune machine virtuelle ne correspond à la recherche.
+Petites icônes
+Icônes moyennes
+Grandes icônes
+Afficher l'astuce du jour au démarrage
+Astuce du jour
+Astuce du jour…
+Ne plus afficher
+Astuce suivante
+Faites un clic droit sur l'icône d'une VM et choisissez « Créer un raccourci sur le bureau » pour l'ouvrir en un clic.
+Sélectionnez plusieurs VM avec Ctrl ou Maj pour les démarrer, les étiqueter ou les déplacer ensemble.
+Ctrl+F permet de rechercher vos machines virtuelles par nom, système, étiquette et notes.
+Prenez un instantané avant d'essayer quelque chose ; en cas de problème, revenez-y depuis la fenêtre Instantanés.
+Le bouton « Petite fenêtre » de la fenêtre VM transforme la machine en petite fenêtre toujours au premier plan.
+Dans Réglages → Planification, vous pouvez démarrer et arrêter des machines à heure fixe et prendre des instantanés automatiques.
+Cliquez sur le voyant CD ou USB de la barre d'état pour ouvrir rapidement le menu correspondant.
+La touche Ctrl droite libère le clavier et la souris capturés par la VM.
+Si vous fermez la fenêtre pendant que des machines virtuelles tournent, RetroVM continue dans l'icône près de l'horloge.
+Ajoutez de nouveaux thèmes, profils de système et packs de langue depuis la Boutique d'extensions.

@@ -726,3 +726,25 @@ Quitar el bloqueo de la aplicación
 No se pudo quitar el bloqueo
 Pedir contraseña al iniciar (bloqueo de la aplicación)
 Contraseña de RetroVM: 
+Buscar…
+Buscar máquinas virtuales
+Busca en nombres, sistemas, etiquetas y notas (Ctrl+F)
+Ninguna máquina virtual coincide con la búsqueda.
+Iconos pequeños
+Iconos medianos
+Iconos grandes
+Mostrar el consejo del día al iniciar
+Consejo del día
+Consejo del día…
+No volver a mostrar
+Siguiente consejo
+Haga clic derecho en el icono de una VM y elija «Crear acceso directo en el escritorio» para abrirla con un clic.
+Seleccione varias VM con Ctrl o Mayús para iniciarlas, etiquetarlas o moverlas a una carpeta a la vez.
+Con Ctrl+F puede buscar sus máquinas virtuales por nombre, sistema, etiqueta y notas.
+Tome una instantánea antes de probar algo; si sale mal, vuelva desde la ventana Instantáneas.
+El botón «Ventana pequeña» de la ventana de la VM la convierte en una ventana pequeña siempre visible.
+En Ajustes → Programación puede iniciar y detener máquinas a horas fijas y tomar instantáneas automáticas.
+Haga clic en la luz de CD o USB de la barra de estado para abrir ese menú rápidamente.
+La tecla Ctrl derecha libera el teclado y el ratón capturados por la VM.
+Si cierra la ventana mientras hay máquinas virtuales en ejecución, RetroVM sigue funcionando en el icono junto al reloj.
+Añada nuevos temas, perfiles de sistema y paquetes de idioma desde la Tienda de complementos.

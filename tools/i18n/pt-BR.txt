@@ -726,3 +726,25 @@ Remover bloqueio do aplicativo
 Não foi possível remover o bloqueio
 Pedir senha ao iniciar (bloqueio do aplicativo)
 Senha do RetroVM: 
+Pesquisar…
+Pesquisar máquinas virtuais
+Pesquisa nomes, sistemas, rótulos e notas (Ctrl+F)
+Nenhuma máquina virtual corresponde à pesquisa.
+Ícones pequenos
+Ícones médios
+Ícones grandes
+Mostrar a dica do dia ao iniciar
+Dica do dia
+Dica do dia…
+Não mostrar novamente
+Próxima dica
+Clique com o botão direito no ícone de uma VM e escolha “Criar atalho na área de trabalho” para abri-la com um clique.
+Selecione várias VMs com Ctrl ou Shift para iniciá-las, rotulá-las ou movê-las para uma pasta juntas.
+Com Ctrl+F você pesquisa suas máquinas virtuais por nome, sistema, rótulo e notas.
+Tire um instantâneo antes de testar algo; se der errado, volte pela janela Instantâneos.
+O botão “Janela pequena” na janela da VM transforma a máquina em uma janela pequena sempre no topo.
+Em Configurações → Agendamento você pode iniciar e parar máquinas em horários definidos e tirar instantâneos automáticos.
+Clique na luz de CD ou USB na barra de status para abrir esse menu rapidamente.
+A tecla Ctrl direita libera o teclado e o mouse capturados pela VM.
+Se fechar a janela com máquinas virtuais em execução, o RetroVM continua no ícone ao lado do relógio.
+Adicione novos temas, perfis de sistema e pacotes de idioma pela Loja de plugins.

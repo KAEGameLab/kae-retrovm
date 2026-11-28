@@ -29,9 +29,9 @@
     duzen: [['Geri Al', 'Ctrl+Z', null, true], '-', ['Kes', 'Ctrl+X', null, true], ['Kopyala', 'Ctrl+C', null, true], ['Yapıştır', 'Ctrl+V', null, true], ['Tümünü Seç', 'Ctrl+A', null, true]],
     makine: [['Başlat', 'Ctrl+B', () => selected() && startVM(selected())], ['Ayarlar…', 'Ctrl+S', () => selected() && openSettings(selected())], ['Bilgi Al', 'Ctrl+İ', () => selected() && openInfo(selected())], '-',
       ['Klonla…', '', () => selected() && cloneVM(selected())], ['Dışa Aktar…', '', () => selected() && exportVM(selected())], ['Etiket', '', () => selected() && pickLabel(selected())], ['Klasöre Taşı…', '', () => selected() && moveToGroup(selected())], '-', ['Çöp Kutusuna At', 'Del', () => selected() && trashVM(selected())]],
-    gorunum: [['Simge Olarak', '', () => setView('icons')], ['Liste Olarak', '', () => setView('list')], '-', ['Ada Göre Sırala', '', () => sortBy('name')], ['Duruma Göre Sırala', '', () => sortBy('state')], ['Etikete Göre Sırala', '', () => sortBy('label')], '-', ['Etkinlik Monitörü', 'Ctrl+M', () => openActivityMonitor()], ['Tema ve Masaüstü…', '', () => openDesktopPrefs()]],
+    gorunum: [['Simge Olarak', '', () => setView('icons')], ['Liste Olarak', '', () => setView('list')], '-', ['Küçük Simgeler', '', () => setIconSize('kucuk')], ['Orta Simgeler', '', () => setIconSize('orta')], ['Büyük Simgeler', '', () => setIconSize('buyuk')], '-', ['Ada Göre Sırala', '', () => sortBy('name')], ['Duruma Göre Sırala', '', () => sortBy('state')], ['Etikete Göre Sırala', '', () => sortBy('label')], '-', ['Etkinlik Monitörü', 'Ctrl+M', () => openActivityMonitor()], ['Tema ve Masaüstü…', '', () => openDesktopPrefs()]],
     eklentiler: [['Eklenti Mağazası…', '', () => window.RVPlugins.openStore()], ['Dosyadan Eklenti Kur…', '', async () => { const f = await api.pickFile('plugin'); if (f) window.RVPlugins.installFile(f); }]],
-    yardim: [['RetroVM Yardım', 'F1', () => window.RVHelp.open()], ['Balon İpuçlarını Göster/Gizle', '', () => toggleBalloons()], '-', ['Sorun Bildir…', '', () => reportProblem()], ['Donanım Hızlandırma Nasıl Açılır?', '', () => showAccelHelp(true)], ['Komut Satırı Aracını Kur', '', () => installCli()], '-', ['RetroVM Hakkında', '', () => openAbout()]],
+    yardim: [['Günün İpucu…', '', () => showTip(true)], ['RetroVM Yardım', 'F1', () => window.RVHelp.open()], ['Balon İpuçlarını Göster/Gizle', '', () => toggleBalloons()], '-', ['Sorun Bildir…', '', () => reportProblem()], ['Donanım Hızlandırma Nasıl Açılır?', '', () => showAccelHelp(true)], ['Komut Satırı Aracını Kur', '', () => installCli()], '-', ['RetroVM Hakkında', '', () => openAbout()]],
   };
   let openMenu = null;
   function buildMenus() {
@@ -58,6 +58,7 @@
       if (k === 's' && selected()) { e.preventDefault(); openSettings(selected()); }
       if (k === 'i' && selected()) { e.preventDefault(); openInfo(selected()); }
       if (k === 'm') { e.preventDefault(); openActivityMonitor(); }
+      if (k === 'f') { e.preventDefault(); let s = $('.window.active .vm-search') || $('.vm-search'); if (!s) { openManager().then(() => { const n = $('.vm-search'); if (n) n.focus(); }); return; } s.focus(); s.select(); }
     });
     addEventListener('keydown', (e) => { if (e.key === 'Delete' && selected() && !e.target.closest('input,textarea')) trashVM(selected()); });
     addEventListener('keydown', (e) => { if (e.key === 'F1') { e.preventDefault(); window.RVHelp.open(); } });
@@ -147,24 +148,34 @@
   async function openManager(group = null) {
     const id = group ? 'grp-' + group : 'mgr';
     const body = h(`<div style="display:flex;flex-direction:column;flex:1;min-height:0">
-      <div class="infobar"><span class="count"></span><span>${host.freeDisk ?? '?'} GB kullanılabilir · Hızlandırma: ${esc(host.accel || '?')}</span></div>
+      <div class="infobar"><span class="count"></span><input type="search" class="field vm-search" placeholder="Ara…" aria-label="Sanal makinelerde ara" title="Ad, sistem, etiket veya notlarda arar (Ctrl+F)"><span>${host.freeDisk ?? '?'} GB kullanılabilir · Hızlandırma: ${esc(host.accel || '?')}</span></div>
       <div class="content"><div class="vm-grid" data-group="${esc(group || '')}"></div></div></div>`);
     const off = group ? 30 + (settings.groups || []).indexOf(group) * 24 : 0;
     const win = makeWindow({ id, title: group || 'Sanal Makineler', x: 30 + off, y: 24 + off, w: 600, hgt: 380, body });
+    $('.vm-search', win).addEventListener('input', () => renderGrids());
+    $('.vm-search', win).addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.target.value = ''; renderGrids(); } });
     if (group) makeDropTarget($('.content', win), async (vmId) => { await api.updateVM(vmId, { group }); await refresh(); });
     else makeDropTarget($('.content', win), async (vmId) => { await api.updateVM(vmId, { group: null }); await refresh(); });
     renderGrids();
   }
+  /** Arama (Q113): ad, sistem sürümü, işletim sistemi, etiket adı, klasör ve notlar */
+  function matchVM(v, q) {
+    const hay = [v.name, v.version, v.os, v.arch, v.group, v.notes, I.LABEL_NAMES[v.label || 'yok'], window.t(I.LABEL_NAMES[v.label || 'yok'] || '')].filter(Boolean).join('\n').toLocaleLowerCase();
+    return q.split(/\s+/).every((w) => hay.includes(w));
+  }
   function renderGrids() {
     $$('.vm-grid').forEach((grid) => {
       const group = grid.dataset.group || null;
-      const list = group ? vms.filter((v) => v.group === group) : vms;
       const win = grid.closest('.window');
+      const q = (($('.vm-search', win) || {}).value || '').trim().toLocaleLowerCase();
+      const list = (group ? vms.filter((v) => v.group === group) : vms).filter((v) => !q || matchVM(v, q));
       $('.count', win).textContent = `${list.length} öğe`;
+      grid.dataset.size = settings.iconSize || 'orta';
       grid.innerHTML = '';
       if (settings.view === 'list') { grid.style.display = 'block'; grid.appendChild(listView(list)); return; }
       grid.style.display = '';
       list.forEach((vm) => grid.appendChild(vmIcon(vm)));
+      if (!list.length && q) { grid.appendChild(h('<div class="hint" style="grid-column:1/-1;padding:20px;text-align:center">Aramayla eşleşen sanal makine yok.</div>')); return; }
       if (!list.length) grid.appendChild(h(`<div class="hint" style="grid-column:1/-1;padding:20px;text-align:center">${group ? 'Bu klasör boş. VM simgelerini buraya sürükleyin.' : 'Henüz sanal makine yok. “Yeni VM” simgesine çift tıklayın.'}</div>`));
     });
   }
@@ -268,6 +279,7 @@
     setTimeout(() => addEventListener('mousedown', function rm(e) { if (!dd.contains(e.target)) { dd.remove(); removeEventListener('mousedown', rm); } }), 0);
   }
   async function setView(v) { settings = await api.setSettings({ view: v }); renderGrids(); }
+  async function setIconSize(s) { settings = await api.setSettings({ iconSize: s, view: 'icons' }); renderGrids(); }
   function sortBy(k) {
     const order = { running: 0, paused: 1, saved: 2, off: 3 };
     vms.sort((a, b) => (k === 'state' ? order[a.state] - order[b.state] : k === 'label' ? String(a.label || 'zz').localeCompare(String(b.label || 'zz')) : a.name.localeCompare(b.name, 'tr')));
@@ -419,7 +431,8 @@
         <div class="row"><label style="width:auto"><input type="checkbox" id="snd" ${settings.sounds !== false ? 'checked' : ''}> Retro ses efektleri</label></div>
         <div class="row"><label style="width:auto"><input type="checkbox" id="pix" ${settings.font !== 'system' ? 'checked' : ''}> Piksel yazı tipi</label></div>
         <div class="row"><label style="width:auto"><input type="checkbox" id="login" ${settings.openAtLogin ? 'checked' : ''}> Oturum açılınca RetroVM'i başlat (zamanlamalar için)</label></div>
-        <div class="row"><label style="width:auto"><input type="checkbox" id="applock" ${settings.appLock ? 'checked' : ''}> Açılışta parola sor (uygulama kilidi)</label></div></div>
+        <div class="row"><label style="width:auto"><input type="checkbox" id="applock" ${settings.appLock ? 'checked' : ''}> Açılışta parola sor (uygulama kilidi)</label></div>
+        <div class="row"><label style="width:auto"><input type="checkbox" id="tips" ${settings.tips ? 'checked' : ''}> Açılışta günün ipucunu göster</label></div></div>
     </div>`);
     const win = makeWindow({ id: 'deskprefs', title: 'Masaüstü ve Tercihler', x: 260, y: 60, w: 440, body });
     let accent = settings.accent || '';
@@ -430,6 +443,7 @@
     $$('input[name=thm]', win).forEach((r) => r.addEventListener('change', save));
     $('#lng', win).value = settings.lang || 'auto';
     $('#lng', win).addEventListener('change', async (e) => { settings = await api.setSettings({ lang: e.target.value }); applySettings(); });
+    $('#tips', win).addEventListener('change', async (e) => { settings = await api.setSettings({ tips: e.target.checked }); });
     $('#applock', win).addEventListener('change', async (e) => { e.target.checked = await toggleAppLock(e.target.checked); settings = await api.getSettings(); });
     $('#scl', win).addEventListener('change', async (e) => { settings = await api.setSettings({ uiScale: +e.target.value }); applySettings(); });
     $('#bal', win).addEventListener('change', async (e) => { settings = await api.setSettings({ balloons: e.target.checked }); applySettings(); });
@@ -912,6 +926,27 @@
     return win;
   }
 
+  /** Günün ipucu (Q111): Tercihler'den açılır; her açılışta sıradaki ipucu */
+  const TIPS = [
+    'Bir VM simgesine sağ tıklayıp “Masaüstüne Kısayol Oluştur” ile makineyi tek tıkla açabilirsiniz.',
+    'Ctrl veya Shift ile birden fazla VM seçip hepsini birlikte başlatabilir, etiketleyebilir ya da klasöre taşıyabilirsiniz.',
+    'Ctrl+F ile sanal makineleriniz arasında ad, sistem, etiket ve notlara göre arama yapabilirsiniz.',
+    'Bir şeyi denemeden önce anlık görüntü alın; sorun çıkarsa Anlık Görüntüler penceresinden geri dönebilirsiniz.',
+    'VM penceresindeki “Küçük pencere” düğmesi makineyi her zaman üstte duran küçük bir pencereye çevirir.',
+    'Ayarlar → Zamanlama’da makineleri belirli saatlerde başlatıp kapatabilir, otomatik anlık görüntü alabilirsiniz.',
+    'Durum çubuğundaki CD veya USB ışığına tıklayarak ilgili menüyü hızlıca açabilirsiniz.',
+    'Sağ Ctrl tuşu, VM’e yakalanan klavye ve fareyi bırakır.',
+    'Sanal makineler çalışırken pencereyi kapatırsanız RetroVM saatin yanındaki simgede çalışmaya devam eder.',
+    'Eklenti Mağazası’ndan yeni temalar, işletim sistemi profilleri ve dil paketleri ekleyebilirsiniz.',
+  ];
+  async function showTip(force) {
+    if (!force && !settings.tips) return;
+    const i = (settings.tipIndex || 0) % TIPS.length;
+    const r = await dialog({ icon: 'vm', title: 'Günün ipucu', text: TIPS[i], html: `<label style="display:block;margin-top:10px"><input type="checkbox" data-in="off"> Bir daha gösterme</label>`,
+      buttons: [{ label: 'Sonraki ipucu', value: 'next' }, { label: 'Kapat', value: 'ok', default: true, cancel: true }] });
+    settings = await api.setSettings({ tipIndex: i + 1, ...(r.inputs.off ? { tips: false } : {}) });
+    if (r.button === 'next') return showTip(true);
+  }
   /** Kilit ekranı (Q107): parola doğrulanana kadar masaüstünü örter */
   function lockScreen() {
     return new Promise((resolve) => {
@@ -996,6 +1031,7 @@
     if (!api.mock && !demoMode) {
       await vboxImport(true); // bilgisayarda VirtualBox VM'leri varsa bir kez öner
       if (!vms.length) openWizard(); // ilk açılış: doğrudan sihirbaz
+      else showTip();
     }
     if (api.onOpenFile) api.onOpenFile((f) => (/\.rvplugin$/i.test(f) ? window.RVPlugins.installFile(f) : importVMFile(f))); // .retrovm / .ova / .rvplugin çift tıklama
     window.RVPlugins.initMain({ setPluginMenus });
@@ -1025,7 +1061,7 @@
       $$('.vm-icon').forEach(() => {}); renderGrids();
     });
     if (!api.mock && settings.sounds !== false) RVSound.play('startup');
-    window.__rv = { lockScreen, toggleAppLock, growDiskDialog, chooseFirstTheme, batchMenu, selectedList, get multi() { return multi; }, set multi(v) { multi = v; renderGrids(); }, createShortcut, openStore: () => window.RVPlugins.openStore(), openHelp: (id) => window.RVHelp.open(id), openActivityMonitor, vboxImport, exportVM, importVMFile, openWizard, openSettings, openInfo, openManager, openSnapshots, openDesktopPrefs, showAccelHelp, trashVM, get vms() { return vms; }, select(id) { selectedId = id; renderGrids(); } };
+    window.__rv = { setIconSize, showTip, lockScreen, toggleAppLock, growDiskDialog, chooseFirstTheme, batchMenu, selectedList, get multi() { return multi; }, set multi(v) { multi = v; renderGrids(); }, createShortcut, openStore: () => window.RVPlugins.openStore(), openHelp: (id) => window.RVHelp.open(id), openActivityMonitor, vboxImport, exportVM, importVMFile, openWizard, openSettings, openInfo, openManager, openSnapshots, openDesktopPrefs, showAccelHelp, trashVM, get vms() { return vms; }, select(id) { selectedId = id; renderGrids(); } };
     demo();
   }
   function demo() {

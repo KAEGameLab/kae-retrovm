@@ -33,6 +33,13 @@ module.exports = async function shots(app, ctx) {
     await sleep(1200); await shot(main, '45-ilk-acilis-tema.png');
     await js(main, `document.querySelector('.modal-backdrop [data-v=ok]').click(); window.retrovm.setSettings({ theme: 'platinum' }); 0`); await sleep(600);
   }
+  if (plan.includes('search')) {
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.setIconSize('kucuk').then(() => __rv.openManager()).then(() => { const s = document.querySelector('.vm-search'); s.value = 'win'; s.dispatchEvent(new Event('input')); }); 0`);
+    await sleep(1200); await shot(main, '57-arama-kucuk-simge.png');
+    await js(main, `__rv.setIconSize('orta'); __rv.showTip(true); 0`); await sleep(800);
+    await shot(main, '58-gunun-ipucu.png');
+    await js(main, `(document.querySelector('.modal-backdrop [data-v=ok]')||{click(){}}).click(); document.querySelectorAll('.window').forEach(w=>w.remove()); 0`);
+  }
   if (plan.includes('lock')) {
     await js(main, `__rv.lockScreen(); setTimeout(() => { document.querySelector('#lockPw').value = 'yanlis'; }, 200); 0`); await sleep(500);
     await shot(main, '53-kilit-ekrani.png');

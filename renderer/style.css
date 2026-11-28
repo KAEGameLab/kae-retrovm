@@ -480,3 +480,15 @@ body.vmwin.pip:hover #pipBar { opacity: 1; }
 #lockscreen .dialog.shake { animation: rv-shake .35s; }
 @keyframes rv-shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
 .mini-table td .hint input.field { border: 1px solid var(--plat-dark); background: #fff; padding: 0 3px; height: 16px; margin: 2px 0 3px; }
+
+/* ---------- Simge boyutları (Q112) ve arama (Q113) ---------- */
+.vm-grid[data-size=kucuk] { grid-template-columns: repeat(auto-fill, 84px); gap: 8px 4px; padding: 10px; }
+.vm-grid[data-size=kucuk] .vm-icon svg, .vm-grid[data-size=kucuk] .vm-icon .thumbwrap { width: 40px; height: 40px; }
+.vm-grid[data-size=kucuk] .vm-icon .thumbwrap img { left: 7px; top: 6px; width: 26px; height: 18px; }
+.vm-grid[data-size=kucuk] .vm-icon .label { font-size: 10px; }
+.vm-grid[data-size=kucuk] .vm-icon .state { font-size: 9px; }
+.vm-grid[data-size=buyuk] { grid-template-columns: repeat(auto-fill, 150px); gap: 18px 10px; }
+.vm-grid[data-size=buyuk] .vm-icon svg, .vm-grid[data-size=buyuk] .vm-icon .thumbwrap { width: 96px; height: 96px; }
+.vm-grid[data-size=buyuk] .vm-icon .thumbwrap img { left: 18px; top: 15px; width: 60px; height: 42px; }
+.vm-grid[data-size=buyuk] .vm-icon .label { font-size: 12px; }
+.window .infobar .vm-search { width: 150px; height: 16px; padding: 0 4px; font-size: 10px; margin: 0 8px; }

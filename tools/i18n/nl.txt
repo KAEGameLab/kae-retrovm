@@ -726,3 +726,25 @@ App-vergrendeling verwijderen
 Kon de vergrendeling niet verwijderen
 Wachtwoord vragen bij het starten (app-vergrendeling)
 RetroVM-wachtwoord: 
+Zoeken…
+Virtuele machines zoeken
+Zoekt in namen, systemen, labels en notities (Ctrl+F)
+Geen virtuele machine komt overeen met de zoekopdracht.
+Kleine pictogrammen
+Middelgrote pictogrammen
+Grote pictogrammen
+Tip van de dag tonen bij het starten
+Tip van de dag
+Tip van de dag…
+Niet meer tonen
+Volgende tip
+Klik met rechts op een VM-pictogram en kies ‘Snelkoppeling op bureaublad maken’ om de machine met één klik te openen.
+Selecteer meerdere VM’s met Ctrl of Shift om ze samen te starten, te labelen of naar een map te verplaatsen.
+Met Ctrl+F zoekt u in uw virtuele machines op naam, systeem, label en notities.
+Maak een momentopname voordat u iets probeert; gaat het mis, ga dan terug via het venster Momentopnamen.
+De knop ‘Klein venster’ in het VM-venster maakt van de machine een klein venster dat altijd bovenaan blijft.
+In Instellingen → Planning kunt u machines op vaste tijden starten en stoppen en automatische momentopnamen maken.
+Klik op het CD- of USB-lampje in de statusbalk om dat menu snel te openen.
+De rechter Ctrl-toets geeft het toetsenbord en de muis vrij die de VM heeft gevangen.
+Als u het venster sluit terwijl er virtuele machines draaien, blijft RetroVM draaien in het pictogram naast de klok.
+Voeg nieuwe thema’s, besturingssysteemprofielen en taalpakketten toe via de Plug-inwinkel.

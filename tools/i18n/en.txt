@@ -726,3 +726,25 @@ Remove app lock
 Could not remove the lock
 Ask for a password at startup (app lock)
 RetroVM password: 
+Search…
+Search virtual machines
+Searches names, systems, labels and notes (Ctrl+F)
+No virtual machines match the search.
+Small Icons
+Medium Icons
+Large Icons
+Show the tip of the day at startup
+Tip of the day
+Tip of the Day…
+Don't show again
+Next tip
+Right-click a VM icon and choose “Create Desktop Shortcut” to open the machine with one click.
+Select several VMs with Ctrl or Shift to start, label or move them to a folder together.
+Press Ctrl+F to search your virtual machines by name, system, label and notes.
+Take a snapshot before trying something; if it goes wrong, go back from the Snapshots window.
+The “Small window” button in the VM window turns the machine into a small window that stays on top.
+In Settings → Schedule you can start and stop machines at set times and take automatic snapshots.
+Click the CD or USB light in the status bar to open that menu quickly.
+The Right Ctrl key releases the keyboard and mouse captured by the VM.
+If you close the window while virtual machines are running, RetroVM keeps running in the icon next to the clock.
+Add new themes, operating system profiles and language packs from the Plugin Store.

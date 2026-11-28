@@ -726,3 +726,25 @@ Tətbiq kilidini sil
 Kilid silinə bilmədi
 Açılışda parol soruş (tətbiq kilidi)
 RetroVM parolu: 
+Axtar…
+Virtual maşınlarda axtar
+Adlarda, sistemlərdə, etiketlərdə və qeydlərdə axtarır (Ctrl+F)
+Axtarışa uyğun virtual maşın yoxdur.
+Kiçik ikonlar
+Orta ikonlar
+Böyük ikonlar
+Açılışda günün məsləhətini göstər
+Günün məsləhəti
+Günün məsləhəti…
+Bir daha göstərmə
+Növbəti məsləhət
+VM ikonuna sağ klikləyib “İş masasında qısayol yarat” seçərək maşını bir kliklə aça bilərsiniz.
+Ctrl və ya Shift ilə bir neçə VM seçib hamısını birlikdə başlada, etiketləyə və ya qovluğa köçürə bilərsiniz.
+Ctrl+F ilə virtual maşınlarınızı ad, sistem, etiket və qeydlərə görə axtara bilərsiniz.
+Nəyisə sınamazdan əvvəl snapşot çəkin; problem olarsa Snapşotlar pəncərəsindən geri qayıdın.
+VM pəncərəsindəki “Kiçik pəncərə” düyməsi maşını həmişə üstdə qalan kiçik pəncərəyə çevirir.
+Parametrlər → Cədvəl bölməsində maşınları müəyyən saatlarda başlada, dayandıra və avtomatik snapşot çəkə bilərsiniz.
+Menyunu tez açmaq üçün status zolağındakı CD və ya USB işığına klikləyin.
+Sağ Ctrl düyməsi VM-in tutduğu klaviatura və siçanı buraxır.
+Virtual maşınlar işləyərkən pəncərəni bağlasanız, RetroVM saatın yanındakı ikonda işləməyə davam edir.
+Plagin mağazasından yeni mövzular, əməliyyat sistemi profilləri və dil paketləri əlavə edin.

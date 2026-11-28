@@ -118,3 +118,7 @@
 - Eksik tamamlandı: anlık görüntü ağacında seçip **Geri dön** ve **Sil** (önceden yalnızca görüntüleniyordu); kapalı VM'de de anlık görüntü alınabilir.
 - **Q109:** VM başlık çubuğunda ad + durum + çalışma süresi ("Çalışıyor · 1 sa 12 dk").
 - Düzeltme: komut satırı RETROVM_DATA tanımlıyken ayarları uygulamayla aynı klasörden okur.
+- **Q110:** Ağ üzerinden VM gönderme yok; .retrovm dosyası yeterli.
+- **Q111:** Günün ipucu seçilebilir: Tercihler → "Açılışta günün ipucunu göster" (varsayılan kapalı), Yardım → Günün İpucu… her zaman açar.
+- **Q112:** Görünüm menüsünde Küçük / Orta / Büyük simgeler.
+- **Q113:** Yönetici penceresinde arama kutusu (ad, sistem, etiket, klasör, notlar; Ctrl+F). Ayrıca Google / Microsoft / Apple / e-posta ile giriş istendi → ayrı soru (Q114+).

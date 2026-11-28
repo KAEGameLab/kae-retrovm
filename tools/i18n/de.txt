@@ -726,3 +726,25 @@ App-Sperre entfernen
 Sperre konnte nicht entfernt werden
 Beim Start nach Passwort fragen (App-Sperre)
 RetroVM-Passwort: 
+Suchen…
+Virtuelle Maschinen durchsuchen
+Durchsucht Namen, Systeme, Etiketten und Notizen (Strg+F)
+Keine virtuelle Maschine entspricht der Suche.
+Kleine Symbole
+Mittlere Symbole
+Große Symbole
+Beim Start den Tipp des Tages anzeigen
+Tipp des Tages
+Tipp des Tages…
+Nicht mehr anzeigen
+Nächster Tipp
+Klicken Sie mit der rechten Maustaste auf ein VM-Symbol und wählen Sie „Desktopverknüpfung erstellen“, um die Maschine mit einem Klick zu öffnen.
+Wählen Sie mit Strg oder Umschalt mehrere VMs aus, um sie gemeinsam zu starten, zu etikettieren oder in einen Ordner zu verschieben.
+Mit Strg+F durchsuchen Sie Ihre virtuellen Maschinen nach Name, System, Etikett und Notizen.
+Erstellen Sie vor einem Experiment einen Snapshot; geht etwas schief, kehren Sie im Snapshot-Fenster zurück.
+Die Schaltfläche „Kleines Fenster“ im VM-Fenster macht die Maschine zu einem kleinen Fenster, das immer oben bleibt.
+Unter Einstellungen → Zeitplan können Sie Maschinen zu festen Zeiten starten und stoppen und automatische Snapshots erstellen.
+Klicken Sie auf die CD- oder USB-Leuchte in der Statusleiste, um das Menü schnell zu öffnen.
+Die rechte Strg-Taste gibt Tastatur und Maus frei, die von der VM eingefangen wurden.
+Wenn Sie das Fenster schließen, während virtuelle Maschinen laufen, läuft RetroVM im Symbol neben der Uhr weiter.
+Im Plugin-Store finden Sie neue Designs, Betriebssystemprofile und Sprachpakete.
