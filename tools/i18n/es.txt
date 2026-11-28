@@ -704,3 +704,25 @@ Cambios no guardados
 Se perderán sus cambios. ¿Cerrar sin guardar?
 Volver
 Cerrar sin guardar
+Una instantánea tomada con la máquina apagada solo guarda los discos.
+(auto)
+◀ actual
+¿Volver a la instantánea «{a}»?
+Se perderá el estado actual de la máquina; si quiere conservarlo, tome antes una nueva instantánea.
+La máquina se iniciará desde esta instantánea la próxima vez que se abra. Se elimina cualquier estado guardado.
+Las instantáneas de una VM cifrada no se pueden gestionar mientras está apagada; iníciela primero.
+Todos los discos deben ser qcow2 para las instantáneas.
+Cantidad a conservar:
+Menos de 1 min
+{a} min
+{a} h {b} min
+RetroVM está bloqueado
+Introduzca la contraseña para continuar.
+Desbloquear
+Establecer contraseña de la aplicación
+RetroVM pedirá esta contraseña cada vez que se abra. Este bloqueo impide abrir RetroVM; para proteger los datos de sus discos, use el cifrado de disco.
+La contraseña debe tener al menos 4 caracteres.
+Quitar el bloqueo de la aplicación
+No se pudo quitar el bloqueo
+Pedir contraseña al iniciar (bloqueo de la aplicación)
+Contraseña de RetroVM: 

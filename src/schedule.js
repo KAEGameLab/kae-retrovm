@@ -1,6 +1,6 @@
 // Zamanlama kuralları: vm.schedule = { autostart, rules: [{ days: [1..7] (1=Pzt … 7=Paz), time: 'HH:MM', action }] }
 'use strict';
-const ACTIONS = ['start', 'acpi', 'save', 'off'];
+const ACTIONS = ['start', 'acpi', 'save', 'off', 'snapshot'];
 
 /** Verilen anda tetiklenmesi gereken işler (her biri için tekrar engelleme anahtarı ile) */
 function dueRules(vms, now = new Date()) {
@@ -9,7 +9,7 @@ function dueRules(vms, now = new Date()) {
   const out = [];
   for (const vm of vms) {
     ((vm.schedule && vm.schedule.rules) || []).forEach((r, i) => {
-      if (r.time === hhmm && (r.days || []).includes(day) && ACTIONS.includes(r.action)) out.push({ vm, action: r.action, key: `${vm.id}|${i}|${now.toDateString()}|${hhmm}` });
+      if (r.time === hhmm && (r.days || []).includes(day) && ACTIONS.includes(r.action)) out.push({ vm, action: r.action, keep: r.keep, key: `${vm.id}|${i}|${now.toDateString()}|${hhmm}` });
     });
   }
   return out;

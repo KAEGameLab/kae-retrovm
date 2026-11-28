@@ -704,3 +704,25 @@ Dəyişikliklər saxlanılmayıb
 Dəyişiklikləriniz itəcək. Saxlamadan bağlansın?
 Geri qayıt
 Saxlamadan bağla
+Maşın sönülü olanda çəkilən snapşot yalnız diskləri saxlayır.
+(avto)
+◀ cari
+“{a}” snapşotuna qayıdılsın?
+Maşının cari vəziyyəti itəcək; saxlamaq istəyirsinizsə, əvvəlcə yeni snapşot çəkin.
+Maşın növbəti açılışda bu snapşotdan başlayacaq. Saxlanılmış vəziyyət varsa, silinir.
+Şifrələnmiş VM sönülü olanda snapşotlarla iş görülə bilməz; əvvəlcə onu başladın.
+Snapşotlar üçün bütün disklər qcow2 olmalıdır.
+Saxlanılacaq say:
+1 dəq-dən az
+{a} dəq
+{a} saat {b} dəq
+RetroVM kilidlidir
+Davam etmək üçün parolu daxil edin.
+Kilidi aç
+Tətbiq parolunu təyin et
+RetroVM hər açılışda bu parolu soruşacaq. Bu kilid RetroVM-in açılmasının qarşısını alır; disklərdəki məlumatları qorumaq üçün disk şifrələməsindən istifadə edin.
+Parol ən azı 4 simvol olmalıdır.
+Tətbiq kilidini sil
+Kilid silinə bilmədi
+Açılışda parol soruş (tətbiq kilidi)
+RetroVM parolu: 

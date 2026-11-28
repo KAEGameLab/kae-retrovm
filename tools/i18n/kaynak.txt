@@ -704,3 +704,25 @@ Değişiklikler kaydedilmedi
 Yaptığınız değişiklikler kaybolacak. Kaydetmeden kapatılsın mı?
 Geri dön
 Kaydetmeden kapat
+Kapalıyken alınan anlık görüntü yalnızca diskleri kaydeder.
+(oto)
+◀ şimdiki
+“{a}” anlık görüntüsüne dönülsün mü?
+Makinenin şimdiki durumu kaybolur; kaydetmek istiyorsanız önce yeni bir anlık görüntü alın.
+Makine bir sonraki açılışta bu anlık görüntüden başlar. Kaydedilmiş durum varsa silinir.
+Şifreli VM kapalıyken anlık görüntü işlemi yapılamaz; önce başlatın.
+Anlık görüntüler için tüm diskler qcow2 olmalı.
+Tutulacak sayı:
+1 dk’dan az
+{a} dk
+{a} sa {b} dk
+RetroVM kilitli
+Devam etmek için parolayı girin.
+Kilidi aç
+Uygulama parolası belirle
+RetroVM her açılışta bu parolayı sorar. Bu kilit RetroVM’in açılmasını engeller; disklerdeki verileri korumak için disk şifrelemesini kullanın.
+Parola en az 4 karakter olmalı.
+Uygulama kilidini kaldır
+Kilit kaldırılamadı
+Açılışta parola sor (uygulama kilidi)
+RetroVM parolası: 

@@ -704,3 +704,25 @@ Changes not saved
 Your changes will be lost. Close without saving?
 Go back
 Close without saving
+A snapshot taken while the machine is off saves only the disks.
+(auto)
+◀ current
+Go back to the “{a}” snapshot?
+The machine's current state will be lost; if you want to keep it, take a new snapshot first.
+The machine will start from this snapshot the next time it opens. Any saved state is deleted.
+Snapshots of an encrypted VM cannot be managed while it is off; start it first.
+All disks must be qcow2 for snapshots.
+Number to keep:
+Less than 1 min
+{a} min
+{a} h {b} min
+RetroVM is locked
+Enter the password to continue.
+Unlock
+Set app password
+RetroVM will ask for this password every time it opens. This lock keeps RetroVM from opening; to protect the data on your disks, use disk encryption.
+The password must be at least 4 characters.
+Remove app lock
+Could not remove the lock
+Ask for a password at startup (app lock)
+RetroVM password: 

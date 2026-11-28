@@ -704,3 +704,25 @@ Modifiche non salvate
 Le modifiche andranno perse. Chiudere senza salvare?
 Torna indietro
 Chiudi senza salvare
+Un'istantanea creata a macchina spenta salva solo i dischi.
+(auto)
+◀ attuale
+Tornare all'istantanea “{a}”?
+Lo stato attuale della macchina andrà perso; se vuoi conservarlo, crea prima una nuova istantanea.
+La macchina si avvierà da questa istantanea alla prossima apertura. Qualsiasi stato salvato viene eliminato.
+Le istantanee di una VM crittografata non possono essere gestite a macchina spenta; avviala prima.
+Per le istantanee tutti i dischi devono essere qcow2.
+Quante tenerne:
+Meno di 1 min
+{a} min
+{a} h {b} min
+RetroVM è bloccato
+Inserisci la password per continuare.
+Sblocca
+Imposta password dell'app
+RetroVM chiederà questa password a ogni apertura. Questo blocco impedisce di aprire RetroVM; per proteggere i dati sui dischi, usa la crittografia del disco.
+La password deve avere almeno 4 caratteri.
+Rimuovi blocco dell'app
+Impossibile rimuovere il blocco
+Chiedi la password all'avvio (blocco app)
+Password di RetroVM: 

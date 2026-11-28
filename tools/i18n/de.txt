@@ -704,3 +704,25 @@ Festplatte nicht gefunden
 Ihre Änderungen gehen verloren. Ohne Speichern schließen?
 Zurück
 Ohne Speichern schließen
+Ein Snapshot bei ausgeschalteter Maschine speichert nur die Festplatten.
+(auto)
+◀ aktuell
+Zum Snapshot „{a}“ zurückkehren?
+Der aktuelle Zustand der Maschine geht verloren; wenn Sie ihn behalten möchten, erstellen Sie zuerst einen neuen Snapshot.
+Die Maschine startet beim nächsten Öffnen von diesem Snapshot. Ein gespeicherter Zustand wird gelöscht.
+Snapshots einer verschlüsselten VM können nicht verwaltet werden, solange sie aus ist; starten Sie sie zuerst.
+Für Snapshots müssen alle Festplatten qcow2 sein.
+Anzahl behalten:
+Weniger als 1 Min.
+{a} Min.
+{a} Std. {b} Min.
+RetroVM ist gesperrt
+Geben Sie das Passwort ein, um fortzufahren.
+Entsperren
+App-Passwort festlegen
+RetroVM fragt bei jedem Start nach diesem Passwort. Diese Sperre verhindert das Öffnen von RetroVM; um die Daten auf Ihren Festplatten zu schützen, verwenden Sie die Festplattenverschlüsselung.
+Das Passwort muss mindestens 4 Zeichen lang sein.
+App-Sperre entfernen
+Sperre konnte nicht entfernt werden
+Beim Start nach Passwort fragen (App-Sperre)
+RetroVM-Passwort: 

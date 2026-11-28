@@ -704,3 +704,25 @@ Alterações não salvas
 Suas alterações serão perdidas. Fechar sem salvar?
 Voltar
 Fechar sem salvar
+Um instantâneo tirado com a máquina desligada salva apenas os discos.
+(auto)
+◀ atual
+Voltar ao instantâneo “{a}”?
+O estado atual da máquina será perdido; se quiser mantê-lo, tire antes um novo instantâneo.
+A máquina iniciará a partir deste instantâneo na próxima vez que for aberta. Qualquer estado salvo é excluído.
+Os instantâneos de uma VM criptografada não podem ser gerenciados enquanto ela está desligada; inicie-a primeiro.
+Todos os discos devem ser qcow2 para instantâneos.
+Quantidade a manter:
+Menos de 1 min
+{a} min
+{a} h {b} min
+O RetroVM está bloqueado
+Digite a senha para continuar.
+Desbloquear
+Definir senha do aplicativo
+O RetroVM pedirá esta senha sempre que for aberto. Este bloqueio impede a abertura do RetroVM; para proteger os dados dos seus discos, use a criptografia de disco.
+A senha deve ter pelo menos 4 caracteres.
+Remover bloqueio do aplicativo
+Não foi possível remover o bloqueio
+Pedir senha ao iniciar (bloqueio do aplicativo)
+Senha do RetroVM: 

@@ -33,6 +33,23 @@ module.exports = async function shots(app, ctx) {
     await sleep(1200); await shot(main, '45-ilk-acilis-tema.png');
     await js(main, `document.querySelector('.modal-backdrop [data-v=ok]').click(); window.retrovm.setSettings({ theme: 'platinum' }); 0`); await sleep(600);
   }
+  if (plan.includes('lock')) {
+    await js(main, `__rv.lockScreen(); setTimeout(() => { document.querySelector('#lockPw').value = 'yanlis'; }, 200); 0`); await sleep(500);
+    await shot(main, '53-kilit-ekrani.png');
+    await js(main, `(document.querySelector('#lockscreen')||{remove(){}}).remove(); 0`); await sleep(200);
+  }
+  if (plan.includes('snaps')) {
+    const w11 = store.list().find((v) => v.name === 'Windows 11');
+    store.update(w11.id, { notes: 'Ofis bilgisayarı. Her cuma yedek al.' });
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openSnapshots(__rv.vms.find(v=>v.name==='Windows 11')).then(async (w) => { for (let i = 0; i < 2; i++) { w.querySelector('[data-sa=take]').click(); await new Promise(r => setTimeout(r, 1500)); } setTimeout(() => { const n = w.querySelector('.snap-node'); if (n) n.click(); }, 300); }); 0`);
+    await sleep(5000); await shot(main, '54-anlik-goruntu-agaci.png');
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); location.reload(); 0`); await sleep(2500);
+    await js(main, `__rv.openInfo(__rv.vms.find(v=>v.name==='Windows 11')); 0`); await sleep(700);
+    await shot(main, '55-bilgi-notlar.png');
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openSettings(__rv.vms.find(v=>v.name==='Windows 11'), 8).then(w => { w.querySelector('[data-act=addrule]').click(); setTimeout(() => { const sel = w.querySelector('select[data-k$=action]'); sel.value='snapshot'; sel.dispatchEvent(new Event('change',{bubbles:true})); }, 300); }); 0`);
+    await sleep(1200); await shot(main, '56-zamanlama-anlik.png');
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); 0`);
+  }
   if (plan.includes('grow')) {
     await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openManager(); __rv.openSettings(__rv.vms.find(v=>v.name==='Windows 11'), 4).then(() => setTimeout(() => document.querySelector('[data-act=growdisk]').click(), 400)); 0`);
     await sleep(1800); await shot(main, '51-disk-buyut.png');

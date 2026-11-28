@@ -16,10 +16,20 @@
     tb.addEventListener('dblclick', () => api.win('zoom'));
     document.title = `${vm.name} — RetroVM`;
   }
-  function setTitle() {
-    const t = { running: 'Çalışıyor', paused: 'Duraklatıldı', off: 'Kapalı', saved: 'Kaydedildi' }[state] || state;
-    $('.titlebar .title').textContent = `${vm.name} [${t}] — RetroVM`;
+  let startedAt = null;
+  function uptime() {
+    if (!startedAt) return '';
+    const m = Math.floor((Date.now() - startedAt) / 60000);
+    return m < 1 ? window.t('1 dk’dan az') : m < 60 ? window.t('{a} dk', { a: m }) : window.t('{a} sa {b} dk', { a: Math.floor(m / 60), b: m % 60 });
   }
+  function setTitle() {
+    if (state === 'running' || state === 'paused') startedAt = startedAt || (info && info.startedAt) || Date.now(); else startedAt = null;
+    const st = window.t({ running: 'Çalışıyor', paused: 'Duraklatıldı', off: 'Kapalı', saved: 'Kaydedildi' }[state] || state);
+    const up = uptime();
+    const el = $('.titlebar .title'); el.setAttribute('data-notr', '');
+    el.textContent = `${vm.name} [${up ? `${st} · ${up}` : st}] — RetroVM`;
+  }
+  setInterval(() => { if (vm && startedAt) setTitle(); }, 30000);
 
   // ---------- Kapatma: 3 seçenekli diyalog ----------
   async function requestClose() {

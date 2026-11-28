@@ -82,9 +82,9 @@ class QemuRunner extends EventEmitter {
   isRunning(id) { return this.running.has(id) || !!this.external(id); }
   info(id) {
     const r = this.running.get(id);
-    if (r) return { wsPort: r.ports.ws, serialPort: r.ports.serial, gdbPort: r.ports.gdb, state: r.state, notes: r.notes };
+    if (r) return { wsPort: r.ports.ws, serialPort: r.ports.serial, gdbPort: r.ports.gdb, state: r.state, notes: r.notes, startedAt: r.startedAt };
     const x = this.external(id);
-    return x ? { wsPort: x.ports.ws, serialPort: x.ports.serial, gdbPort: x.ports.gdb, state: 'running', notes: x.notes || [], external: true } : null;
+    return x ? { wsPort: x.ports.ws, serialPort: x.ports.serial, gdbPort: x.ports.gdb, state: 'running', notes: x.notes || [], external: true, startedAt: x.at ? Date.parse(x.at) : null } : null;
   }
 
   // ---- Çalışma kaydı: başka bir RetroVM süreci (ör. komut satırı) tarafından başlatılan VM'ler ----
@@ -138,7 +138,7 @@ class QemuRunner extends EventEmitter {
     const cmd = buildQemuCommand(vm, {
       platform: this.env.platform, hostArch: this.env.hostArch, qemuDir: this.env.qemuDir, accel: this.env.accel,
       firmware: this.env.firmware, vmDir, ports, tpmSocket, audioBackend: this.env.audioBackend,
-      loadState: vm.savedState || null, davPort: ports.dav || null, secretFile,
+      loadState: vm.savedState || vm.restoreTag || null, davPort: ports.dav || null, secretFile,
     });
     const log = fs.createWriteStream(path.join(vmDir, 'qemu.log'), { flags: 'w' });
     log.write(`# ${cmd.bin} ${cmd.args.join(' ')}\n`);
@@ -146,7 +146,7 @@ class QemuRunner extends EventEmitter {
     let stderr = '';
     proc.stdout.pipe(log, { end: false });
     proc.stderr.on('data', (d) => { stderr += d; log.write(d); });
-    const rec = { proc, ports, state: 'running', notes: cmd.notes, qmp: null, tpmProc, cmd, vcpus: vm.cpus || 1 };
+    const rec = { proc, ports, state: 'running', notes: cmd.notes, qmp: null, tpmProc, cmd, vcpus: vm.cpus || 1, startedAt: Date.now() };
     this.running.set(vm.id, rec);
     try { fs.writeFileSync(this.runtimeFile(vm.id), JSON.stringify({ pid: proc.pid, owner: process.pid, ports, notes: cmd.notes, vcpus: vm.cpus || 1, at: new Date().toISOString() })); } catch { /* yoksay */ }
 
@@ -180,6 +180,7 @@ class QemuRunner extends EventEmitter {
       throw e;
     }
     // Kayıtlı durumdan dönüldüyse o anlık görüntüyü temizle
+    if (vm.restoreTag) this.env.store.update(vm.id, { restoreTag: null }); // anlık görüntüden açıldı; görüntü silinmez
     if (vm.savedState) {
       try { await rec.qmp.hmp(`delvm ${vm.savedState}`); } catch { /* yoksay */ }
       this.env.store.update(vm.id, { savedState: null });
@@ -226,6 +227,30 @@ class QemuRunner extends EventEmitter {
     const out = await this._withQmp(id, (q) => q.hmp(`savevm ${tag}`));
     if (out && /error|not support/i.test(out)) throw new Error(out.trim());
     return tag;
+  }
+  /** Kapalı VM'in qcow2 disklerinde qemu-img snapshot işlemi (-c oluştur / -d sil) */
+  async _offlineSnap(id, op, tag) {
+    const vm = this.env.store.get(id);
+    if (vm.encrypted) throw new Error('Şifreli VM kapalıyken anlık görüntü işlemi yapılamaz; önce başlatın.');
+    const { run } = require('./host');
+    for (const d of vm.disks || []) {
+      if (d.format !== 'qcow2') continue;
+      const r = await run(this.env.store.qemuImg(), ['snapshot', op, tag, d.path], 120000);
+      if (r.err && !(op === '-d' && /not found|Can't find/i.test(r.out))) throw new Error(r.out.trim());
+    }
+  }
+  /** Anlık görüntü al: çalışıyorsa canlı (bellek dahil), kapalıysa yalnızca diskler */
+  async takeSnapshotAny(id) {
+    if (this.isRunning(id)) return this.takeSnapshot(id);
+    const vm = this.env.store.get(id);
+    if (!(vm.disks || []).length || !(vm.disks || []).every((d) => d.format === 'qcow2')) throw new Error('Anlık görüntüler için tüm diskler qcow2 olmalı.');
+    const tag = 'snap-' + Date.now().toString(36);
+    await this._offlineSnap(id, '-c', tag);
+    return tag;
+  }
+  async deleteSnapshot(id, tag) {
+    if (this.isRunning(id)) { const out = await this._withQmp(id, (q) => q.hmp(`delvm ${tag}`)); if (out && /error/i.test(out)) throw new Error(out.trim()); return; }
+    await this._offlineSnap(id, '-d', tag);
   }
   async restoreSnapshot(id, tag) { const out = await this._withQmp(id, (q) => q.hmp(`loadvm ${tag}`)); if (out && /error/i.test(out)) throw new Error(out.trim()); }
   async changeIso(id, file) {

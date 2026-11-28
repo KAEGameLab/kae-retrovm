@@ -704,3 +704,25 @@ Modifications non enregistrées
 Vos modifications seront perdues. Fermer sans enregistrer ?
 Revenir
 Fermer sans enregistrer
+Un instantané pris machine éteinte n'enregistre que les disques.
+(auto)
+◀ actuel
+Revenir à l'instantané « {a} » ?
+L'état actuel de la machine sera perdu ; pour le conserver, prenez d'abord un nouvel instantané.
+La machine démarrera depuis cet instantané à sa prochaine ouverture. Tout état enregistré est supprimé.
+Les instantanés d'une VM chiffrée ne peuvent pas être gérés lorsqu'elle est éteinte ; démarrez-la d'abord.
+Tous les disques doivent être en qcow2 pour les instantanés.
+Nombre à conserver :
+Moins d'1 min
+{a} min
+{a} h {b} min
+RetroVM est verrouillé
+Saisissez le mot de passe pour continuer.
+Déverrouiller
+Définir le mot de passe de l'application
+RetroVM demandera ce mot de passe à chaque ouverture. Ce verrou empêche l'ouverture de RetroVM ; pour protéger les données de vos disques, utilisez le chiffrement de disque.
+Le mot de passe doit comporter au moins 4 caractères.
+Supprimer le verrou de l'application
+Impossible de supprimer le verrou
+Demander un mot de passe au démarrage (verrou de l'application)
+Mot de passe RetroVM : 

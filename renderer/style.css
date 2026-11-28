@@ -469,3 +469,14 @@ body.vmwin.pip #pipBar { display: flex; position: fixed; top: 0; left: 0; right:
 body.vmwin.pip:hover #pipBar { opacity: 1; }
 #pipBar .pip-drag { flex: 1; height: 100%; -webkit-app-region: drag; background: repeating-linear-gradient(0deg, transparent 0 3px, rgba(255,255,255,.25) 3px 4px); }
 #pipBar .btn { -webkit-app-region: no-drag; padding: 0 8px; min-width: 0; height: 18px; line-height: 16px; }
+
+/* ---------- Anlık görüntü ağacı (seçim) ---------- */
+.snap-node { font-family: var(--font-small); font-size: 11px; cursor: default; }
+.snap-node.sel, .snap-node:focus { background: var(--sel, var(--accent)); color: #fff; outline: none; }
+.snap-node.sel .hint, .snap-node:focus .hint { color: #e6e6ff; }
+
+/* ---------- Kilit ekranı (Q107) ---------- */
+#lockscreen { position: fixed; inset: var(--apptitle-h) 0 0 0; z-index: 4800; display: flex; align-items: center; justify-content: center; background: var(--desk-1); }
+#lockscreen .dialog.shake { animation: rv-shake .35s; }
+@keyframes rv-shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+.mini-table td .hint input.field { border: 1px solid var(--plat-dark); background: #fff; padding: 0 3px; height: 16px; margin: 2px 0 3px; }

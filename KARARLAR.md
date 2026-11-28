@@ -112,3 +112,9 @@
 - **Q103:** Masaüstü simgesinin altında durum + sistem sürümü ("Kapalı · Windows 11").
 - **Q104:** Ayarlar → Depolama → "Boyutu artır…": disk yalnızca büyütülür (VM kapalıyken; şifreli ve anlık görüntülü disklerde engellenir).
 - **Q105:** Ayarlar Tamam/Vazgeç ile kaydedilir (zaten öyleydi); kaydedilmemiş değişiklik varken Vazgeç'e basılırsa sorulur.
+- **Q106:** VM notları Bilgi Al penceresinde görünür ve oradan düzenlenir; simgenin üzerine gelince ipucu olarak da çıkar.
+- **Q107:** İsteğe bağlı uygulama kilidi (Tercihler → "Açılışta parola sor"). Parola saklanmaz, yalnızca tuz + scrypt özeti tutulur; yanlış denemeler yavaşlatılır. Kilitliyken kısayol/tepsiden VM açılmaz; komut satırı da parolayı sorar (RETROVM_UYGULAMA_PAROLA). Kilit uygulamanın açılmasını engeller; disk verisini korumak disk şifrelemesinin işidir.
+- **Q108:** Zamanlamaya "Anlık görüntü al" eylemi: son N otomatik anlık görüntü tutulur (varsayılan 5). VM kapalıysa yalnızca diskler kaydedilir.
+- Eksik tamamlandı: anlık görüntü ağacında seçip **Geri dön** ve **Sil** (önceden yalnızca görüntüleniyordu); kapalı VM'de de anlık görüntü alınabilir.
+- **Q109:** VM başlık çubuğunda ad + durum + çalışma süresi ("Çalışıyor · 1 sa 12 dk").
+- Düzeltme: komut satırı RETROVM_DATA tanımlıyken ayarları uygulamayla aynı klasörden okur.

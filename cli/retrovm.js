@@ -52,6 +52,7 @@ const fail = (msg, code = 1) => { process.stderr.write(`${t('Hata:')} ${tm(msg)}
 const STATE = () => ({ off: t('Kapalı'), running: t('Çalışıyor'), saved: t('Kaydedildi'), paused: t('Duraklatıldı') });
 
 function userDataDir() {
+  if (process.env.RETROVM_DATA) return process.env.RETROVM_DATA; // uygulamayla aynı: RETROVM_DATA userData olarak kullanılır
   if (process.platform === 'win32') return path.join(process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), 'RetroVM');
   if (process.platform === 'darwin') return path.join(os.homedir(), 'Library', 'Application Support', 'RetroVM');
   return path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config'), 'RetroVM');
@@ -140,6 +141,13 @@ async function main(argv) {
   if (!cmd || ['yardim', 'yardım', 'help', '--help', '-h'].includes(cmd)) return out(help());
   if (['surum', 'sürüm', '--version', '-v'].includes(cmd)) return out(`RetroVM ${VERSION}`);
   if (cmd === 'profiller') { for (const [n, p] of Object.entries(PROFILES)) out(`${pad(n, 30)} ${p.arch}`); return; }
+  // Uygulama kilidi (Q107): makinelere dokunan komutlardan önce parola sorulur (RETROVM_UYGULAMA_PAROLA ile de verilebilir)
+  let lock = null; try { lock = JSON.parse(fs.readFileSync(path.join(userDataDir(), 'ayarlar.json'), 'utf8')).appLock; } catch { /* yok */ }
+  if (lock) {
+    const { checkLock } = require('../src/applock');
+    const pw = process.env.RETROVM_UYGULAMA_PAROLA !== undefined ? process.env.RETROVM_UYGULAMA_PAROLA : await askHidden(t('RetroVM parolası: '));
+    if (!checkLock(lock, pw)) { await new Promise((r) => setTimeout(r, 1200)); fail(t('Parola yanlış.')); }
+  }
 
   const { store, quick, lazyRunner } = await setup();
 

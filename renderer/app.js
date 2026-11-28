@@ -171,7 +171,7 @@
   function vmIcon(vm) {
     const thumb = liveThumbs[vm.id] || vm.thumb;
     const lc = I.LABEL_COLORS[vm.label || 'yok'];
-    const el = h(`<div class="vm-icon ${isSel(vm.id) ? 'selected' : ''}" data-id="${esc(vm.id)}" draggable="true">
+    const el = h(`<div class="vm-icon ${isSel(vm.id) ? 'selected' : ''}" data-id="${esc(vm.id)}" draggable="true" ${vm.notes ? `title="${esc(vm.notes.slice(0, 300))}"` : ''}>
       <div class="thumbwrap">${I.computerIcon(vm.os, vm.state)}${thumb && vm.state !== 'off' || thumb && vm.state === 'off' ? `<img src="${esc(thumb)}" alt="">` : ''}</div>
       <span class="label" ${lc ? `style="box-shadow: inset 0 -3px 0 ${lc}"` : ''}>${esc(vm.name)}</span>
       <span class="state"><span class="state-dot ${vm.state}"></span>${STATE_TR[vm.state] || vm.state}${vm.version ? ` · <span data-notr>${esc(vm.version)}</span>` : ''}</span></div>`);
@@ -380,9 +380,11 @@
         <tr><td>Ağ:</td><td>${vm.net && vm.net.mode === 'nat' ? 'NAT' : vm.net && vm.net.mode === 'bridge' ? 'Köprü' : 'Yok'}</td></tr>
         <tr><td>Klasör / Etiket:</td><td>${esc(vm.group || '—')} / ${I.LABEL_NAMES[vm.label || 'yok']}</td></tr>
       </table>
+      <div style="padding:0 10px"><div class="hint" style="margin-bottom:3px">Notlar:</div><textarea class="field" id="infoNotes" data-notr rows="4" style="width:100%;box-sizing:border-box" aria-label="Notlar:">${esc(vm.notes || '')}</textarea></div>
       <div style="padding:10px;text-align:right"><button class="btn" data-a="settings">Ayarlar…</button></div></div>`);
     const win = makeWindow({ id: 'info-' + vm.id, title: `${vm.name} Bilgileri`, x: 650, y: 40, w: 300, body });
     $('[data-a=settings]', win).addEventListener('click', () => { win.close(); openSettings(vm); });
+    $('#infoNotes', win).addEventListener('change', async (e) => { await api.updateVM(vm.id, { notes: e.target.value }); vm.notes = e.target.value; await refresh(); }); // Q106
   }
 
   function openAbout() {
@@ -416,7 +418,8 @@
       <div class="group"><span class="legend">Diğer</span>
         <div class="row"><label style="width:auto"><input type="checkbox" id="snd" ${settings.sounds !== false ? 'checked' : ''}> Retro ses efektleri</label></div>
         <div class="row"><label style="width:auto"><input type="checkbox" id="pix" ${settings.font !== 'system' ? 'checked' : ''}> Piksel yazı tipi</label></div>
-        <div class="row"><label style="width:auto"><input type="checkbox" id="login" ${settings.openAtLogin ? 'checked' : ''}> Oturum açılınca RetroVM'i başlat (zamanlamalar için)</label></div></div>
+        <div class="row"><label style="width:auto"><input type="checkbox" id="login" ${settings.openAtLogin ? 'checked' : ''}> Oturum açılınca RetroVM'i başlat (zamanlamalar için)</label></div>
+        <div class="row"><label style="width:auto"><input type="checkbox" id="applock" ${settings.appLock ? 'checked' : ''}> Açılışta parola sor (uygulama kilidi)</label></div></div>
     </div>`);
     const win = makeWindow({ id: 'deskprefs', title: 'Masaüstü ve Tercihler', x: 260, y: 60, w: 440, body });
     let accent = settings.accent || '';
@@ -427,6 +430,7 @@
     $$('input[name=thm]', win).forEach((r) => r.addEventListener('change', save));
     $('#lng', win).value = settings.lang || 'auto';
     $('#lng', win).addEventListener('change', async (e) => { settings = await api.setSettings({ lang: e.target.value }); applySettings(); });
+    $('#applock', win).addEventListener('change', async (e) => { e.target.checked = await toggleAppLock(e.target.checked); settings = await api.getSettings(); });
     $('#scl', win).addEventListener('change', async (e) => { settings = await api.setSettings({ uiScale: +e.target.value }); applySettings(); });
     $('#bal', win).addEventListener('change', async (e) => { settings = await api.setSettings({ balloons: e.target.checked }); applySettings(); });
     $$('[data-acc]', win).forEach((s) => s.addEventListener('click', () => { accent = s.dataset.acc; $$('[data-acc]', win).forEach((x) => (x.style.border = x === s ? '3px solid var(--ink)' : '1px solid #000')); save(); }));
@@ -452,14 +456,43 @@
   }
 
   // ================= Anlık görüntü ağacı =================
-  function openSnapshots(vm) {
-    const snaps = vm.snapshots || [];
-    const kids = (p) => snaps.filter((s) => (s.parent || null) === p);
-    const node = (s, depth) => `<div style="padding:3px 0 3px ${12 + depth * 20}px;font-family:var(--font-small);font-size:11px">
-      ${depth ? '└ ' : ''}${I.toolIcon('snap').replace('<svg', '<svg style="width:12px;height:12px;vertical-align:-2px"')} <b>${esc(s.name)}</b> <span class="hint">${new Date(s.date).toLocaleString('tr-TR')}</span>${vm.currentSnapshot === s.tag ? ' ◀ şu an' : ''}</div>` + kids(s.tag).map((k) => node(k, depth + 1)).join('');
-    const body = h(`<div class="content" style="padding:8px">${snaps.length ? kids(null).map((s) => node(s, 0)).join('') : '<div class="hint" style="padding:16px">Henüz anlık görüntü yok. VM çalışırken araç çubuğundaki “Anlık görüntü” düğmesini kullanın.</div>'}
-      <div style="padding:3px 0 3px 12px;font-family:var(--font-small);font-size:11px">● Şimdiki durum</div></div>`);
-    makeWindow({ id: 'snaps-' + vm.id, title: `${vm.name} — Anlık Görüntüler`, x: 300, y: 80, w: 420, hgt: 300, body });
+  async function openSnapshots(vmIn) {
+    let vm = (await api.getVM(vmIn.id)) || vmIn; let sel = null;
+    const body = h('<div style="display:flex;flex-direction:column;height:100%"><div class="content snap-tree" style="padding:8px;flex:1;overflow:auto"></div><div class="footer snap-actions" style="display:flex;gap:8px;justify-content:flex-end;padding:8px;border-top:1px solid #888"></div></div>');
+    const win = makeWindow({ id: 'snaps-' + vm.id, title: `${vm.name} — Anlık Görüntüler`, x: 300, y: 80, w: 460, hgt: 340, body });
+    const render = () => {
+      const snaps = vm.snapshots || [];
+      const kids = (p) => snaps.filter((s) => (s.parent || null) === p);
+      const node = (s, depth) => `<div class="snap-node ${sel === s.tag ? 'sel' : ''}" data-tag="${esc(s.tag)}" tabindex="0" role="treeitem" aria-selected="${sel === s.tag}" style="padding:3px 4px 3px ${12 + depth * 20}px">
+        ${depth ? '└ ' : ''}${I.toolIcon('snap').replace('<svg', '<svg style="width:12px;height:12px;vertical-align:-2px"')} <b data-notr>${esc(s.name)}</b> <span class="hint">${new Date(s.date).toLocaleString(document.documentElement.lang || 'tr')}</span>${s.auto ? ' <span class="hint">(oto)</span>' : ''}${vm.currentSnapshot === s.tag ? ' <span class="hint">◀ şimdiki</span>' : ''}</div>` + kids(s.tag).map((c) => node(c, depth + 1)).join('');
+      $('.snap-tree', win).innerHTML = (snaps.length ? kids(null).map((s) => node(s, 0)).join('') : '<div class="hint" style="padding:16px">Henüz anlık görüntü yok. VM çalışırken araç çubuğundaki “Anlık görüntü” düğmesini kullanın.</div>')
+        + '<div style="padding:3px 0 3px 12px;font-family:var(--font-small);font-size:11px">● Şimdiki durum</div>';
+      const on = vm.state === 'running' || vm.state === 'paused';
+      $('.snap-actions', win).innerHTML = `<button class="btn" data-sa="take">Anlık görüntü al</button><span style="flex:1"></span>
+        <button class="btn" data-sa="del" ${sel ? '' : 'disabled'}>Sil</button><button class="btn default" data-sa="restore" ${sel ? '' : 'disabled'}>Geri dön</button>`;
+      $('.snap-actions', win).title = on ? '' : t('Kapalıyken alınan anlık görüntü yalnızca diskleri kaydeder.');
+    };
+    const reload = async () => { vm = (await api.getVM(vm.id)) || vm; if (sel && !(vm.snapshots || []).some((s) => s.tag === sel)) sel = null; render(); };
+    win.addEventListener('click', async (e) => {
+      const n = e.target.closest('.snap-node'); if (n) { sel = n.dataset.tag; render(); return; }
+      const a = e.target.dataset.sa; if (!a || e.target.disabled) return;
+      const snap = (vm.snapshots || []).find((s) => s.tag === sel);
+      try {
+        if (a === 'take') { await api.snapshot(vm.id); RVSound.play('snapshot'); }
+        if (a === 'del') {
+          const r = await dialog({ icon: 'warn', title: `“${snap.name}” silinsin mi?`, text: 'Bu işlem geri alınamaz.', buttons: [{ label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Sil', value: 'yes', default: true }] });
+          if (r.button !== 'yes') return; await api.deleteSnapshot(vm.id, sel); sel = null;
+        }
+        if (a === 'restore') {
+          const on = vm.state === 'running' || vm.state === 'paused';
+          const r = await dialog({ icon: 'warn', title: `“${snap.name}” anlık görüntüsüne dönülsün mü?`, text: on ? 'Makinenin şimdiki durumu kaybolur; kaydetmek istiyorsanız önce yeni bir anlık görüntü alın.' : 'Makine bir sonraki açılışta bu anlık görüntüden başlar. Kaydedilmiş durum varsa silinir.', buttons: [{ label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Geri dön', value: 'yes', default: true }] });
+          if (r.button !== 'yes') return; await api.restoreSnapshot(vm.id, sel);
+        }
+      } catch (err) { dialog({ icon: 'stop', title: 'İşlem başarısız', text: err.message }); }
+      await reload(); await refresh();
+    });
+    render();
+    return win;
   }
 
   // ================= Yeni VM sihirbazı =================
@@ -811,12 +844,12 @@
           <div class="hint">Sürükle-bırak ile gönderilen dosyalar “Gelen Dosyalar” paylaşımına düşer.</div></div>` },
       { label: 'Zamanlama', render: () => {
         const DAYS = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
-        const ACT = [['start', 'Başlat'], ['acpi', 'Kapat (sinyal)'], ['save', 'Durumu kaydet'], ['off', 'Fişi çek']];
+        const ACT = [['start', 'Başlat'], ['acpi', 'Kapat (sinyal)'], ['save', 'Durumu kaydet'], ['off', 'Fişi çek'], ['snapshot', 'Anlık görüntü al']];
         return `<div class="row"><label></label>${chk('schedule.autostart', vm.schedule.autostart, 'RetroVM açılınca bu makineyi otomatik başlat')}</div>
           <div class="group"><span class="legend">Zamanlanmış işlemler</span><table class="mini-table"><thead><tr><th>Saat</th><th>Günler</th><th>İşlem</th><th></th></tr></thead><tbody>
           ${vm.schedule.rules.map((r, i) => `<tr><td><input type="time" class="field" data-k="schedule.rules.${i}.time" value="${esc(r.time)}" style="width:100px"></td>
             <td style="white-space:nowrap">${DAYS.map((d, j) => `<label class="daychip"><input type="checkbox" data-day="${i},${j + 1}" ${(r.days || []).includes(j + 1) ? 'checked' : ''}><span>${d}</span></label>`).join('')}</td>
-            <td><select class="field" style="width:140px" data-k="schedule.rules.${i}.action">${ACT.map(([v, n]) => `<option value="${v}" ${r.action === v ? 'selected' : ''}>${n}</option>`).join('')}</select></td>
+            <td><select class="field" style="width:140px" data-k="schedule.rules.${i}.action">${ACT.map(([v, n]) => `<option value="${v}" ${r.action === v ? 'selected' : ''}>${n}</option>`).join('')}</select>${r.action === 'snapshot' ? `<div class="hint" style="white-space:nowrap"><span>Tutulacak sayı:</span> <input type="number" class="field" min="1" max="50" data-k="schedule.rules.${i}.keep" value="${r.keep || 5}" style="width:46px"></div>` : ''}</td>
             <td><a href="#" data-act="delrule" data-i="${i}">sil</a></td></tr>`).join('') || '<tr><td colspan="4" class="hint">Henüz kural yok.</td></tr>'}
           </tbody></table><div class="row"><button class="btn" data-act="addrule">Kural ekle</button><span class="hint">Örn: hafta içi 09:00 başlat, 18:00 kapat</span></div></div>
           <div class="hint">Zamanlama RetroVM açıkken çalışır. Tercihler'den “Oturum açılınca RetroVM'i başlat”ı açabilirsiniz.</div>${vm.encrypted ? '<div class="hint">Şifreli makineler parola gerektirdiği için zamanlanmış olarak başlatılamaz.</div>' : ''}`;
@@ -842,11 +875,11 @@
       }
       const k = e.target.dataset.k; if (!k) return;
       let v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
-      if (['ram', 'cpus', 'display.vram'].includes(k)) v = Number(v);
+      if (['ram', 'cpus', 'display.vram'].includes(k) || /\.keep$/.test(k)) v = Number(v);
       if (k === 'cpuModel' && !v) v = null;
       set(k, v);
     });
-    win.addEventListener('change', (e) => { if (e.target.dataset.k) e.target.dispatchEvent(new Event('input', { bubbles: true })); });
+    win.addEventListener('change', (e) => { if (e.target.dataset.k) { e.target.dispatchEvent(new Event('input', { bubbles: true })); if (/schedule\.rules\.\d+\.action$/.test(e.target.dataset.k)) rerender(); } });
     win.addEventListener('click', async (e) => {
       const pick = e.target.dataset.pick;
       if (pick) { const f = await api.pickFile(e.target.dataset.kind); if (f) { set(pick, f); rerender(); } return; }
@@ -877,6 +910,44 @@
       try { await api.updateVM(vm.id, patch); win.close(); await refresh(); } catch (err) { dialog({ icon: 'stop', title: 'Kaydedilemedi', text: err.message }); }
     });
     return win;
+  }
+
+  /** Kilit ekranı (Q107): parola doğrulanana kadar masaüstünü örter */
+  function lockScreen() {
+    return new Promise((resolve) => {
+      const el = h(`<div id="lockscreen" role="dialog" aria-modal="true" aria-labelledby="lockTitle"><div class="dialog"><div class="inner" style="text-align:center;min-width:300px">
+        ${I.brandBlock(64)}<h3 id="lockTitle" style="margin:10px 0 4px">RetroVM kilitli</h3><div class="hint">Devam etmek için parolayı girin.</div>
+        <div class="row" style="justify-content:center;margin-top:10px"><input class="field" type="password" id="lockPw" style="width:200px" aria-label="Parola:" autocomplete="current-password"></div>
+        <div class="hint" id="lockErr" style="color:#b00;min-height:14px"></div>
+        <div class="buttons" style="justify-content:center"><button class="btn default" id="lockGo">Kilidi aç</button></div></div></div></div>`);
+      document.body.appendChild(el);
+      const pw = $('#lockPw', el); setTimeout(() => pw.focus(), 50);
+      const go = async () => {
+        $('#lockGo', el).disabled = true;
+        const ok = await api.unlock(pw.value);
+        $('#lockGo', el).disabled = false;
+        if (ok) { el.remove(); resolve(); return; }
+        RVSound.play('error'); $('#lockErr', el).textContent = t('Parola yanlış.'); pw.select();
+        el.querySelector('.dialog').classList.remove('shake'); void el.offsetWidth; el.querySelector('.dialog').classList.add('shake');
+      };
+      $('#lockGo', el).addEventListener('click', go);
+      pw.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+    });
+  }
+  /** Tercihler: uygulama kilidini aç/kapat */
+  async function toggleAppLock(enable) {
+    const field = (k, label) => `<div class="row"><label style="width:120px">${label}</label><input class="field" type="password" data-in="${k}" style="width:180px"></div>`;
+    if (enable) {
+      const r = await dialog({ icon: 'none', title: 'Uygulama parolası belirle', text: 'RetroVM her açılışta bu parolayı sorar. Bu kilit RetroVM’in açılmasını engeller; disklerdeki verileri korumak için disk şifrelemesini kullanın.',
+        html: field('a', t('Parola:')) + field('b', t('Parola (tekrar):')), buttons: [{ label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Tamam', value: 'ok', default: true }] });
+      if (r.button !== 'ok') return false;
+      if ((r.inputs.a || '').length < 4) { await dialog({ icon: 'stop', title: 'Parola çok kısa', text: 'Parola en az 4 karakter olmalı.' }); return false; }
+      if (r.inputs.a !== r.inputs.b) { await dialog({ icon: 'stop', title: 'Parolalar eşleşmiyor', text: 'İki parola alanı aynı olmalı.' }); return false; }
+      await api.setLock(r.inputs.a); return true;
+    }
+    const r = await dialog({ icon: 'none', title: 'Uygulama kilidini kaldır', html: field('old', t('Parola:')), buttons: [{ label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Kaldır', value: 'ok', default: true }] });
+    if (r.button !== 'ok') return true;
+    try { await api.setLock(null, r.inputs.old); return false; } catch (e) { await dialog({ icon: 'stop', title: 'Kilit kaldırılamadı', text: e.message }); return true; }
   }
 
   /** Disk büyütme (Q104) */
@@ -910,7 +981,9 @@
     buildAppTitle(); buildMenus(); tickClock(); setInterval(tickClock, 15000);
     [host, prof, settings] = await Promise.all([api.hostInfo(), api.profiles(), api.getSettings()]);
     window.RVUI.applyTheme.locale = host.locale;
-    applySettings(); buildDesk();
+    applySettings();
+    if (api.lockStatus && (await api.lockStatus()).locked) await lockScreen(); // Q107
+    buildDesk();
     // Sistem dili İbranice ise (dil: otomatik) ilk açılışta bir kez kapatılabilir "Free Palestine" mesajı; arayüz İngilizce açılır
     if ((settings.lang || 'auto') === 'auto' && window.RVI18N.isHebrew(host.locale) && !settings.fpGosterildi) {
       await window.RVUI.freePalestine('bir-kez');
@@ -952,7 +1025,7 @@
       $$('.vm-icon').forEach(() => {}); renderGrids();
     });
     if (!api.mock && settings.sounds !== false) RVSound.play('startup');
-    window.__rv = { growDiskDialog, chooseFirstTheme, batchMenu, selectedList, get multi() { return multi; }, set multi(v) { multi = v; renderGrids(); }, createShortcut, openStore: () => window.RVPlugins.openStore(), openHelp: (id) => window.RVHelp.open(id), openActivityMonitor, vboxImport, exportVM, importVMFile, openWizard, openSettings, openInfo, openManager, openSnapshots, openDesktopPrefs, showAccelHelp, trashVM, get vms() { return vms; }, select(id) { selectedId = id; renderGrids(); } };
+    window.__rv = { lockScreen, toggleAppLock, growDiskDialog, chooseFirstTheme, batchMenu, selectedList, get multi() { return multi; }, set multi(v) { multi = v; renderGrids(); }, createShortcut, openStore: () => window.RVPlugins.openStore(), openHelp: (id) => window.RVHelp.open(id), openActivityMonitor, vboxImport, exportVM, importVMFile, openWizard, openSettings, openInfo, openManager, openSnapshots, openDesktopPrefs, showAccelHelp, trashVM, get vms() { return vms; }, select(id) { selectedId = id; renderGrids(); } };
     demo();
   }
   function demo() {

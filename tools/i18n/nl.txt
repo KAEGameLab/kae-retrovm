@@ -704,3 +704,25 @@ Wijzigingen niet bewaard
 Uw wijzigingen gaan verloren. Sluiten zonder bewaren?
 Terug
 Sluiten zonder bewaren
+Een momentopname terwijl de machine uit staat, bewaart alleen de schijven.
+(auto)
+◀ huidig
+Teruggaan naar momentopname ‘{a}’?
+De huidige toestand van de machine gaat verloren; maak eerst een nieuwe momentopname als u die wilt bewaren.
+De machine start de volgende keer vanaf deze momentopname. Een bewaarde toestand wordt verwijderd.
+Momentopnamen van een versleutelde VM kunnen niet worden beheerd terwijl deze uit staat; start hem eerst.
+Voor momentopnamen moeten alle schijven qcow2 zijn.
+Aantal bewaren:
+Minder dan 1 min
+{a} min
+{a} u {b} min
+RetroVM is vergrendeld
+Voer het wachtwoord in om verder te gaan.
+Ontgrendelen
+App-wachtwoord instellen
+RetroVM vraagt bij elke start om dit wachtwoord. Deze vergrendeling voorkomt dat RetroVM opent; gebruik schijfversleuteling om de gegevens op uw schijven te beschermen.
+Het wachtwoord moet minstens 4 tekens bevatten.
+App-vergrendeling verwijderen
+Kon de vergrendeling niet verwijderen
+Wachtwoord vragen bij het starten (app-vergrendeling)
+RetroVM-wachtwoord: 

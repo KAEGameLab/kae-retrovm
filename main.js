@@ -14,6 +14,7 @@ const downloads = require('./src/downloads');
 const portability = require('./src/portability');
 const logger = require('./src/logger');
 const { RetroTray, resolveLang } = require('./src/tray');
+const { makeLock, checkLock } = require('./src/applock');
 
 /** Misafir Eklentileri ISO'su: paketlenmiş uygulamada resources/, geliştirmede vendor/ */
 function guestIsoPath() {
@@ -150,7 +151,7 @@ function setupTray() {
   tray = new RetroTray({
     iconPath: path.join(__dirname, 'build', 'icon.png'),
     getLang: () => resolveLang(settings.lang, app.getLocale()),
-    listVMs: () => store.list().map(withState),
+    listVMs: () => (unlocked ? store.list().map(withState) : []),
     show: showMain, openVM: (id) => openVmWindow(id),
     acpi: (id) => runner.acpiShutdown(id).catch(() => {}), save: (id) => runner.saveState(id).catch(() => {}),
     quit: requestQuit,
@@ -175,7 +176,10 @@ async function quitWith(mode) {
   app.quit();
 }
 
+// ---- Uygulama kilidi (Q107) ----
+let unlocked = true; const pendingVms = new Set();
 function openVmWindow(id) {
+  if (!unlocked) { pendingVms.add(id); showMain(); return; } // kilit açılınca açılır
   const existing = vmWindows.get(id);
   if (existing && !existing.isDestroyed()) { existing.focus(); return; }
   const vm = store.get(id);
@@ -199,6 +203,19 @@ function openVmWindow(id) {
 const handle = (ch, fn) => ipcMain.handle(ch, async (e, ...args) => {
   try { return { ok: true, data: await fn(e, ...args) }; } catch (err) { return { ok: false, error: err.message || String(err) }; }
 });
+handle('lock:status', () => ({ enabled: !!(settings && settings.appLock), locked: !unlocked }));
+handle('lock:check', async (e, pw) => {
+  if (unlocked) return true;
+  if (checkLock(settings.appLock, pw)) { unlocked = true; for (const id of pendingVms) openVmWindow(id); pendingVms.clear(); if (tray) tray.refresh(); return true; }
+  await new Promise((r) => setTimeout(r, 1200)); // tahmin denemelerini yavaşlat
+  return false;
+});
+handle('lock:set', (e, pw, oldPw) => {
+  if (settings.appLock && !checkLock(settings.appLock, oldPw)) throw new Error('Parola yanlış.');
+  saveSettings({ appLock: pw ? makeLock(pw) : null });
+  return !!pw;
+});
+
 
 handle('host:info', async () => ({
   ...host.hostSummary(), version: app.getVersion(), locale: (app.getPreferredSystemLanguages && app.getPreferredSystemLanguages()[0]) || app.getSystemLocale(), accel: env.accelLabel, accelHint: env.accelHint || null, qemu: !!env.qemuDir,
@@ -236,12 +253,40 @@ handle('vm:savestate', (e, id) => runner.saveState(id));
 handle('vm:usb', (e, id, dev, attach) => (attach ? runner.usbAttach(id, dev) : runner.usbDetach(id, dev)));
 handle('vm:iso', async (e, id, file) => { await runner.changeIso(id, file); store.update(id, { iso: file || '' }); return true; });
 handle('vm:snapshot', async (e, id, name, parent) => {
-  const tag = await runner.takeSnapshot(id, name);
+  const tag = await runner.takeSnapshotAny(id);
   const vm = store.get(id);
   const snaps = [...(vm.snapshots || []), { tag, name: name || 'Anlık görüntü', parent: parent || vm.currentSnapshot || null, date: new Date().toISOString() }];
   store.update(id, { snapshots: snaps, currentSnapshot: tag });
   return tag;
 });
+/** Anlık görüntü kaydını listeden çıkar; çocukları bir üst düğüme bağlanır */
+function dropSnapRecord(id, tag) {
+  const vm = store.get(id); const snaps = vm.snapshots || []; const s = snaps.find((x) => x.tag === tag); if (!s) return;
+  const rest = snaps.filter((x) => x.tag !== tag).map((x) => (x.parent === tag ? { ...x, parent: s.parent || null } : x));
+  store.update(id, { snapshots: rest, currentSnapshot: vm.currentSnapshot === tag ? s.parent || null : vm.currentSnapshot });
+}
+handle('vm:snapdelete', async (e, id, tag) => { await runner.deleteSnapshot(id, tag); dropSnapRecord(id, tag); broadcast('vm:changed', { id }); return true; });
+handle('vm:snaprestore', async (e, id, tag) => {
+  if (runner.isRunning(id)) await runner.restoreSnapshot(id, tag);
+  else {
+    const vm = store.get(id);
+    if (vm.savedState) { try { await runner.deleteSnapshot(id, vm.savedState); } catch { /* yoksay */ } } // kayıtlı durum geçersiz olur
+    store.update(id, { savedState: null, restoreTag: tag }); // bir sonraki açılışta bu anlık görüntüden başlar
+  }
+  store.update(id, { currentSnapshot: tag }); broadcast('vm:changed', { id }); return true;
+});
+/** Zamanlanmış otomatik anlık görüntü (Q108): son "keep" tanesi tutulur */
+async function autoSnapshot(vm, keep = 5) {
+  const tag = await runner.takeSnapshotAny(vm.id);
+  const cur = store.get(vm.id);
+  const name = `Otomatik · ${new Date().toLocaleString()}`;
+  store.update(vm.id, { snapshots: [...(cur.snapshots || []), { tag, name, auto: true, parent: cur.currentSnapshot || null, date: new Date().toISOString() }], currentSnapshot: tag });
+  const autos = (store.get(vm.id).snapshots || []).filter((s) => s.auto).sort((a, b) => a.date.localeCompare(b.date));
+  for (const old of autos.slice(0, Math.max(0, autos.length - Math.max(1, keep)))) {
+    try { await runner.deleteSnapshot(vm.id, old.tag); dropSnapRecord(vm.id, old.tag); } catch (err) { logger.write('uyari', `Eski otomatik anlık görüntü silinemedi: ${err.message}`); }
+  }
+  broadcast('vm:changed', { id: vm.id });
+}
 handle('vm:thumb', (e, id, dataUrl) => {
   // Çalışan VM penceresinden gelen küçük resim: ana pencereye canlı gönder, diske de son ekran olarak yaz
   if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('vm:thumb', { id, dataUrl });
@@ -446,9 +491,10 @@ ipcMain.on('win', (e, action) => {
 // ---------------- Zamanlama ----------------
 // vm.schedule = { autostart: bool, rules: [{ days: [1..7] (1=Pzt), time: 'HH:MM', action: 'start'|'acpi'|'save'|'off' }] }
 function scheduleNotice(vm, text) { broadcast('app:notice', { title: vm.name, text }); }
-async function runScheduled(vm, action) {
+async function runScheduled(vm, action, keep) {
   const running = runner.isRunning(vm.id);
   try {
+    if (action === 'snapshot') return await autoSnapshot(vm, keep);
     if (action === 'start') {
       if (running) return;
       if (vm.encrypted) return scheduleNotice(vm, 'Şifreli olduğu için zamanlanmış başlatma atlandı (parola gerekir).');
@@ -466,7 +512,7 @@ function startScheduler() {
   const fired = new Set();
   const { dueRules } = require('./src/schedule');
   setInterval(() => {
-    for (const job of dueRules(store.list())) if (!fired.has(job.key)) { fired.add(job.key); runScheduled(job.vm, job.action); }
+    for (const job of dueRules(store.list())) if (!fired.has(job.key)) { fired.add(job.key); runScheduled(job.vm, job.action, job.keep); }
     if (fired.size > 500) fired.clear();
   }, 15000);
 }
@@ -488,6 +534,7 @@ app.on('second-instance', (e, argv) => {
 });
 app.whenReady().then(async () => {
   await initBackend();
+  unlocked = !settings.appLock;
   createMainWindow();
   const first = pkgArg(process.argv);
   if (first) mainWin.webContents.once('did-finish-load', () => setTimeout(() => mainWin && mainWin.webContents.send('app:openFile', first), 1500));
