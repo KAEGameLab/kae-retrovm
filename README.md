@@ -1,87 +1,86 @@
 # RetroVM
 
-**QEMU tabanlı, retro (Platinum) görünümlü sanal makine yöneticisi** — *by KAE Labs*
+**English** · [Türkçe](README.tr.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Azərbaycanca](README.az.md) · [العربية](README.ar.md)
 
-![RetroVM tanıtımı](screens/tanitim.gif)
+**A QEMU-based virtual machine manager with a retro (Platinum) look** — *by KAE Labs*
 
-RetroVM, VirtualBox benzeri bir sanal makine yöneticisidir. Arka planda gerçek emülasyon için [QEMU](https://www.qemu.org/)
-kullanır; arayüzü ise 90'ların sonundaki klasik masaüstlerinden esinlenmiş, piksel yazı tipli bir tasarımdır.
-Arayüz 10 dilde kullanılabilir ve Windows'un diline göre otomatik açılır.
+![RetroVM](screens/tanitim.gif)
 
-## Özellikler
+RetroVM is a VirtualBox-style virtual machine manager for Windows. It uses [QEMU](https://www.qemu.org/) for real emulation, and its interface is inspired by the classic desktops of the late '90s, with a pixel font and Mac-style windows. It runs Windows, Linux, BSD, DOS, classic Mac OS, macOS and your own operating systems.
 
-- **Masaüstü simgeli yönetici:** VM'ler masaüstünde simge olarak durur; klasörler ve renk etiketleriyle düzenlenir.
-  Çalışan VM'lerin simgesinde ekranın **canlı küçük resmi** görünür.
-- **Adım adım sihirbaz:** Ad ve sistem → bellek ve işlemci → disk → kurulum medyası → özet.
-  Seçilen sisteme göre akıllı varsayılanlar (Windows 11 için TPM 2.0 + Secure Boot otomatik).
-- **Ücretsiz OS indirme:** Ubuntu, Debian, Fedora, Alpine, FreeBSD, Tiny Core ve FreeDOS'un en güncel sürümü
-  resmî sunuculardan bulunup indirilir.
-- **Çok mimari:** x86_64 / i386, ARM64, RISC-V, PowerPC (Mac OS 9 / OS X 10.4), 68k Macintosh (kendi ROM'unuzla).
-- **Retro donanım:** Sound Blaster 16 + AdLib, Cirrus Logic VGA, disket sürücü, Pentium / 486 işlemci.
-- **Kendi işletim sisteminiz için:** doğrudan çekirdek önyükleme, ham önyükleme imajı, seri konsol, GDB sunucusu.
-- **VM penceresi:** Mac tarzı başlık çubuğu, açılış animasyonu, ölçekleme (sığdır / 1x / 2x / otomatik), CRT efekti,
-  tam ekran, Ctrl+Alt+Del, ISO değiştirme, USB aktarma.
-- **Kapatırken 3 seçenek:** durumu kaydet / kapatma sinyali gönder / fişi çek.
-- **Anlık görüntüler** (ağaç görünümü), klonlama, VDI / VMDK / VHD / VHDX / IMG disklerini doğrudan kullanma.
-- **Paylaşım:** paylaşılan klasörler (misafirde `\\10.0.2.100\DavWWWRoot`), sürükle-bırak ile dosya gönderme, ortak pano.
-- **Misafir Eklentileri ISO'su:** VirtIO ve SPICE sürücüleri + Windows/Linux kurulum betikleri.
-- **Gelişmiş sekmesi:** oluşturulan QEMU komutunu görün, kendi QEMU argümanlarınızı ekleyin.
-- **Taşınabilirlik:** `.retrovm` paketi (çift tıklayınca açılır) ve **OVA** (VirtualBox / VMware) içe/dışa aktarma.
-- **VirtualBox'tan geçiş:** bilgisayardaki VirtualBox VM'leri otomatik bulunur; RAM, CPU, UEFI, diskler, ISO ve
-  port yönlendirmeleriyle tek tıkla aktarılır (diskler kopyalanmaz).
-- **Güvenli çıkış:** VM'ler çalışırken çıkarsanız durumları kaydedilir / düzgünce kapatılır (siz seçersiniz).
-- **Otomatik güncelleme:** GitHub Releases üzerinden (kurulumlu sürüm).
-- **Performans:** VM penceresinde CPU / RAM / disk göstergeleri (disk ışığı gerçek etkinlikle yanar) ve tüm VM'ler için
-  canlı grafikli **Etkinlik Monitörü** (Ctrl+M).
-- **Temalar:** Platinum, Karanlık Platinum, Yeşil fosfor, Yüksek kontrast + özelleştirilebilir vurgu rengi; ilk açılışta seçilir.
-- **10 dil:** Türkçe, English, Deutsch, Français, Español, Português (Brasil), Italiano, Nederlands, Azərbaycanca, العربية
-  (Arapçada tam ayna düzen). Kurulum programı, komut satırı ve misafir eklentileri de çevrilidir. Başka diller eklentiyle eklenebilir.
-  Listedeki İbranice seçeneği bir dil değil, bir duruştur: **Free Palestine** 🇵🇸
-- **Eklentiler ve mağaza:** temalar, OS profilleri, dil paketleri, araçlar ve arayüz düzeltmeleri; GitHub'daki
-  `retrovm-eklenti` konulu depolardan otomatik listelenir. Kod çalıştıran eklentiler korumalı alanda, izinle çalışır.
-- **Erişilebilirlik:** klavyeyle tam kullanım (F10 menü), ekran okuyucu etiketleri, yazı boyutu, balon ipuçları.
-- **Kayıt:** VM ekranından tek tıkla ekran görüntüsü (PNG), video (WebM) ve GIF; Resimler/Videolar\RetroVM klasörüne.
-- **Zamanlama:** “hafta içi 09:00 başlat, 18:00 kapat” gibi kurallar; RetroVM açılınca otomatik başlatma.
-- **Disk şifreleme:** qcow2 + LUKS; parola başlatırken sorulur, diske veya komut satırına yazılmaz.
-- **Komut satırı:** `retrovm liste`, `retrovm baslat "Windows 11"`, `retrovm kapat … --bekle`, `retrovm kaydet …`,
-  `retrovm olustur …`, `retrovm disa-aktar …` — arayüzde açık makineler de komut satırından kontrol edilebilir.
+## Features
 
-## Ekran görüntüleri
+- **Desktop-style manager:** VMs sit as icons with live screen thumbnails; organise them with folders and colour labels, search them (Ctrl+F), choose small / medium / large icons and select several at once.
+- **Step-by-step wizard** with smart defaults for each system (TPM 2.0 + Secure Boot turned on automatically for Windows 11) and a colour-zoned memory slider.
+- **Free OS downloads:** the latest Ubuntu, Debian, Fedora, Alpine, FreeBSD, Tiny Core and FreeDOS from their official servers.
+- **Many architectures:** x86_64 / i386, ARM64, RISC-V, PowerPC (Mac OS 9 / OS X 10.4) and 68k Macintosh (with your own ROM); macOS guests with OpenCore.
+- **Retro hardware:** Sound Blaster 16 + AdLib, Cirrus Logic VGA, floppy drive, Pentium / 486 CPUs.
+- **For your own OS:** direct kernel boot, raw boot images, serial console and a GDB server.
+- **VM window:** boot animation, scaling (fit / 1x / 2x / automatic), CRT effect, full screen, a small always-on-top window, clickable status-bar lights, uptime in the title bar and a Keys menu (Ctrl+Alt+Del, Windows key…).
+- **Three ways to close:** save the state, send a shutdown signal or pull the plug. If QEMU crashes, a classic error screen offers a restart.
+- **Snapshots:** a snapshot tree where you can go back or delete, plus automatic scheduled snapshots. Clone machines, enlarge disks and use VDI / VMDK / VHD / VHDX / IMG disks directly.
+- **Sharing:** shared folders, drag-and-drop file sending and a shared clipboard; Guest Additions with setup scripts in 10 languages.
+- **Portability:** `.retrovm` packages (double-click to open), **OVA** import/export for VirtualBox and VMware, and automatic import of your VirtualBox VMs.
+- **Security:** disk encryption (qcow2 + LUKS) with the password asked at start, and an optional app lock.
+- **Schedules:** start, shut down, save or snapshot machines at set times; RetroVM can start at sign-in and keeps running in the system tray.
+- **Desktop shortcuts** that open a VM directly.
+- **Recording:** screenshots (PNG), video (WebM) and GIF with one click.
+- **Activity Monitor** with live CPU, memory and disk graphs for every VM.
+- **Themes:** Platinum, Dark Platinum, Green phosphor and High contrast, plus a custom accent colour; chosen on first start.
+- **10 languages** with a fully mirrored layout for Arabic; the installer, command line and Guest Additions are translated too, and more languages can come as plugins. The Hebrew option in the list is not a language but a stance: **Free Palestine** 🇵🇸
+- **Plugins and store:** themes, OS profiles, language packs, tools and interface fixes, listed automatically from GitHub repositories with the `retrovm-eklenti` topic. Code plugins run in a sandbox and ask for permission.
+- **Accessibility:** full keyboard use (F10 menus), screen-reader labels, text size and balloon help.
+- **Command line:** `retrovm` controls machines, including those open in the app.
+- **Automatic updates** through GitHub Releases.
+
+## Screenshots
 
 | | |
 |---|---|
-| ![İlk açılış: tema seçimi](screens/45-ilk-acilis-tema.png) | ![Masaüstü](screens/05-canli-simge.png) |
-| ![VM penceresi](screens/04-vm-alpine.png) | ![Kapatma seçenekleri](screens/08-kapat-diyalog.png) |
-| ![Ücretsiz OS indirme](screens/10a-os-katalog.png) | ![Etkinlik Monitörü](screens/20-etkinlik-monitoru.png) |
-| ![Ayarlar](screens/06-ayarlar-sistem.png) | ![Zamanlama](screens/29-zamanlama.png) |
-| ![Eklenti Mağazası](screens/33-magaza.png) | ![Şifreli disk](screens/27-sifreli-parola.png) |
-| ![Karanlık tema](screens/21-tema-karanlik.png) | ![Yeşil fosfor](screens/22-tema-fosfor.png) |
-| ![Arapça, ayna düzen](screens/43-dil-ar.png) | ![Free Palestine](screens/41-ibranice-free-palestine.png) |
+| ![45-ilk-acilis-tema](screens/45-ilk-acilis-tema.png) | ![05-canli-simge](screens/05-canli-simge.png) |
+| ![04-vm-alpine](screens/04-vm-alpine.png) | ![08-kapat-diyalog](screens/08-kapat-diyalog.png) |
+| ![10a-os-katalog](screens/10a-os-katalog.png) | ![20-etkinlik-monitoru](screens/20-etkinlik-monitoru.png) |
+| ![54-anlik-goruntu-agaci](screens/54-anlik-goruntu-agaci.png) | ![29-zamanlama](screens/29-zamanlama.png) |
+| ![33-magaza](screens/33-magaza.png) | ![57-arama-kucuk-simge](screens/57-arama-kucuk-simge.png) |
+| ![21-tema-karanlik](screens/21-tema-karanlik.png) | ![22-tema-fosfor](screens/22-tema-fosfor.png) |
+| ![43-dil-ar](screens/43-dil-ar.png) | ![41-ibranice-free-palestine](screens/41-ibranice-free-palestine.png) |
 
-## İndirme
+## Download
 
-Windows için hazır paketler [Releases](https://github.com/KAEGameLab/kae-retrovm/releases) sayfasında:
+Ready-made Windows packages are on the [Releases](https://github.com/KAEGameLab/kae-retrovm/releases) page:
 
-- `RetroVM-Kurulum-<sürüm>.exe` — kurulum sihirbazı (masaüstü kısayolu, otomatik güncelleme)
-- `RetroVM-Tasinabilir-<sürüm>.exe` — kurulumsuz, USB bellekten de çalışır
+- `RetroVM-Kurulum-<version>.exe` — setup wizard (desktop shortcut, automatic updates)
+- `RetroVM-Tasinabilir-<version>.exe` — no installation needed, also runs from a USB stick
 
-İki paket de QEMU'yu içinde getirir; ek bir şey kurmanız gerekmez.
+Both packages include QEMU; you do not need to install anything else.
 
-### Yeni sürüm yayınlama
+## Getting started
 
-`package.json` içindeki sürümü artırıp etiket gönderin; GitHub Actions Windows paketlerini derleyip Releases'a koyar:
+1. Open RetroVM and pick a theme.
+2. Double-click **New VM** on the desktop (or press Ctrl+N).
+3. Choose a system, or download a free one with **Download a free OS**.
+4. Finish the wizard and double-click the machine's icon to start it.
+5. Click into the screen to use the machine; press **Right Ctrl** to release the keyboard and mouse.
+
+## Command line
+
+Install it from **Help → Install Command-Line Tool**. Turkish and English command names both work (`list`, `start`, `shutdown`…).
 
 ```bash
-npm version patch
+retrovm liste
 ```
 
 ```bash
-git push --follow-tags
+retrovm baslat "Windows 11"
 ```
 
-## Geliştirme
+```bash
+retrovm kapat "Windows 11" --bekle
+```
 
-Gereksinimler: Node.js 20+, sistemde QEMU (geliştirme için; dağıtım paketine QEMU gömülür).
+## Development
+
+Requirements: Node.js 20+ and QEMU on the system (for development only; release packages bundle QEMU).
 
 ```bash
 npm install
@@ -95,38 +94,24 @@ npm start
 npm test
 ```
 
-Misafir Eklentileri ISO'sunu oluşturmak için (Linux, `xorriso` gerekir):
+To publish a new release, raise the version and push the tag; GitHub Actions builds the Windows packages and puts them on Releases:
 
 ```bash
-./tools/build-guest-iso.sh
+npm version major
 ```
 
-### Klasör yapısı
+```bash
+git push --follow-tags
+```
 
-| Yol | İçerik |
-|---|---|
-| `main.js`, `preload.js` | Electron ana süreç ve güvenli köprü |
-| `src/qemu-args.js` | VM yapılandırmasından QEMU komut satırı (birim testli) |
-| `src/qemu-runner.js` | QEMU süreçleri, QMP kontrolü, kayıtlı durum, anlık görüntü |
-| `src/profiles.js` | İşletim sistemi profilleri ve varsayılanlar |
-| `src/vm-store.js` | VM'lerin `Belgeler\RetroVM` altında saklanması |
-| `src/webdav.js` | Paylaşılan klasörler için WebDAV sunucusu |
-| `src/downloads.js` | Ücretsiz OS kataloğu ve indirici |
-| `src/portability.js` | VirtualBox'tan aktarma, `.retrovm` ve OVA |
-| `src/updater.js` | GitHub Releases üzerinden otomatik güncelleme |
-| `tools/` | Simge üretimi, Eklentiler ISO'su, Windows için QEMU indirme |
-| `.github/workflows/release.yml` | Windows kurulum + taşınabilir sürüm derlemesi |
-| `renderer/` | Arayüz (Platinum tema, masaüstü, sihirbaz, VM penceresi) |
-| `guest-additions/` | Misafir Eklentileri betikleri |
+Plugin guide: [docs/EKLENTI.md](docs/EKLENTI.md) · All design decisions: [KARARLAR.md](KARARLAR.md)
 
-## Notlar
+## Notes
 
-- **Donanım hızlandırma:** Windows'ta “Windows Hiper Yönetici Platformu” (WHPX) açık olmalıdır; kapalıysa RetroVM
-  nasıl açılacağını gösterir. Linux'ta KVM, macOS'ta Hypervisor.framework kullanılır.
-- **macOS misafirleri:** OpenCore önyükleyici ve SMC anahtarı kullanıcı tarafından sağlanır.
-  Apple lisansı macOS sanal makinelerine yalnızca Apple donanımında izin verir.
-- **68k Macintosh:** Quadra 800 ROM dosyası kullanıcı tarafından sağlanır.
+- **Hardware acceleration:** on Windows, “Windows Hypervisor Platform” (WHPX) must be on; if it is off, RetroVM shows how to turn it on. Linux uses KVM, macOS uses Hypervisor.framework.
+- **macOS guests:** you provide the OpenCore boot loader and SMC key. Apple’s licence allows macOS virtual machines only on Apple hardware.
+- **68k Macintosh:** you provide the Quadra 800 ROM file.
 
-## Lisans
+## Licence
 
-GPL-2.0 — ayrıntılar için [LICENSE](LICENSE). QEMU, noVNC (MPL-2.0) ve Pixelify Sans (OFL-1.1) kendi lisanslarıyla dağıtılır.
+GPL-2.0 — see [LICENSE](LICENSE). QEMU, noVNC (MPL-2.0) and Pixelify Sans (OFL-1.1) are distributed under their own licences.
