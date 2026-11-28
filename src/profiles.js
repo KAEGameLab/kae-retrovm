@@ -26,6 +26,11 @@ const PROFILES = {
   'Debian': { os: 'linux', arch: 'x86_64', machine: 'q35', ram: 2048, cpus: 2, disk: 20, firmware: 'uefi', vga: 'virtio', audio: 'hda', nic: 'virtio', diskBus: 'virtio' },
   'Fedora': { os: 'linux', arch: 'x86_64', machine: 'q35', ram: 4096, cpus: 2, disk: 32, firmware: 'uefi', vga: 'virtio', audio: 'hda', nic: 'virtio', diskBus: 'virtio' },
   'Arch': { os: 'linux', arch: 'x86_64', machine: 'q35', ram: 2048, cpus: 2, disk: 20, firmware: 'uefi', vga: 'virtio', audio: 'hda', nic: 'virtio', diskBus: 'virtio' },
+  'Linux Mint': { os: 'linux', arch: 'x86_64', machine: 'q35', ram: 4096, cpus: 2, disk: 32, firmware: 'uefi', vga: 'virtio', audio: 'hda', nic: 'virtio', diskBus: 'virtio' },
+  'openSUSE': { os: 'linux', arch: 'x86_64', machine: 'q35', ram: 4096, cpus: 2, disk: 40, firmware: 'uefi', vga: 'virtio', audio: 'hda', nic: 'virtio', diskBus: 'virtio' },
+  'Puppy Linux': { os: 'linux', arch: 'x86_64', machine: 'pc', ram: 2048, cpus: 2, disk: 8, firmware: 'bios', vga: 'std', audio: 'hda', nic: 'e1000', diskBus: 'sata' },
+  'antiX': { os: 'linux', arch: 'x86_64', machine: 'pc', ram: 1024, cpus: 1, disk: 8, firmware: 'bios', vga: 'std', audio: 'hda', nic: 'e1000', diskBus: 'sata' },
+  'SliTaz': { os: 'linux', arch: 'i386', machine: 'pc', ram: 256, cpus: 1, disk: 2, firmware: 'bios', vga: 'std', audio: 'ac97', nic: 'rtl8139', diskBus: 'ide' },
   'Alpine': { os: 'linux', arch: 'x86_64', machine: 'q35', ram: 512, cpus: 1, disk: 4, firmware: 'bios', vga: 'std', audio: 'none', nic: 'virtio', diskBus: 'virtio' },
   'Diğer Linux': { os: 'linux', arch: 'x86_64', machine: 'q35', ram: 2048, cpus: 2, disk: 20, firmware: 'bios', vga: 'std', audio: 'hda', nic: 'e1000', diskBus: 'sata' },
   'Linux ARM64': { os: 'linux', arch: 'aarch64', machine: 'virt', ram: 2048, cpus: 2, disk: 20, firmware: 'uefi', vga: 'ramfb', audio: 'none', nic: 'virtio', diskBus: 'virtio' },
@@ -52,6 +57,9 @@ const PROFILES = {
   'NetBSD': { os: 'bsd', arch: 'x86_64', machine: 'pc', ram: 1024, cpus: 1, disk: 16, firmware: 'bios', vga: 'std', audio: 'none', nic: 'e1000', diskBus: 'virtio' },
 
   // ---- Kendi OS ----
+  'ReactOS': { os: 'other', arch: 'i386', machine: 'pc', ram: 1024, cpus: 1, disk: 8, firmware: 'bios', vga: 'std', audio: 'ac97', nic: 'rtl8139', diskBus: 'ide' },
+  'Haiku': { os: 'other', arch: 'x86_64', machine: 'pc', ram: 2048, cpus: 2, disk: 16, firmware: 'bios', vga: 'std', audio: 'hda', nic: 'e1000', diskBus: 'ide' },
+  'KolibriOS': { os: 'other', arch: 'i386', machine: 'pc', ram: 256, cpus: 1, disk: 1, firmware: 'bios', vga: 'std', audio: 'none', nic: 'rtl8139', diskBus: 'ide' },
   'Diğer / Bilinmeyen': { os: 'other', arch: 'x86_64', machine: 'pc', ram: 256, cpus: 1, disk: 1, firmware: 'bios', vga: 'std', audio: 'none', nic: 'e1000', diskBus: 'ide', serial: true },
 };
 

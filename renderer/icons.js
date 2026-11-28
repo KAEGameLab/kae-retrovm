@@ -103,6 +103,16 @@ function newVmIcon() {
   </svg>`;
 }
 
+/** OStore: rafta dizili yazılım kutuları */
+function ostoreIcon() {
+  return `<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+    <rect x="3" y="40" width="42" height="4" fill="#8b5a2b" stroke="#000"/>
+    <rect x="6" y="14" width="11" height="26" fill="#e95420" stroke="#000"/><rect x="8" y="18" width="7" height="3" fill="#fff"/>
+    <rect x="18" y="10" width="11" height="30" fill="#3355aa" stroke="#000"/><rect x="20" y="14" width="7" height="3" fill="#fff"/>
+    <rect x="30" y="17" width="12" height="23" fill="#f2ca30" stroke="#000"/><rect x="32" y="21" width="8" height="3" fill="#000"/>
+    <circle cx="36" cy="32" r="4" fill="#cfd6ff" stroke="#000"/><circle cx="36" cy="32" r="1" fill="#000"/>
+  </svg>`;
+}
 function storeIcon() {
   return `<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
     <path d="M6 16 L24 8 L42 16 L42 38 L24 46 L6 38 Z" fill="#e8c27a" stroke="#000"/>
@@ -171,4 +181,4 @@ function stopIcon() {
   </svg>`;
 }
 
-window.RVIcons = { storeIcon, logoMark, brandBlock, folderIcon, warnIcon, stopIcon, LABEL_COLORS, LABEL_NAMES, computerIcon, logoIcon, discIcon, newVmIcon, trashIcon, snapshotIcon, toolIcon, OS_BADGES };
+window.RVIcons = { ostoreIcon, storeIcon, logoMark, brandBlock, folderIcon, warnIcon, stopIcon, LABEL_COLORS, LABEL_NAMES, computerIcon, logoIcon, discIcon, newVmIcon, trashIcon, snapshotIcon, toolIcon, OS_BADGES };

@@ -757,3 +757,38 @@ Sanal makineleri seçtiğiniz klasöre yedekleyebilir (dışa aktarma)
 “{a}” çalışıyor; yedeklemeden önce kapatın.
 Arşivde disk görüntüsü bulunamadı
 Arşiv açılamadı: {a}
+Sistem ara…
+Sistem ara
+Resmî sunuculardan en güncel sürüm iner; ücretsiz ve yasal.
+Kategoriler
+Linux
+BSD
+Alternatif sistemler
+Hafif / eski bilgisayar
+Aramayla eşleşen sistem yok.
+Kur
+{a} indirildi
+Ne yapılsın?
+Sanal makine de oluştur
+Uygun ayarlarla bir sanal makine kurulur ve ISO takılır; açmaya hazır olur.
+Yalnızca ISO kalsın
+ISO Kütüphanesi’nde durur; makineyi sonra siz oluşturursunuz.
+“{a}” hazır
+Sanal makine oluşturuldu ve kurulum ISO’su takıldı.
+Sonra
+Şimdi başlat
+OStore…
+Ücretsiz işletim sistemleri: Linux, BSD, alternatif ve hafif sistemler
+⇣ OStore'dan indir…
+Ubuntu, Mint, Debian, Fedora, FreeBSD, Haiku, ReactOS…
+Windows’tan geçenler için kolay masaüstü
+Sürekli güncel, ağ üzerinden kurulum
+Kendin kur, en güncel paketler
+Güvenlik odaklı UNIX
+“Her yerde çalışır” UNIX
+Windows uyumlu, açık kaynak
+BeOS’tan esinlenen masaüstü
+Minik, assembly ile yazılmış sistem
+Tamamen bellekte çalışan hafif masaüstü
+systemd’siz, eski bilgisayarlar için
+60 MB’lık tam masaüstü

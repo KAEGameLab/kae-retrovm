@@ -757,3 +757,38 @@ Virtual maşınları seçdiyiniz qovluğa yedəkləyə bilər (ixrac)
 “{a}” işləyir; yedəkləmədən əvvəl söndürün.
 Arxivdə disk təsviri tapılmadı
 Arxiv açıla bilmədi: {a}
+Sistem axtar…
+Sistem axtar
+Ən son versiya rəsmi serverlərdən yüklənir; pulsuz və qanunidir.
+Kateqoriyalar
+Linux
+BSD
+Alternativ sistemlər
+Yüngül / köhnə kompüter
+Axtarışa uyğun sistem yoxdur.
+Quraşdır
+{a} yükləndi
+İndi nə edilsin?
+Virtual maşın da yarat
+Uyğun parametrlərlə virtual maşın qurulur və ISO taxılır; başlatmağa hazır olur.
+Yalnız ISO qalsın
+ISO kitabxanasında qalır; maşını sonra özünüz yaradırsınız.
+“{a}” hazırdır
+Virtual maşın yaradıldı və quraşdırma ISO-su taxıldı.
+Sonra
+İndi başlat
+OStore…
+Pulsuz əməliyyat sistemləri: Linux, BSD, alternativ və yüngül sistemlər
+⇣ OStore-dan yüklə…
+Ubuntu, Mint, Debian, Fedora, FreeBSD, Haiku, ReactOS…
+Windows-dan keçənlər üçün asan iş masası
+Həmişə güncəl, şəbəkədən quraşdırma
+Özün qur, ən yeni paketlər
+Təhlükəsizlik yönümlü UNIX
+“Hər yerdə işləyir” UNIX
+Windows ilə uyğun, açıq mənbəli
+BeOS-dan ilhamlanan iş masası
+Assemblerdə yazılmış kiçik sistem
+Tamamilə yaddaşda işləyən yüngül iş masası
+systemd-siz, köhnə kompüterlər üçün
+60 MB-lıq tam iş masası

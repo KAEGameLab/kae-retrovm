@@ -757,3 +757,38 @@ Escolha primeiro uma pasta de backup.
 “{a}” está em execução; desligue-a antes do backup.
 Nenhuma imagem de disco encontrada no arquivo
 Não foi possível abrir o arquivo: {a}
+Pesquisar sistemas…
+Pesquisar sistemas
+A versão mais recente é baixada dos servidores oficiais; grátis e legal.
+Categorias
+Linux
+BSD
+Sistemas alternativos
+Leves / computadores antigos
+Nenhum sistema corresponde à pesquisa.
+Instalar
+{a} baixado
+O que fazer agora?
+Criar também uma máquina virtual
+Uma máquina virtual é criada com configurações adequadas e a ISO inserida, pronta para iniciar.
+Manter só a ISO
+Fica na Biblioteca de ISO; você cria a máquina depois.
+“{a}” está pronta
+A máquina virtual foi criada e a ISO de instalação inserida.
+Depois
+Iniciar agora
+OStore…
+Sistemas operacionais gratuitos: Linux, BSD, alternativos e leves
+⇣ Baixar da OStore…
+Ubuntu, Mint, Debian, Fedora, FreeBSD, Haiku, ReactOS…
+Desktop fácil para quem vem do Windows
+Sempre atualizado, instalação pela rede
+Monte você mesmo, pacotes mais recentes
+UNIX focado em segurança
+UNIX “que roda em qualquer lugar”
+Compatível com Windows, código aberto
+Desktop inspirado no BeOS
+Sistema minúsculo escrito em assembly
+Desktop leve que roda totalmente na memória
+Sem systemd, para computadores antigos
+Um desktop completo em 60 MB

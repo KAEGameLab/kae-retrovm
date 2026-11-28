@@ -757,3 +757,38 @@ Kies eerst een back-upmap.
 ‘{a}’ draait; sluit hem af voordat u een back-up maakt.
 Geen schijfkopie gevonden in het archief
 Kon het archief niet openen: {a}
+Systemen zoeken…
+Systemen zoeken
+De nieuwste versie komt van de officiële servers; gratis en legaal.
+Categorieën
+Linux
+BSD
+Alternatieve systemen
+Licht / oude computers
+Geen systeem komt overeen met de zoekopdracht.
+Installeren
+{a} gedownload
+Wat moet er nu gebeuren?
+Ook een virtuele machine maken
+Er wordt een virtuele machine met passende instellingen gemaakt en de ISO geplaatst, klaar om te starten.
+Alleen de ISO bewaren
+Hij blijft in de ISO-bibliotheek; de machine maakt u later.
+‘{a}’ is klaar
+De virtuele machine is gemaakt en de installatie-ISO geplaatst.
+Later
+Nu starten
+OStore…
+Gratis besturingssystemen: Linux, BSD, alternatieve en lichte systemen
+⇣ Downloaden uit OStore…
+Ubuntu, Mint, Debian, Fedora, FreeBSD, Haiku, ReactOS…
+Eenvoudig bureaublad voor wie van Windows komt
+Altijd actueel, installatie via het netwerk
+Zelf opbouwen, nieuwste pakketten
+Op veiligheid gericht UNIX
+‘Draait overal’-UNIX
+Windows-compatibel, open source
+Op BeOS geïnspireerd bureaublad
+Piepklein systeem geschreven in assembly
+Licht bureaublad dat volledig in het geheugen draait
+Zonder systemd, voor oude computers
+Een volledig bureaublad in 60 MB

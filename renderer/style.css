@@ -68,8 +68,8 @@ html, body {
   background-size: 6px 6px, 100% 100%;
 }
 .desk-icons {
-  position: absolute; top: 14px; right: 14px; display: flex; flex-direction: column; gap: 18px;
-  align-items: center;
+  position: absolute; top: 14px; right: 14px; bottom: 14px; display: flex; flex-direction: column; flex-wrap: wrap-reverse; gap: 14px 10px;
+  align-items: center; align-content: flex-start; /* sığmayan simgeler sola, yeni sütuna geçer */
 }
 .desk-icon { width: 84px; text-align: center; cursor: default; }
 .desk-icon svg { width: 48px; height: 48px; display: block; margin: 0 auto 3px; }
@@ -499,3 +499,19 @@ body.vmwin.pip:hover #pipBar { opacity: 1; }
 .bg-swatch input { position: absolute; opacity: 0; pointer-events: none; }
 .bg-swatch .sw { width: 80px; height: 44px; border: 1px solid #000; box-shadow: 1px 1px 0 #000; }
 .bg-swatch.on, .bg-swatch:focus-within { border-color: var(--ink); background: var(--accent-hi); }
+
+/* ---------- OStore: retro yazılım kutuları (Q135) ---------- */
+.os-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 16px 12px; }
+.os-item { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 6px; border: 1px solid transparent; }
+.os-item:hover { border-color: var(--plat-dark); background: rgba(0,0,0,.03); }
+.os-item-info { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1px; font-family: var(--font-small); font-size: 11px; min-height: 52px; }
+.os-item-act { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; }
+.os-item-act .progress { width: 120px; }
+.os-box { position: relative; width: 96px; height: 124px; margin: 8px 14px 0 0; }
+.os-box-front { position: absolute; inset: 0; background: linear-gradient(160deg, var(--box-top), var(--box) 55%); border: 1px solid #000; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 8px 4px 4px; box-sizing: border-box; overflow: hidden; }
+.os-box-front::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(255,255,255,.06) 0 1px, transparent 1px 3px); pointer-events: none; }
+.os-box-side { position: absolute; top: -6px; right: -13px; width: 13px; height: 100%; background: var(--box-side); border: 1px solid #000; transform: skewY(-25deg); transform-origin: top left; top: 0; }
+.os-box-top { position: absolute; left: 0; top: -7px; width: 100%; height: 7px; background: var(--box-top); border: 1px solid #000; transform: skewX(-60deg); transform-origin: bottom left; left: 0; box-sizing: border-box; }
+.os-box-badge { font-family: var(--font); font-size: 17px; font-weight: bold; color: #fff; text-shadow: 2px 2px 0 rgba(0,0,0,.55); letter-spacing: 1px; margin-top: 10px; }
+.os-box-name { font-family: var(--font-small); font-size: 10px; color: #fff; text-shadow: 1px 1px 0 rgba(0,0,0,.7); text-align: center; line-height: 1.15; }
+.os-box-strip { width: 100%; background: rgba(0,0,0,.55); color: #fff; font-family: var(--font-small); font-size: 8px; text-align: center; padding: 1px 0; }

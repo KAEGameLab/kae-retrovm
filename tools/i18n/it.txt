@@ -757,3 +757,38 @@ Scegli prima una cartella di backup.
 “{a}” è in esecuzione; spegnila prima del backup.
 Nessuna immagine disco trovata nell’archivio
 Impossibile aprire l’archivio: {a}
+Cerca sistemi…
+Cerca sistemi
+L’ultima versione viene scaricata dai server ufficiali; gratis e legale.
+Categorie
+Linux
+BSD
+Sistemi alternativi
+Leggeri / computer datati
+Nessun sistema corrisponde alla ricerca.
+Installa
+{a} scaricato
+Cosa fare ora?
+Crea anche una macchina virtuale
+Viene creata una macchina virtuale con impostazioni adatte e la ISO inserita, pronta da avviare.
+Tieni solo la ISO
+Resta nella libreria ISO; la macchina la crei dopo.
+“{a}” è pronta
+La macchina virtuale è stata creata e la ISO di installazione inserita.
+Più tardi
+Avvia ora
+OStore…
+Sistemi operativi gratuiti: Linux, BSD, alternativi e leggeri
+⇣ Scarica da OStore…
+Ubuntu, Mint, Debian, Fedora, FreeBSD, Haiku, ReactOS…
+Desktop facile per chi arriva da Windows
+Sempre aggiornato, installazione via rete
+Montalo da te, pacchetti più recenti
+UNIX orientato alla sicurezza
+UNIX “che gira ovunque”
+Compatibile con Windows, open source
+Desktop ispirato a BeOS
+Sistema minuscolo scritto in assembly
+Desktop leggero che gira interamente in memoria
+Senza systemd, per computer datati
+Un desktop completo in 60 MB

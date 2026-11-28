@@ -25,7 +25,7 @@
   }
 
   const MENUS = {
-    dosya: [['Yeni Sanal Makine…', 'Ctrl+N', () => openWizard()], ['Yeni Klasör', '', () => newGroup()], ['Disk İçe Aktar…', 'Ctrl+I', () => importDisk()], '-', ['Sanal Makine İçe Aktar (.retrovm / .ova)…', '', () => importVMFile()], ['VirtualBox’tan Aktar…', '', () => vboxImport(false)], '-', ['Masaüstü Arka Planı…', '', () => openDesktopPrefs()], ['Tercihler…', 'Ctrl+,', () => openDesktopPrefs()], '-', ['Çıkış', 'Ctrl+Q', () => (api.requestQuit ? api.requestQuit() : api.win('close'))]],
+    dosya: [['Yeni Sanal Makine…', 'Ctrl+N', () => openWizard()], ['OStore…', '', () => window.RVOStore.open()], ['Yeni Klasör', '', () => newGroup()], ['Disk İçe Aktar…', 'Ctrl+I', () => importDisk()], '-', ['Sanal Makine İçe Aktar (.retrovm / .ova)…', '', () => importVMFile()], ['VirtualBox’tan Aktar…', '', () => vboxImport(false)], '-', ['Masaüstü Arka Planı…', '', () => openDesktopPrefs()], ['Tercihler…', 'Ctrl+,', () => openDesktopPrefs()], '-', ['Çıkış', 'Ctrl+Q', () => (api.requestQuit ? api.requestQuit() : api.win('close'))]],
     duzen: [['Geri Al', 'Ctrl+Z', null, true], '-', ['Kes', 'Ctrl+X', null, true], ['Kopyala', 'Ctrl+C', null, true], ['Yapıştır', 'Ctrl+V', null, true], ['Tümünü Seç', 'Ctrl+A', null, true]],
     makine: [['Başlat', 'Ctrl+B', () => selected() && startVM(selected())], ['Ayarlar…', 'Ctrl+S', () => selected() && openSettings(selected())], ['Bilgi Al', 'Ctrl+İ', () => selected() && openInfo(selected())], '-',
       ['Klonla…', '', () => selected() && cloneVM(selected())], ['Dışa Aktar…', '', () => selected() && exportVM(selected())], ['Etiket', '', () => selected() && pickLabel(selected())], ['Klasöre Taşı…', '', () => selected() && moveToGroup(selected())], '-', ['Çöp Kutusuna At', 'Del', () => selected() && trashVM(selected())]],
@@ -112,6 +112,7 @@
     const items = [
       { label: 'Sanal Makineler', icon: I.computerIcon('other', 'running'), fn: () => openManager() },
       { label: 'Yeni VM', icon: I.newVmIcon(), fn: () => openWizard() },
+      { label: 'OStore', icon: I.ostoreIcon(), fn: () => window.RVOStore.open(), title: 'Ücretsiz işletim sistemleri: Linux, BSD, alternatif ve hafif sistemler' },
       { label: 'ISO Kütüphanesi', icon: I.discIcon(), fn: () => openIsoLibrary() },
       { label: 'Eklenti Mağazası', icon: I.storeIcon(), fn: () => window.RVPlugins.openStore(), title: 'Temalar, işletim sistemi profilleri, diller ve araçlar' },
       { label: 'Anlık Görüntüler', icon: I.snapshotIcon(), fn: () => selected() ? openSnapshots(selected()) : dialog({ title: 'Önce bir sanal makine seçin', text: 'Anlık görüntü ağacını görmek için bir VM simgesine tıklayın.' }) },
@@ -568,7 +569,7 @@
       () => `<h2>Kurulum medyası</h2><div class="hint">İşletim sistemini kuracağınız ISO dosyasını seçin (isteğe bağlı, sonra da takılabilir).</div>
         <div class="group"><span class="legend">Optik sürücü</span>
           <div class="row"><input class="field" id="wIso" value="${esc(cfg.iso)}" placeholder="ISO seçilmedi"><button class="btn" id="wPickIso">Gözat…</button></div>
-          <div class="row"><button class="btn" id="wDownload">⇣ Ücretsiz OS indir…</button><span class="hint">Ubuntu, Debian, Fedora, Alpine, FreeBSD, FreeDOS…</span></div></div>
+          <div class="row"><button class="btn" id="wDownload">⇣ OStore'dan indir…</button><span class="hint">Ubuntu, Mint, Debian, Fedora, FreeBSD, Haiku, ReactOS…</span></div></div>
         <div class="group"><span class="legend">Ürün yazılımı</span>
           <div class="row">${cfg.firmware === 'openbios' || cfg.firmware === 'rom' ? `<span class="hint">${cfg.firmware === 'rom' ? 'Macintosh ROM (Ayarlar → Sistem)' : 'OpenBIOS (PowerPC)'}</span>` :
             `<label style="width:auto"><input type="radio" name="fw" value="uefi" ${cfg.firmware === 'uefi' ? 'checked' : ''}> UEFI</label>
@@ -1068,7 +1069,7 @@
       $$('.vm-icon').forEach(() => {}); renderGrids();
     });
     if (!api.mock && settings.sounds !== false) RVSound.play('startup');
-    window.__rv = { setIconSize, showTip, lockScreen, toggleAppLock, growDiskDialog, chooseFirstTheme, batchMenu, selectedList, get multi() { return multi; }, set multi(v) { multi = v; renderGrids(); }, createShortcut, openStore: () => window.RVPlugins.openStore(), openHelp: (id) => window.RVHelp.open(id), openActivityMonitor, vboxImport, exportVM, importVMFile, openWizard, openSettings, openInfo, openManager, openSnapshots, openDesktopPrefs, showAccelHelp, trashVM, get vms() { return vms; }, select(id) { selectedId = id; renderGrids(); } };
+    window.__rv = { openOStore: (k) => window.RVOStore.open(k), setIconSize, showTip, lockScreen, toggleAppLock, growDiskDialog, chooseFirstTheme, batchMenu, selectedList, get multi() { return multi; }, set multi(v) { multi = v; renderGrids(); }, createShortcut, openStore: () => window.RVPlugins.openStore(), openHelp: (id) => window.RVHelp.open(id), openActivityMonitor, vboxImport, exportVM, importVMFile, openWizard, openSettings, openInfo, openManager, openSnapshots, openDesktopPrefs, showAccelHelp, trashVM, get vms() { return vms; }, select(id) { selectedId = id; renderGrids(); } };
     demo();
   }
   function demo() {

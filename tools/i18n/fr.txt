@@ -757,3 +757,38 @@ Choisissez d’abord un dossier de sauvegarde.
 « {a} » est en marche ; éteignez-la avant de la sauvegarder.
 Aucune image disque trouvée dans l’archive
 Impossible d’ouvrir l’archive : {a}
+Rechercher un système…
+Rechercher un système
+La dernière version est téléchargée depuis les serveurs officiels ; gratuit et légal.
+Catégories
+Linux
+BSD
+Systèmes alternatifs
+Léger / vieux ordinateurs
+Aucun système ne correspond à la recherche.
+Installer
+{a} téléchargé
+Que faire maintenant ?
+Créer aussi une machine virtuelle
+Une machine virtuelle est créée avec des réglages adaptés et l’ISO insérée, prête à démarrer.
+Garder seulement l’ISO
+Elle reste dans la bibliothèque ISO ; vous créerez la machine plus tard.
+« {a} » est prête
+La machine virtuelle a été créée et l’ISO d’installation insérée.
+Plus tard
+Démarrer maintenant
+OStore…
+Systèmes gratuits : Linux, BSD, systèmes alternatifs et légers
+⇣ Télécharger depuis l’OStore…
+Ubuntu, Mint, Debian, Fedora, FreeBSD, Haiku, ReactOS…
+Bureau facile pour qui vient de Windows
+Toujours à jour, installation par le réseau
+À monter soi-même, paquets les plus récents
+UNIX axé sur la sécurité
+UNIX « qui tourne partout »
+Compatible Windows, open source
+Bureau inspiré de BeOS
+Minuscule système écrit en assembleur
+Bureau léger qui tourne entièrement en mémoire
+Sans systemd, pour les vieux ordinateurs
+Un bureau complet en 60 Mo

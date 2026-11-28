@@ -300,7 +300,7 @@ handle('vm:thumb', (e, id, dataUrl) => {
 // --- Ücretsiz OS kataloğu ve indirme ---
 const activeDownloads = new Map();
 const fullCatalog = () => [...downloads.CATALOG, ...plugins.downloads()];
-handle('os:catalog', () => fullCatalog().map(({ id, name, desc, profile, sizeGB, eklenti }) => ({ id, name, desc, profile, sizeGB, eklenti })));
+handle('os:catalog', () => fullCatalog().map(({ id, name, desc, profile, sizeGB, eklenti, kat, renk, rozet }) => ({ id, name, desc, profile, sizeGB, eklenti, kat: kat || (eklenti ? 'alternatif' : 'linux'), renk: renk || '#6a6a8a', rozet: rozet || String(name).slice(0, 4).toUpperCase() })));
 handle('os:download', async (e, id) => {
   const entry = fullCatalog().find((c) => c.id === id); if (!entry) throw new Error('Bilinmeyen işletim sistemi');
   const ctrl = new AbortController(); activeDownloads.set(id, ctrl);

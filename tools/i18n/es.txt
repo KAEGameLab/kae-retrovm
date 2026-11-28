@@ -757,3 +757,38 @@ Elija primero una carpeta de copia.
 «{a}» está en ejecución; apáguela antes de hacer la copia.
 No se encontró ninguna imagen de disco en el archivo
 No se pudo abrir el archivo: {a}
+Buscar sistemas…
+Buscar sistemas
+Se descarga la última versión de los servidores oficiales; gratis y legal.
+Categorías
+Linux
+BSD
+Sistemas alternativos
+Ligeros / equipos antiguos
+Ningún sistema coincide con la búsqueda.
+Instalar
+{a} descargado
+¿Qué hacemos ahora?
+Crear también una máquina virtual
+Se crea una máquina virtual con ajustes adecuados y la ISO insertada, lista para iniciar.
+Conservar solo la ISO
+Se queda en la biblioteca de ISO; usted crea la máquina después.
+«{a}» está lista
+Se creó la máquina virtual y se insertó la ISO de instalación.
+Más tarde
+Iniciar ahora
+OStore…
+Sistemas operativos gratuitos: Linux, BSD, alternativos y ligeros
+⇣ Descargar de OStore…
+Ubuntu, Mint, Debian, Fedora, FreeBSD, Haiku, ReactOS…
+Escritorio sencillo para quien viene de Windows
+Siempre actualizado, instalación por red
+Móntalo tú mismo, paquetes más nuevos
+UNIX centrado en la seguridad
+UNIX «que funciona en todas partes»
+Compatible con Windows, código abierto
+Escritorio inspirado en BeOS
+Sistema diminuto escrito en ensamblador
+Escritorio ligero que funciona por completo en memoria
+Sin systemd, para equipos antiguos
+Un escritorio completo en 60 MB

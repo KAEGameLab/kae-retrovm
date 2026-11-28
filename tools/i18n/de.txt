@@ -757,3 +757,38 @@ Wählen Sie zuerst einen Sicherungsordner.
 „{a}“ läuft; fahren Sie die Maschine vor der Sicherung herunter.
 Kein Datenträgerabbild im Archiv gefunden
 Archiv konnte nicht geöffnet werden: {a}
+Systeme suchen…
+Systeme suchen
+Die neueste Version kommt von den offiziellen Servern; kostenlos und legal.
+Kategorien
+Linux
+BSD
+Alternative Systeme
+Leicht / ältere Computer
+Kein System entspricht der Suche.
+Installieren
+{a} heruntergeladen
+Was soll jetzt geschehen?
+Auch eine virtuelle Maschine erstellen
+Eine virtuelle Maschine wird mit passenden Einstellungen angelegt und die ISO eingelegt – startbereit.
+Nur die ISO behalten
+Sie bleibt in der ISO-Bibliothek; die Maschine erstellen Sie später.
+„{a}“ ist bereit
+Die virtuelle Maschine wurde erstellt und die Installations-ISO eingelegt.
+Später
+Jetzt starten
+OStore…
+Kostenlose Betriebssysteme: Linux, BSD, alternative und leichte Systeme
+⇣ Aus dem OStore laden…
+Ubuntu, Mint, Debian, Fedora, FreeBSD, Haiku, ReactOS…
+Einfacher Desktop für Umsteiger von Windows
+Immer aktuell, Installation über das Netz
+Selbst aufbauen, neueste Pakete
+Sicherheitsorientiertes UNIX
+„Läuft überall“-UNIX
+Windows-kompatibel, Open Source
+Von BeOS inspirierter Desktop
+Winziges, in Assembler geschriebenes System
+Leichter Desktop, der komplett im Arbeitsspeicher läuft
+Ohne systemd, für ältere Computer
+Ein kompletter Desktop in 60 MB

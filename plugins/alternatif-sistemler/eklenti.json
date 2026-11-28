@@ -1,17 +1,14 @@
 {
   "id": "kaelabs.alternatif-sistemler",
   "ad": "Alternatif Sistemler",
-  "surum": "1.0.0",
+  "surum": "1.1.0",
   "yazar": "KAE Labs",
   "aciklama": "ReactOS, Haiku, KolibriOS ve MenuetOS için hazır ayarlar; ilk üçü tek tıkla indirilir.",
   "turler": [
     "profil"
   ],
-  "izinler": [
-    "indirme"
-  ],
+  "izinler": [],
   "profiller": "profiller.json",
-  "indirmeler": "indirmeler.json",
   "diller": {
     "en": "diller/en.json",
     "de": "diller/de.json",

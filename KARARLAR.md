@@ -135,3 +135,6 @@
 - Klasik sistemler: Windows 2000, Windows 95, OS/2 Warp 4, NeXTSTEP 3.3 (yalnızca donanım ayarları; kurulum medyası kullanıcıdan).
 - Eklenti API'si genişledi: disk bilgisi (vmDiskler), port bilgisi (vmListe → ag.portlar), yeni "yedek" izni (klasorSec, vmYedekle), yeni tür "arkaplan" (yalnızca renk + CSS gradyan; dış resim yok).
 - Düzeltmeler: eklentiyle gelen OS profilleri artık yeniden başlatmadan sihirbazda; SourceForge gibi /download ile biten adreslerde dosya adı doğru.
+- **Q129:** İyileştirme önceliği: hız, kolay kurulum, görünüm cilası, kararlılık — ve işletim sistemleri için ayrı bir mağaza.
+- **Q133–Q136:** **OStore**: 18 ücretsiz sistem (Linux: Ubuntu, Mint, Debian, Fedora, openSUSE, Arch, Alpine · BSD: FreeBSD, OpenBSD, NetBSD · Alternatif: ReactOS, Haiku, KolibriOS, FreeDOS · Hafif: Puppy, antiX, Tiny Core, SliTaz). Retro yazılım kutusu rafı; sürümler resmî klasörlerden en güncel bulunur. İndirme bitince sorulur: VM de oluşturulsun mu, yalnızca ISO mu. Masaüstünde, Dosya menüsünde ve sihirbazda.
+- Masaüstü simgeleri sığmayınca ikinci sütuna geçer.

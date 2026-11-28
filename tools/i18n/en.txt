@@ -757,3 +757,38 @@ Choose a backup folder first.
 “{a}” is running; shut it down before backing up.
 No disk image found in the archive
 Could not open the archive: {a}
+Search systems…
+Search systems
+The latest version is downloaded from the official servers; free and legal.
+Categories
+Linux
+BSD
+Alternative systems
+Lightweight / old computers
+No system matches the search.
+Install
+{a} downloaded
+What should happen now?
+Also create a virtual machine
+A virtual machine is set up with suitable settings and the ISO inserted, ready to start.
+Keep only the ISO
+It stays in the ISO Library; you create the machine later.
+“{a}” is ready
+The virtual machine was created and the installation ISO inserted.
+Later
+Start now
+OStore…
+Free operating systems: Linux, BSD, alternative and lightweight systems
+⇣ Download from OStore…
+Ubuntu, Mint, Debian, Fedora, FreeBSD, Haiku, ReactOS…
+Easy desktop for people coming from Windows
+Always up to date, network install
+Build it yourself, newest packages
+Security-focused UNIX
+“Runs anywhere” UNIX
+Windows-compatible, open source
+Desktop inspired by BeOS
+Tiny system written in assembly
+Light desktop that runs entirely in memory
+Without systemd, for old computers
+A full desktop in 60 MB

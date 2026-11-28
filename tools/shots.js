@@ -74,6 +74,18 @@ module.exports = async function shots(app, ctx) {
     ctx.openVmWindow(kv.id); await sleep(+(process.env.RETROVM_BOOTWAIT || 30000));
     const vw = ctx.vmWindows.get(kv.id); vw.setSize(860, 640); await sleep(800); await shot(vw, '70-kolibrios.png');
   }
+  if (plan.includes('ostore')) {
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openOStore(); 0`); await sleep(1500);
+    await shot(main, '71-ostore.png');
+    await js(main, `document.querySelector('#ostore [data-kat=hafif]').click(); setTimeout(() => document.querySelector('#ostore .os-item[data-id=slitaz] [data-a=get]').click(), 300); 0`);
+    await sleep(2500); await shot(main, '72-ostore-indiriliyor.png');
+    for (let i = 0; i < 90 && !(await js(main, `!!document.querySelector('.modal-backdrop input[name=dlgc]')`)); i++) await sleep(1000);
+    await shot(main, '73-ostore-ne-yapilsin.png');
+    await js(main, `document.querySelector('.modal-backdrop input[value=vm]').click(); document.querySelector('.modal-backdrop [data-v=ok]').click(); 0`); await sleep(2500);
+    await shot(main, '74-ostore-vm-hazir.png');
+    await js(main, `(document.querySelector('.modal-backdrop [data-v=no]')||{click(){}}).click(); 0`); await sleep(300);
+    console.log('SLITAZ', JSON.stringify(store.list().filter((v) => v.name === 'SliTaz').map((v) => ({ arch: v.arch, ram: v.ram, iso: v.iso && require('path').basename(v.iso) }))));
+  }
   if (plan.includes('search')) {
     await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.setIconSize('kucuk').then(() => __rv.openManager()).then(() => { const s = document.querySelector('.vm-search'); s.value = 'win'; s.dispatchEvent(new Event('input')); }); 0`);
     await sleep(1200); await shot(main, '57-arama-kucuk-simge.png');

@@ -1,5 +1,0 @@
-[
-  { "id": "reactos", "name": "ReactOS 0.4.15", "desc": "Windows uyumlu, açık kaynak", "profile": "ReactOS", "sizeGB": 0.12, "url": "https://sourceforge.net/projects/reactos/files/ReactOS/0.4.15/ReactOS-0.4.15-release-1-gdbb43bbaeb2-x86-iso.zip/download", "arsiv": "zip", "icerik": "iso" },
-  { "id": "haiku", "name": "Haiku R1/beta6", "desc": "BeOS'tan esinlenen masaüstü", "profile": "Haiku", "sizeGB": 1.5, "url": "https://ftp.osuosl.org/pub/haiku/r1beta6/haiku-r1beta6-x86_64-anyboot.iso" },
-  { "id": "kolibrios", "name": "KolibriOS", "desc": "Minik, assembly ile yazılmış sistem", "profile": "KolibriOS", "sizeGB": 0.1, "url": "https://builds.kolibrios.org/en_US/latest-iso.7z", "arsiv": "7z", "icerik": "iso" }
-]
