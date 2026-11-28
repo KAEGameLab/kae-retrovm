@@ -48,7 +48,6 @@
       "cli/**/*",
       "src/**/*",
       "renderer/**/*",
-      "build/hesap.json",
       "!src/*-entry.js"
     ],
     "extraResources": [

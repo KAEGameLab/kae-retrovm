@@ -122,5 +122,3 @@
 - **Q111:** Günün ipucu seçilebilir: Tercihler → "Açılışta günün ipucunu göster" (varsayılan kapalı), Yardım → Günün İpucu… her zaman açar.
 - **Q112:** Görünüm menüsünde Küçük / Orta / Büyük simgeler.
 - **Q113:** Yönetici penceresinde arama kutusu (ad, sistem, etiket, klasör, notlar; Ctrl+F). Ayrıca Google / Microsoft / Apple / e-posta ile giriş istendi → ayrı soru (Q114+).
-- **Q114:** Hesap üç iş için: ayar eşitleme, eklenti mağazası profili (1–5 yıldız + yorum; GitHub kullanıcı adıyla "eklentilerim"), profil (ad + resim menü çubuğunda). Giriş isteğe bağlı.
-- **Q115:** Hesap sunucusu Supabase. Google / Microsoft / Apple tarayıcıda PKCE ile; e-posta 6 haneli kodla. Oturum anahtarları yalnızca ana süreçte, işletim sisteminin şifreli deposunda. Eşitlemeye diskler, parolalar, yerel yollar, kilit ve macOS anahtarı gitmez. Şema: docs/supabase.sql (RLS açık), kurulum: docs/HESAP.md. Anahtarlar GitHub Actions değişkenleriyle (RETROVM_SUPABASE_URL / RETROVM_SUPABASE_ANON_KEY) derlemeye girer; yoksa giriş kapalıdır.

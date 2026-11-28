@@ -25,7 +25,7 @@
   }
 
   const MENUS = {
-    dosya: [['Yeni Sanal Makine…', 'Ctrl+N', () => openWizard()], ['RetroVM Hesabı…', '', () => window.RVAccount.openAccount()], '-', ['Yeni Klasör', '', () => newGroup()], ['Disk İçe Aktar…', 'Ctrl+I', () => importDisk()], '-', ['Sanal Makine İçe Aktar (.retrovm / .ova)…', '', () => importVMFile()], ['VirtualBox’tan Aktar…', '', () => vboxImport(false)], '-', ['Masaüstü Arka Planı…', '', () => openDesktopPrefs()], ['Tercihler…', 'Ctrl+,', () => openDesktopPrefs()], '-', ['Çıkış', 'Ctrl+Q', () => (api.requestQuit ? api.requestQuit() : api.win('close'))]],
+    dosya: [['Yeni Sanal Makine…', 'Ctrl+N', () => openWizard()], ['Yeni Klasör', '', () => newGroup()], ['Disk İçe Aktar…', 'Ctrl+I', () => importDisk()], '-', ['Sanal Makine İçe Aktar (.retrovm / .ova)…', '', () => importVMFile()], ['VirtualBox’tan Aktar…', '', () => vboxImport(false)], '-', ['Masaüstü Arka Planı…', '', () => openDesktopPrefs()], ['Tercihler…', 'Ctrl+,', () => openDesktopPrefs()], '-', ['Çıkış', 'Ctrl+Q', () => (api.requestQuit ? api.requestQuit() : api.win('close'))]],
     duzen: [['Geri Al', 'Ctrl+Z', null, true], '-', ['Kes', 'Ctrl+X', null, true], ['Kopyala', 'Ctrl+C', null, true], ['Yapıştır', 'Ctrl+V', null, true], ['Tümünü Seç', 'Ctrl+A', null, true]],
     makine: [['Başlat', 'Ctrl+B', () => selected() && startVM(selected())], ['Ayarlar…', 'Ctrl+S', () => selected() && openSettings(selected())], ['Bilgi Al', 'Ctrl+İ', () => selected() && openInfo(selected())], '-',
       ['Klonla…', '', () => selected() && cloneVM(selected())], ['Dışa Aktar…', '', () => selected() && exportVM(selected())], ['Etiket', '', () => selected() && pickLabel(selected())], ['Klasöre Taşı…', '', () => selected() && moveToGroup(selected())], '-', ['Çöp Kutusuna At', 'Del', () => selected() && trashVM(selected())]],
@@ -1014,7 +1014,6 @@
   // ================= Başlangıç =================
   async function init() {
     buildAppTitle(); buildMenus(); tickClock(); setInterval(tickClock, 15000);
-    if (window.RVAccount) window.RVAccount.init();
     [host, prof, settings] = await Promise.all([api.hostInfo(), api.profiles(), api.getSettings()]);
     window.RVUI.applyTheme.locale = host.locale;
     applySettings();
@@ -1062,7 +1061,7 @@
       $$('.vm-icon').forEach(() => {}); renderGrids();
     });
     if (!api.mock && settings.sounds !== false) RVSound.play('startup');
-    window.__rv = { openAccount: () => window.RVAccount.openAccount(), setIconSize, showTip, lockScreen, toggleAppLock, growDiskDialog, chooseFirstTheme, batchMenu, selectedList, get multi() { return multi; }, set multi(v) { multi = v; renderGrids(); }, createShortcut, openStore: () => window.RVPlugins.openStore(), openHelp: (id) => window.RVHelp.open(id), openActivityMonitor, vboxImport, exportVM, importVMFile, openWizard, openSettings, openInfo, openManager, openSnapshots, openDesktopPrefs, showAccelHelp, trashVM, get vms() { return vms; }, select(id) { selectedId = id; renderGrids(); } };
+    window.__rv = { setIconSize, showTip, lockScreen, toggleAppLock, growDiskDialog, chooseFirstTheme, batchMenu, selectedList, get multi() { return multi; }, set multi(v) { multi = v; renderGrids(); }, createShortcut, openStore: () => window.RVPlugins.openStore(), openHelp: (id) => window.RVHelp.open(id), openActivityMonitor, vboxImport, exportVM, importVMFile, openWizard, openSettings, openInfo, openManager, openSnapshots, openDesktopPrefs, showAccelHelp, trashVM, get vms() { return vms; }, select(id) { selectedId = id; renderGrids(); } };
     demo();
   }
   function demo() {

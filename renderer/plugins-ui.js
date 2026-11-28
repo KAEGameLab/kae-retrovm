@@ -106,7 +106,7 @@
         <button class="btn" data-a="file">Dosyadan kur…</button><button class="btn" data-a="refresh">Yenile</button><span class="grow" style="flex:1"></span>
         <button class="btn" data-a="dev">Eklenti nasıl yapılır?</button></div></div>`);
     const win = makeWindow({ id: 'store', title: 'Eklenti Mağazası', x: 120, y: 50, w: 760, hgt: 480, body });
-    let cat = ''; let items = []; let installed = []; let ratings = {};
+    let cat = ''; let items = []; let installed = [];
     const list = $('.st-list', win);
     const render = () => {
       $$('.st-cats .help-item', win).forEach((c) => c.classList.toggle('selected', c.dataset.cat === cat));
@@ -117,14 +117,12 @@
         rows = installed.map((p) => ({ installed: p, ad: p.ad, yazar: p.yazar, aciklama: p.aciklama, tur: (p.turler || [])[0] || 'arac', yildiz: null }));
       } else rows = items.filter((it) => !cat || it.tur === cat).map((it) => ({ ...it, installed: isInst(it) }));
       rows = rows.filter((r) => !q || `${r.ad} ${r.yazar} ${r.aciklama}`.toLocaleLowerCase().includes(q));
-      const AC = window.RVAccount;
-      rows.forEach((r) => { r.key = AC ? (r.repo ? AC.repoKey(r.repo) : r.installed && r.installed.source && r.installed.source.startsWith('magaza:') ? AC.repoKey(r.installed.source.slice(7)) : r.installed ? r.installed.id : '') : ''; });
       list.innerHTML = '';
       if (!rows.length) list.appendChild(h(`<div class="hint" style="padding:20px;text-align:center">${cat === 'yuklu' ? 'Henüz eklenti kurulmadı.' : 'Bu bölümde eklenti yok. Kendi eklentinizi yayınlamak için “Eklenti nasıl yapılır?” düğmesine bakın.'}</div>`));
       for (const r of rows) {
         const el = h(`<div class="os-row" style="align-items:flex-start;padding:8px">
           <span class="os-ic">${I().folderIcon(r.tur === 'tema' ? '#f2b55a' : r.tur === 'dil' ? '#6fdc8c' : r.tur === 'profil' ? '#9ab6ff' : r.tur === 'duzeltme' ? '#e98aa5' : '#c8c8c8')}</span>
-          <span class="os-tx"><b>${esc(r.ad)}</b><span class="hint"><span>${esc(TYPE_NAMES[r.tur] || '')}</span> · <span data-notr>${esc(r.yazar || '')}</span>${r.yildiz !== null && r.yildiz !== undefined ? ` · <span title="GitHub">☆ ${r.yildiz}</span>` : ''}${ratings[r.key] ? ` · <span data-notr title="${ratings[r.key].count}">★ ${ratings[r.key].avg} (${ratings[r.key].count})</span>` : ''}${r.installed ? ` · <span>${esc(r.installed.enabled ? 'Kurulu' : 'Kapalı')}</span>` : ''}</span>
+          <span class="os-tx"><b>${esc(r.ad)}</b><span class="hint"><span>${esc(TYPE_NAMES[r.tur] || '')}</span> · <span data-notr>${esc(r.yazar || '')}</span>${r.yildiz !== null && r.yildiz !== undefined ? ` · ★ ${r.yildiz}` : ''}${r.installed ? ` · <span>${esc(r.installed.enabled ? 'Kurulu' : 'Kapalı')}</span>` : ''}</span>
             <span class="hint" style="margin-top:3px">${esc(r.aciklama || '')}</span></span>
           <span style="display:flex;flex-direction:column;gap:4px"></span></div>`);
         const btns = el.lastElementChild;
@@ -143,7 +141,6 @@
           });
         }
         if (r.site) add('Sayfası', () => api.openExternal(r.site));
-        if (r.key && window.RVAccount && window.RVAccount.info.configured) add('Puanlar…', () => window.RVAccount.openReviews(r.key, r.ad));
         list.appendChild(el);
       }
     };
@@ -151,7 +148,6 @@
       installed = await api.pluginList();
       try { if (force || !items.length) items = await api.storeList(force); $('.st-status', win).textContent = `${items.length} eklenti · GitHub “retrovm-eklenti”`; }
       catch (e) { $('.st-status', win).textContent = e.message; }
-      if (window.RVAccount) { const AC = window.RVAccount; ratings = await AC.ratingsFor(items.map((it) => ({ key: AC.repoKey(it.repo) })).concat(installed.map((p) => ({ key: p.id })))); }
       render();
     }
     $$('.st-cats .help-item', win).forEach((c) => c.addEventListener('click', () => { cat = c.dataset.cat; render(); }));
