@@ -98,5 +98,16 @@
     return { show };
   }
 
-  window.RVUI = { $, $$, h, esc, fmtRam, titlebarHtml, makeWindow, focusWin, dragBy, dialog, tabs };
+  /** Tema, vurgu rengi, yazı tipi ve sesler — ana pencere ve VM pencereleri ortak kullanır */
+  const THEMES = ['platinum', 'dark', 'phosphor'];
+  function applyTheme(s = {}) {
+    const b = document.body;
+    THEMES.forEach((t) => b.classList.toggle('theme-' + t, (s.theme || 'platinum') === t));
+    b.classList.toggle('font-system', s.font === 'system');
+    if (s.accent) { b.style.setProperty('--accent', s.accent); b.style.setProperty('--sel', s.accent); }
+    else { b.style.removeProperty('--accent'); b.style.removeProperty('--sel'); }
+    if (window.RVSound) RVSound.setEnabled(s.sounds !== false);
+  }
+
+  window.RVUI = { $, $$, h, esc, fmtRam, titlebarHtml, makeWindow, focusWin, dragBy, dialog, tabs, applyTheme, THEMES };
 })();

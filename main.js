@@ -42,6 +42,32 @@ async function initBackend() {
   env.store = store;
   runner = new QemuRunner(env);
   runner.on('state', (s) => broadcast('vm:state', s));
+  // Komut satırı aracı VM klasörünü ve QEMU'yu buradan bulur
+  try { fs.writeFileSync(path.join(app.getPath('userData'), 'konum.json'), JSON.stringify({ vmRoot, qemuDir, version: app.getVersion() }, null, 2)); } catch { /* yoksay */ }
+  // Komut satırından başlatılan (dış) VM'lerin açılıp kapanmasını izle
+  const ext = new Map();
+  setInterval(() => {
+    for (const vm of store.list()) {
+      const now = !runner.running.has(vm.id) && !!runner.external(vm.id);
+      if (now !== !!ext.get(vm.id)) { ext.set(vm.id, now); broadcast('vm:state', { id: vm.id, state: now ? 'running' : (store.get(vm.id) || {}).savedState ? 'saved' : 'off' }); }
+    }
+  }, 3000);
+  // Performans: çalışan VM'ler varsa 1,5 sn'de bir ölç ve pencerelere gönder
+  const { diff, stopSampler } = require('./src/stats');
+  const prev = new Map(); let busy = false;
+  setInterval(async () => {
+    if (busy || !runner.running.size) return;
+    busy = true;
+    try {
+      const now = Date.now();
+      const list = (await runner.collect()).map((r) => {
+        const p = prev.get(r.id); prev.set(r.id, { ...r, t: now });
+        return { id: r.id, state: r.state, ...diff(p, r, p ? now - p.t : 1, r.vcpus) };
+      });
+      broadcast('vm:stats', { at: now, list });
+    } catch { /* ölçüm hatası önemsiz */ } finally { busy = false; }
+  }, 1500);
+  app.on('will-quit', stopSampler);
   settings = loadSettings();
 }
 
@@ -252,6 +278,16 @@ handle('shell:help', (e, topic) => {
 });
 
 handle('app:quit', (e, mode) => { quitWith(mode || 'off'); return true; });
+
+// Komut satırı aracını kullanıcı PATH'ine ekle (Windows). Diğer sistemlerde nasıl yapılacağını döndürür.
+handle('cli:install', async () => {
+  const dir = path.dirname(process.execPath);
+  if (process.platform !== 'win32' || !app.isPackaged) return { done: false, how: `Geliştirme sürümünde: npm run cli -- liste\nKurulu sürümde: ${path.join(dir, 'retrovm')}` };
+  const ps = `$p=[Environment]::GetEnvironmentVariable('Path','User'); if(-not $p){$p=''}; if(($p -split ';') -notcontains '${dir.replace(/'/g, "''")}'){ [Environment]::SetEnvironmentVariable('Path', ($p.TrimEnd(';') + ';${dir.replace(/'/g, "''")}').TrimStart(';'), 'User') }`;
+  const r = await host.run('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps], 15000);
+  if (r.err) throw new Error(r.out || r.err.message);
+  return { done: true, how: 'Yeni bir Komut İstemi / PowerShell penceresi açın ve “retrovm yardim” yazın.' };
+});
 
 // Pencere kontrolleri (çerçevesiz pencereler için Platinum düğmeleri)
 ipcMain.on('win', (e, action) => {

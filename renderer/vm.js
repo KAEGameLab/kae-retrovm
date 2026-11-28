@@ -160,10 +160,21 @@
   // ---------- Durum çubuğu ----------
   function updateStatus() {
     const notes = (info && info.notes) || [];
-    $('#status').innerHTML = `<span class="led ${state === 'running' ? 'on' : ''}">HD</span><span class="led ${vm.iso ? 'on' : ''}">CD</span>
+    $('#status').innerHTML = `<span class="led" id="ledHd">HD</span><span class="led ${vm.iso ? 'on' : ''}">CD</span>
       <span class="led ${vm.net && vm.net.mode !== 'none' && state === 'running' ? 'on' : ''}">NET</span><span class="led">USB</span>
+      <span class="perf"><span class="m">CPU <span class="bar cpu"><i id="pfCpu" style="width:0"></i></span></span><span class="m">RAM <span class="bar ram"><i id="pfRam" style="width:0"></i></span></span><span class="m" id="pfDisk">Disk 0 KB/s</span></span>
       <span class="grow" title="${esc(notes.join('\n'))}">${notes.length ? '⚠︎ ' + esc(notes[0]) : ''}</span>
       <span>${fmtRam(vm.ram)} · ${vm.cpus} CPU · ${esc(vm.arch)} · ${esc(host.accel || '')}</span><span>Sağ Ctrl: klavyeyi bırak</span>`;
+  }
+  const fmtRate = (b) => (b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB/s` : `${Math.round(b / 1024)} KB/s`);
+  function onStats(p) {
+    const s = p.list.find((x) => x.id === id); if (!s || !$('#pfCpu')) return;
+    $('#pfCpu').style.width = s.cpu + '%';
+    $('#pfRam').style.width = Math.min(100, Math.round((s.ramMB / Math.max(1, vm.ram)) * 100)) + '%';
+    $('#pfCpu').parentElement.title = `İşlemci: %${s.cpu}`; $('#pfRam').parentElement.title = `Bellek: ${s.ramMB} MB / ${vm.ram} MB`;
+    const io = s.diskReadBps + s.diskWriteBps;
+    $('#pfDisk').textContent = `Disk ${fmtRate(io)}`;
+    $('#ledHd').classList.toggle('on', io > 0); // disk etkinliğinde HD ışığı yanar
   }
 
   // ---------- Mesaj katmanı ----------
@@ -242,8 +253,10 @@
   async function init() {
     [vm, host] = await Promise.all([api.getVM(id), api.hostInfo()]);
     if (!vm) { document.body.textContent = 'VM bulunamadı'; return; }
-    const settings = await api.getSettings(); RVSound.setEnabled(settings.sounds !== false);
-    document.body.classList.toggle('font-system', settings.font === 'system');
+    const settings = await api.getSettings();
+    window.RVUI.applyTheme(settings);
+    api.onSettings((s) => window.RVUI.applyTheme(s));
+    if (api.onStats) api.onStats(onStats);
     scale = (vm.display && vm.display.scale) || 'fit';
     if (vm.display && vm.display.crt) $('#screen').classList.add('crt');
     buildTitle(); buildToolbar();

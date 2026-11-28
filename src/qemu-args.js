@@ -243,6 +243,7 @@ function buildQemuCommand(vm, ctx) {
 
   // --- Kontrol kanalları ---
   a.push('-qmp', `tcp:127.0.0.1:${ctx.ports.qmp},server=on,wait=off`);
+  if (ctx.ports.ctl) a.push('-qmp', `tcp:127.0.0.1:${ctx.ports.ctl},server=on,wait=off`); // komut satırı / diğer pencereler için kontrol kanalı
   if (vm.serial && ctx.ports.serial) a.push('-serial', `tcp:127.0.0.1:${ctx.ports.serial},server=on,wait=off`);
   if (vm.gdb && ctx.ports.gdb) { a.push('-gdb', `tcp:127.0.0.1:${ctx.ports.gdb}`); if (vm.gdbWait) a.push('-S'); }
   if (ctx.loadState) a.push('-loadvm', ctx.loadState);

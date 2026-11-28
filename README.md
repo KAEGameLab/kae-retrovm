@@ -30,6 +30,11 @@ kullanır; arayüzü ise 90'ların sonundaki klasik masaüstlerinden esinlenmiş
   port yönlendirmeleriyle tek tıkla aktarılır (diskler kopyalanmaz).
 - **Güvenli çıkış:** VM'ler çalışırken çıkarsanız durumları kaydedilir / düzgünce kapatılır (siz seçersiniz).
 - **Otomatik güncelleme:** GitHub Releases üzerinden (kurulumlu sürüm).
+- **Performans:** VM penceresinde CPU / RAM / disk göstergeleri (disk ışığı gerçek etkinlikle yanar) ve tüm VM'ler için
+  canlı grafikli **Etkinlik Monitörü** (Ctrl+M).
+- **Temalar:** Platinum, Karanlık Platinum, Yeşil fosfor + özelleştirilebilir vurgu rengi.
+- **Komut satırı:** `retrovm liste`, `retrovm baslat "Windows 11"`, `retrovm kapat … --bekle`, `retrovm kaydet …`,
+  `retrovm olustur …`, `retrovm disa-aktar …` — arayüzde açık makineler de komut satırından kontrol edilebilir.
 
 ## Ekran görüntüleri
 

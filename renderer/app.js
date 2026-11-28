@@ -26,8 +26,8 @@
     duzen: [['Geri Al', 'Ctrl+Z', null, true], '-', ['Kes', 'Ctrl+X', null, true], ['Kopyala', 'Ctrl+C', null, true], ['Yapıştır', 'Ctrl+V', null, true], ['Tümünü Seç', 'Ctrl+A', null, true]],
     makine: [['Başlat', 'Ctrl+B', () => selected() && startVM(selected())], ['Ayarlar…', 'Ctrl+S', () => selected() && openSettings(selected())], ['Bilgi Al', 'Ctrl+İ', () => selected() && openInfo(selected())], '-',
       ['Klonla…', '', () => selected() && cloneVM(selected())], ['Dışa Aktar…', '', () => selected() && exportVM(selected())], ['Etiket', '', () => selected() && pickLabel(selected())], ['Klasöre Taşı…', '', () => selected() && moveToGroup(selected())], '-', ['Çöp Kutusuna At', 'Del', () => selected() && trashVM(selected())]],
-    gorunum: [['Simge Olarak', '', () => setView('icons')], ['Liste Olarak', '', () => setView('list')], '-', ['Ada Göre Sırala', '', () => sortBy('name')], ['Duruma Göre Sırala', '', () => sortBy('state')], ['Etikete Göre Sırala', '', () => sortBy('label')]],
-    yardim: [['RetroVM Yardım', 'F1', () => api.openHelp('qemu')], ['Donanım Hızlandırma Nasıl Açılır?', '', () => showAccelHelp(true)], '-', ['RetroVM Hakkında', '', () => openAbout()]],
+    gorunum: [['Simge Olarak', '', () => setView('icons')], ['Liste Olarak', '', () => setView('list')], '-', ['Ada Göre Sırala', '', () => sortBy('name')], ['Duruma Göre Sırala', '', () => sortBy('state')], ['Etikete Göre Sırala', '', () => sortBy('label')], '-', ['Etkinlik Monitörü', 'Ctrl+M', () => openActivityMonitor()], ['Tema ve Masaüstü…', '', () => openDesktopPrefs()]],
+    yardim: [['RetroVM Yardım', 'F1', () => api.openHelp('qemu')], ['Donanım Hızlandırma Nasıl Açılır?', '', () => showAccelHelp(true)], ['Komut Satırı Aracını Kur', '', () => installCli()], '-', ['RetroVM Hakkında', '', () => openAbout()]],
   };
   let openMenu = null;
   function buildMenus() {
@@ -53,6 +53,7 @@
       if (k === 'b' && selected()) { e.preventDefault(); startVM(selected()); }
       if (k === 's' && selected()) { e.preventDefault(); openSettings(selected()); }
       if (k === 'i' && selected()) { e.preventDefault(); openInfo(selected()); }
+      if (k === 'm') { e.preventDefault(); openActivityMonitor(); }
     });
     addEventListener('keydown', (e) => { if (e.key === 'Delete' && selected() && !e.target.closest('input,textarea')) trashVM(selected()); });
   }
@@ -80,8 +81,7 @@
       desk.style.backgroundImage = d.pattern === 'sky' ? img : `${img === 'none' ? '' : img + ', '}linear-gradient(135deg, ${base}, ${shade(base, -12)})`;
       desk.style.backgroundSize = d.pattern === 'sky' ? '100% 100%' : `${size}, 100% 100%`;
     }
-    document.body.classList.toggle('font-system', settings.font === 'system');
-    RVSound.setEnabled(settings.sounds !== false);
+    window.RVUI.applyTheme(settings);
   }
   function shade(hex, pct) {
     const n = parseInt(hex.slice(1), 16); const f = (c) => Math.max(0, Math.min(255, Math.round(c + (pct / 100) * 255)));
@@ -312,7 +312,12 @@
     const d = { ...(settings.desktop || {}) };
     const COLORS = ['#5f6b9c', '#008080', '#3a6ea5', '#6b4f8f', '#7a7a7a', '#2f5f3f', '#8f5f3f', '#202040'];
     const PATS = [['dots', 'Noktalı'], ['grid', 'Izgara'], ['checker', 'Dama'], ['sky', 'Gökyüzü'], ['none', 'Düz']];
+    const ACCENTS = [['', 'Klasik'], ['#3355aa', 'Lacivert'], ['#7a3fb0', 'Mor'], ['#c2410c', 'Turuncu'], ['#15803d', 'Yeşil'], ['#be123c', 'Kırmızı'], ['#0e7490', 'Camgöbeği']];
+    const THEME_NAMES = [['platinum', 'Platinum'], ['dark', 'Karanlık Platinum'], ['phosphor', 'Yeşil fosfor']];
     const body = h(`<div class="content gray" style="box-shadow:none;padding:12px">
+      <div class="group"><span class="legend">Tema</span><div class="row" style="flex-wrap:wrap">${THEME_NAMES.map(([k, n]) => `<label class="choice"><input type="radio" name="thm" value="${k}" ${(settings.theme || 'platinum') === k ? 'checked' : ''}> ${n}</label>`).join('')}</div>
+        <div class="row" style="flex-wrap:wrap"><span class="hint" style="width:70px">Vurgu:</span>${ACCENTS.map(([c, n]) => `<span data-acc="${c}" title="${n}" style="width:22px;height:18px;background:${c || '#000'};border:${(settings.accent || '') === c ? '3px solid var(--ink)' : '1px solid #000'};display:inline-block"></span>`).join('')}
+        <input type="color" value="${esc(settings.accent || '#3355aa')}" id="acc"></div></div>
       <div class="group"><span class="legend">Desen</span><div class="row" style="flex-wrap:wrap">${PATS.map(([k, n]) => `<label class="choice"><input type="radio" name="pat" value="${k}" ${d.kind !== 'image' && (d.pattern || 'dots') === k ? 'checked' : ''}> ${n}</label>`).join('')}
         <label class="choice"><input type="radio" name="pat" value="image" ${d.kind === 'image' ? 'checked' : ''}> Resim…</label></div></div>
       <div class="group"><span class="legend">Renk</span><div class="row">${COLORS.map((c) => `<span data-c="${c}" style="width:26px;height:20px;background:${c};border:${c === d.color ? '3px solid #000' : '1px solid #000'};display:inline-block"></span>`).join('')}
@@ -321,8 +326,15 @@
         <div class="row"><label style="width:auto"><input type="checkbox" id="snd" ${settings.sounds !== false ? 'checked' : ''}> Retro ses efektleri</label></div>
         <div class="row"><label style="width:auto"><input type="checkbox" id="pix" ${settings.font !== 'system' ? 'checked' : ''}> Piksel yazı tipi</label></div></div>
     </div>`);
-    const win = makeWindow({ id: 'deskprefs', title: 'Masaüstü ve Tercihler', x: 260, y: 90, w: 420, body });
-    const save = async () => { settings = await api.setSettings({ desktop: d, sounds: $('#snd', win).checked, font: $('#pix', win).checked ? 'pixel' : 'system' }); applySettings(); };
+    const win = makeWindow({ id: 'deskprefs', title: 'Masaüstü ve Tercihler', x: 260, y: 60, w: 440, body });
+    let accent = settings.accent || '';
+    const save = async () => {
+      settings = await api.setSettings({ desktop: d, sounds: $('#snd', win).checked, font: $('#pix', win).checked ? 'pixel' : 'system', theme: ($('input[name=thm]:checked', win) || {}).value || 'platinum', accent });
+      applySettings();
+    };
+    $$('input[name=thm]', win).forEach((r) => r.addEventListener('change', save));
+    $$('[data-acc]', win).forEach((s) => s.addEventListener('click', () => { accent = s.dataset.acc; $$('[data-acc]', win).forEach((x) => (x.style.border = x === s ? '3px solid var(--ink)' : '1px solid #000')); save(); }));
+    $('#acc', win).addEventListener('input', (e) => { accent = e.target.value; save(); });
     $$('input[name=pat]', win).forEach((r) => r.addEventListener('change', async () => {
       if (r.value === 'image') { const f = await api.pickFile('any'); if (f) { d.kind = 'image'; d.image = 'file:///' + f.replace(/\\/g, '/').replace(/^\/+/, ''); } }
       else { d.kind = 'pattern'; d.pattern = r.value; }
@@ -459,6 +471,59 @@
     });
     render();
     return win;
+  }
+
+  async function installCli() {
+    try {
+      const r = await api.installCli();
+      dialog({ icon: 'vm', title: r.done ? '“retrovm” komutu kuruldu' : 'Komut satırı aracı', text: r.how,
+        html: '<div class="cmd-box" style="height:auto;margin-top:8px">retrovm liste\nretrovm baslat "Windows 11"\nretrovm kapat "Windows 11" --bekle\nretrovm disa-aktar "Ubuntu" yedek.retrovm</div>' });
+    } catch (e) { dialog({ icon: 'stop', title: 'Kurulamadı', text: e.message }); }
+  }
+
+  // ================= Etkinlik Monitörü =================
+  const statHistory = new Map(); // vmId → son 60 ölçüm
+  let lastStats = { list: [] };
+  function recordStats(p) {
+    lastStats = p;
+    for (const s of p.list) { const h2 = statHistory.get(s.id) || []; h2.push(s); if (h2.length > 60) h2.shift(); statHistory.set(s.id, h2); }
+    renderActivity();
+  }
+  const fmtRate = (b) => (b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB/s` : `${Math.round(b / 1024)} KB/s`);
+  function spark(canvas, values, color) {
+    const c = canvas.getContext('2d'); const W = canvas.width; const H = canvas.height;
+    c.fillStyle = '#0b1236'; c.fillRect(0, 0, W, H);
+    c.fillStyle = 'rgba(255,255,255,.08)'; for (let y = 0; y < H; y += 7) c.fillRect(0, y, W, 1);
+    const bw = W / 60;
+    values.forEach((v, i) => { const hh = Math.max(1, Math.round((v / 100) * (H - 2))); c.fillStyle = color; c.fillRect(Math.floor(W - (values.length - i) * bw), H - hh, Math.ceil(bw) - 1, hh); });
+  }
+  function openActivityMonitor() {
+    const body = h(`<div style="display:flex;flex-direction:column;flex:1;min-height:0">
+      <div class="infobar"><span class="am-sum">Çalışan sanal makine yok</span><span>Son 90 saniye</span></div>
+      <div class="content" style="padding:8px"><table class="mini-table actmon"><thead><tr><th>Sanal makine</th><th>İşlemci</th><th></th><th>Bellek</th><th>Disk (okuma / yazma)</th></tr></thead><tbody></tbody></table></div></div>`);
+    makeWindow({ id: 'actmon', title: 'Etkinlik Monitörü', x: 160, y: 120, w: 640, hgt: 300, body });
+    renderActivity();
+  }
+  function renderActivity() {
+    const win = document.getElementById('actmon'); if (!win) return;
+    const tbody = $('tbody', win);
+    const list = lastStats.list.filter((s) => vms.some((v) => v.id === s.id));
+    $('.am-sum', win).textContent = list.length ? `${list.length} sanal makine çalışıyor · toplam ${fmtRam(list.reduce((a, s) => a + s.ramMB, 0))} bellek` : 'Çalışan sanal makine yok';
+    for (const tr of [...tbody.children]) if (!list.some((s) => s.id === tr.dataset.id)) tr.remove();
+    for (const s of list) {
+      const vm = vms.find((v) => v.id === s.id);
+      let tr = tbody.querySelector(`tr[data-id="${s.id}"]`);
+      if (!tr) {
+        tr = h(`<tr data-id="${s.id}"><td style="white-space:nowrap"><span class="state-dot ${vm.state}"></span>${esc(vm.name)}</td><td><canvas width="160" height="28"></canvas></td><td class="am-cpu" style="width:42px;text-align:right"></td><td class="am-ram"></td><td class="am-disk"></td></tr>`);
+        tbody.appendChild(tr);
+      }
+      spark($('canvas', tr), (statHistory.get(s.id) || []).map((x) => x.cpu), s.state === 'paused' ? '#f2b55a' : '#6fdc8c');
+      $('.am-cpu', tr).textContent = `%${s.cpu}`;
+      $('.am-ram', tr).textContent = `${s.ramMB} / ${vm.ram} MB`;
+      $('.am-disk', tr).textContent = `${fmtRate(s.diskReadBps)} / ${fmtRate(s.diskWriteBps)}`;
+    }
+    if (!list.length && !tbody.children.length) tbody.innerHTML = '<tr><td colspan="5" class="hint" style="padding:14px;text-align:center">Bir sanal makine başlatın; grafikler burada canlı görünecek.</td></tr>';
+    else [...tbody.querySelectorAll('tr:not([data-id])')].forEach((r) => r.remove());
   }
 
   // ================= İçe / dışa aktarma ve VirtualBox =================
@@ -673,6 +738,7 @@
       if (!vms.length) openWizard(); // ilk açılış: doğrudan sihirbaz
     }
     if (api.onOpenFile) api.onOpenFile((f) => importVMFile(f)); // .retrovm / .ova çift tıklama
+    if (api.onStats) api.onStats(recordStats);
     if (api.onUpdate) api.onUpdate(async (kind, p) => {
       if (kind === 'available' && p.portable) {
         const r = await dialog({ icon: 'vm', title: `RetroVM ${p.version} çıktı`, text: 'Taşınabilir sürüm kendini güncelleyemez; yeni sürümü indirme sayfasından alabilirsiniz.', buttons: [{ label: 'Sonra', value: 'no', cancel: true }, { label: 'İndirme sayfası', value: 'go', default: true }] });
@@ -696,7 +762,7 @@
       $$('.vm-icon').forEach(() => {}); renderGrids();
     });
     if (!api.mock && settings.sounds !== false) RVSound.play('startup');
-    window.__rv = { vboxImport, exportVM, importVMFile, openWizard, openSettings, openInfo, openManager, openSnapshots, openDesktopPrefs, showAccelHelp, trashVM, get vms() { return vms; }, select(id) { selectedId = id; renderGrids(); } };
+    window.__rv = { openActivityMonitor, vboxImport, exportVM, importVMFile, openWizard, openSettings, openInfo, openManager, openSnapshots, openDesktopPrefs, showAccelHelp, trashVM, get vms() { return vms; }, select(id) { selectedId = id; renderGrids(); } };
     demo();
   }
   function demo() {

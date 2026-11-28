@@ -65,3 +65,7 @@
 | 61 | Win / Alt+Tab | VM'e gitsin (Tuşlar menüsü + kapatma diyaloğu) |
 | 62 | RAM aşımı | Uyar ama izin ver |
 | 63 | Çıkışta | Sor (kaydet / kapatma sinyali / fişi çek) |
+| 64 | Yayın | v1.0 adıyla, kodlama bitince (şimdi değil) |
+| 65 | Performans | Durum çubuğunda mini grafik + ayrı Etkinlik Monitörü penceresi |
+| 66 | Komut satırı | Evet (`retrovm` aracı) |
+| 67 | Temalar | Karanlık Platinum, Yeşil fosfor, vurgu rengi özelleştirme |

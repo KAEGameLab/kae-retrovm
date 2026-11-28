@@ -45,6 +45,8 @@ contextBridge.exposeInMainWorld('retrovm', {
   importVM: (file) => call('vm:import', file),
   onJob: on('job:progress'),
   onOpenFile: on('app:openFile'),
+  onStats: on('vm:stats'),
+  installCli: () => call('cli:install'),
   onUpdate: (fn) => { const offs = ['update:available', 'update:ready'].map((ch) => on(ch)((p) => fn(ch.split(':')[1], p))); return () => offs.forEach((o) => o()); },
   installUpdate: () => ipcRenderer.invoke('update:install'),
   openReleases: () => ipcRenderer.invoke('update:openPage'),

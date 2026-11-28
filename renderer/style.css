@@ -313,3 +313,60 @@ body.vmwin .vm-toolbar, body.vmwin .vm-status { flex: none; }
 
 .progress.indeterminate i { width: 100% !important; animation: barber 1s linear infinite; background-size: 17px 17px; }
 @keyframes barber { from { background-position: 0 0; } to { background-position: 17px 0; } }
+
+/* =====================================================================
+   TEMALAR — Karanlık Platinum ve Yeşil fosfor. Vurgu rengi: --accent / --sel
+   ===================================================================== */
+.vm-icon.selected .label, .desk-icon.selected .label, .wizard .side .step.current { background: var(--sel, #000); }
+.os-pick.selected { border-color: var(--sel, #000); }
+
+body.theme-dark {
+  --plat-bg: #3a3a41; --plat-light: #5c5c66; --plat-mid: #4a4a52; --plat-dark: #1e1e22; --plat-darker: #0e0e10; --ink: #e9e9ef; --accent-hi: #3d4777;
+  --t-panel: #3a3a41; --t-content: #24242a; --t-ink: #e9e9ef; --t-dim: #a7a9bb; --t-line: #0b0b0d; --t-field: #1b1b20;
+  --t-btn: linear-gradient(#5a5a64, #3d3d45); --t-bar: linear-gradient(#4a4a53, #36363d); --t-hi: #34365a;
+  --t-stripes: repeating-linear-gradient(#686872 0 1px, #2a2a30 1px 2px); --t-side: linear-gradient(#2c3352, #232842); --t-glow: none;
+}
+body.theme-phosphor {
+  --plat-bg: #061006; --plat-light: #0f2a12; --plat-mid: #0a1c0c; --plat-dark: #1d7a35; --plat-darker: #2fbf55; --ink: #3dff6e; --accent: #1d7a35; --accent-hi: #0f3a18;
+  --t-panel: #061006; --t-content: #020702; --t-ink: #3dff6e; --t-dim: #23a748; --t-line: #2fbf55; --t-field: #020702;
+  --t-btn: linear-gradient(#0d2410, #061006); --t-bar: linear-gradient(#0b1d0d, #061006); --t-hi: #0f3a18;
+  --t-stripes: repeating-linear-gradient(#2fbf55 0 1px, transparent 1px 3px); --t-side: #041004; --t-glow: 0 0 3px rgba(61, 255, 110, .55);
+}
+body.theme-phosphor { --sel: #1d7a35; }
+body.theme-phosphor #desktop { background-color: #000 !important; background-image: repeating-linear-gradient(rgba(61,255,110,.05) 0 1px, transparent 1px 3px) !important; background-size: auto !important; }
+
+:is(body.theme-dark, body.theme-phosphor) { color: var(--t-ink); text-shadow: var(--t-glow); }
+:is(body.theme-dark, body.theme-phosphor) :is(#menubar, .vm-toolbar, .vm-status, .window .infobar) { background: var(--t-bar); color: var(--t-ink); border-color: var(--t-line); }
+:is(body.theme-dark, body.theme-phosphor) :is(.window, .dialog, .dropdown, .titlebar, .titlebar .title, .group > .legend, .tabpanel, .tab.active, .modal-backdrop .dialog .inner) { background: var(--t-panel); color: var(--t-ink); border-color: var(--t-line); }
+:is(body.theme-dark, body.theme-phosphor) .titlebar .stripes { background: var(--t-stripes); }
+:is(body.theme-dark, body.theme-phosphor) .window .content { background: var(--t-content); color: var(--t-ink); box-shadow: inset 1px 1px 0 var(--t-line); }
+:is(body.theme-dark, body.theme-phosphor) .window .content.gray { background: var(--t-panel); }
+:is(body.theme-dark, body.theme-phosphor) :is(.btn, .tbtn, .tab:not(.active), .wbtn) { background: var(--t-btn); color: var(--t-ink); border-color: var(--t-line); box-shadow: none; }
+:is(body.theme-dark, body.theme-phosphor) .btn.default { outline-color: var(--t-ink); }
+:is(body.theme-dark, body.theme-phosphor) :is(.field, select.field, .mini-table, .os-list, .os-pick, .cmd-box, .progress, textarea) { background: var(--t-field); color: var(--t-ink); border-color: var(--t-line); }
+:is(body.theme-dark, body.theme-phosphor) .mini-table th { background: var(--t-bar); color: var(--t-ink); border-color: var(--t-line); }
+:is(body.theme-dark, body.theme-phosphor) .mini-table td, :is(body.theme-dark, body.theme-phosphor) .os-row { border-color: var(--plat-mid); }
+:is(body.theme-dark, body.theme-phosphor) :is(.hint, .vm-icon .state, .info-table td:first-child, .wizard .side .step) { color: var(--t-dim); }
+:is(body.theme-dark, body.theme-phosphor) :is(.choice:hover, .os-row:hover) { background: var(--t-hi); }
+:is(body.theme-dark, body.theme-phosphor) .os-pick.selected { background: var(--t-hi); }
+:is(body.theme-dark, body.theme-phosphor) .wizard .side { background: var(--t-side); border-color: var(--t-line); }
+:is(body.theme-dark, body.theme-phosphor) :is(.group, .wizard .footer, .footer) { border-color: var(--t-line) !important; box-shadow: none; }
+:is(body.theme-dark, body.theme-phosphor) .vm-icon svg, :is(body.theme-dark, body.theme-phosphor) .info-head svg { filter: none; }
+body.theme-phosphor .vm-icon svg, body.theme-phosphor .desk-icon svg, body.theme-phosphor .os-pick svg, body.theme-phosphor .os-ic svg { filter: grayscale(1) sepia(1) hue-rotate(60deg) saturate(4) brightness(.9); }
+body.theme-phosphor .desk-icon .label { color: var(--t-ink); text-shadow: var(--t-glow); }
+body.theme-phosphor .wbtn::after { border-color: var(--t-ink) !important; }
+:is(body.theme-dark, body.theme-phosphor) .dropdown .item:hover:not(.disabled) { background: var(--accent); color: #fff; }
+
+/* ---------- Performans: mini göstergeler ve Etkinlik Monitörü ---------- */
+.perf { display: inline-flex; gap: 6px; align-items: center; }
+.perf .m { display: inline-flex; align-items: center; gap: 3px; }
+.perf .bar { width: 34px; height: 9px; border: 1px solid #555; background: #fff; position: relative; overflow: hidden; }
+.perf .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: repeating-linear-gradient(90deg, #3355aa 0 2px, #6f8fff 2px 3px); }
+.perf .bar.cpu i { background: repeating-linear-gradient(90deg, #2a9d4a 0 2px, #6fdc8c 2px 3px); }
+.perf .bar.ram i { background: repeating-linear-gradient(90deg, #c77a12 0 2px, #f2b55a 2px 3px); }
+.actmon td canvas { display: block; image-rendering: pixelated; border: 1px solid #555; background: #0b1236; }
+.actmon td { vertical-align: middle; }
+body.theme-phosphor :is(.vm-icon.selected .label, .desk-icon.selected .label, .wizard .side .step.current) { background: var(--t-ink); color: #021; text-shadow: none; }
+:is(body.theme-dark, body.theme-phosphor) select.field {
+  background-image: linear-gradient(45deg, transparent 50%, var(--t-ink) 50%), linear-gradient(135deg, var(--t-ink) 50%, transparent 50%);
+  background-position: calc(100% - 11px) 50%, calc(100% - 7px) 50%; background-size: 4px 4px, 4px 4px; background-repeat: no-repeat; }

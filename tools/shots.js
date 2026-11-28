@@ -70,6 +70,22 @@ module.exports = async function shots(app, ctx) {
     await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openSettings(__rv.vms.find(v=>v.name==='Alpine Linux'), 7)`); await sleep(800);
     await shot(main, '13-ayarlar-paylasim.png');
   }
+  if (plan.includes('actmon')) {
+    const vw = ctx.vmWindows.get(alp.id) || (ctx.openVmWindow(alp.id), await sleep(25000), ctx.vmWindows.get(alp.id));
+    vw.setSize(860, 640); await sleep(3500);
+    await shot(vw, '19-vm-performans.png');
+    main.focus();
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openManager(); __rv.openActivityMonitor(); 0`); await sleep(9000);
+    await shot(main, '20-etkinlik-monitoru.png');
+  }
+  if (plan.includes('themes')) {
+    main.focus();
+    for (const [theme, accent, file] of [['dark', '', '21-tema-karanlik.png'], ['phosphor', '', '22-tema-fosfor.png'], ['platinum', '#7a3fb0', '23-tema-vurgu-mor.png']]) {
+      await js(main, `window.retrovm.setSettings({ theme: '${theme}', accent: '${accent}' }).then(() => { document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openManager(); __rv.select(__rv.vms.find(v=>v.name==='Windows 11').id); __rv.openWizard(0); }); 0`);
+      await sleep(1500); await shot(main, file);
+    }
+    await js(main, `window.retrovm.setSettings({ theme: 'platinum', accent: '' }); 0`);
+  }
   await ctx.runner.stopAll(); await sleep(500);
   app.exit(0);
 };

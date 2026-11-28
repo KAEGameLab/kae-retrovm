@@ -9,7 +9,8 @@
     "test": "node --test test/*.test.js",
     "dist": "electron-builder --win",
     "make:icons": "node tools/make-icons.js",
-    "build:guest-iso": "./tools/build-guest-iso.sh"
+    "build:guest-iso": "./tools/build-guest-iso.sh",
+    "cli": "node cli/retrovm.js"
   },
   "author": "KAE Labs",
   "license": "GPL-2.0-only",
@@ -42,6 +43,7 @@
       "main.js",
       "preload.js",
       "package.json",
+      "cli/**/*",
       "src/**/*",
       "renderer/**/*",
       "!src/rfb-entry.js"
@@ -88,7 +90,13 @@
           ]
         }
       ],
-      "icon": "build/icon.png"
+      "icon": "build/icon.png",
+      "extraFiles": [
+        {
+          "from": "build/retrovm.cmd",
+          "to": "retrovm.cmd"
+        }
+      ]
     },
     "nsis": {
       "oneClick": false,
@@ -113,5 +121,8 @@
         "releaseType": "release"
       }
     ]
+  },
+  "bin": {
+    "retrovm": "cli/retrovm.js"
   }
 }

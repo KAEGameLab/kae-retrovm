@@ -47,7 +47,7 @@ class QmpClient extends EventEmitter {
       const s = net.connect(this.port, '127.0.0.1');
       let greeted = false;
       s.on('error', (e) => { if (!greeted) reject(e); /* kapanırken ECONNRESET normaldir */ });
-      s.on('close', () => this.emit('close'));
+      s.on('close', () => { this.sock = null; this.pending.splice(0).forEach((p) => p.reject(new Error('QMP bağlantısı kapandı'))); this.emit('close'); });
       s.on('data', (d) => {
         this.buf += d.toString('utf8');
         let i;
@@ -78,8 +78,30 @@ class QemuRunner extends EventEmitter {
   /** env: { qemuDir, firmware, accel, platform, hostArch, swtpm, store, audioBackend } */
   constructor(env) { super(); this.env = env; this.running = new Map(); }
 
-  isRunning(id) { return this.running.has(id); }
-  info(id) { const r = this.running.get(id); return r ? { wsPort: r.ports.ws, serialPort: r.ports.serial, gdbPort: r.ports.gdb, state: r.state, notes: r.notes } : null; }
+  isRunning(id) { return this.running.has(id) || !!this.external(id); }
+  info(id) {
+    const r = this.running.get(id);
+    if (r) return { wsPort: r.ports.ws, serialPort: r.ports.serial, gdbPort: r.ports.gdb, state: r.state, notes: r.notes };
+    const x = this.external(id);
+    return x ? { wsPort: x.ports.ws, serialPort: x.ports.serial, gdbPort: x.ports.gdb, state: 'running', notes: x.notes || [], external: true } : null;
+  }
+
+  // ---- Çalışma kaydı: başka bir RetroVM süreci (ör. komut satırı) tarafından başlatılan VM'ler ----
+  runtimeFile(id) { return path.join(this.env.store.dirOf(id), 'calisiyor.json'); }
+  /** Bu süreçte değil ama başka bir süreçte çalışan VM'in kaydı (yoksa null) */
+  external(id) {
+    if (this.running.has(id)) return null;
+    let x; try { x = JSON.parse(fs.readFileSync(this.runtimeFile(id), 'utf8')); } catch { return null; }
+    try { process.kill(x.pid, 0); return x; } catch { try { fs.unlinkSync(this.runtimeFile(id)); } catch { /* yoksay */ } return null; }
+  }
+  /** QMP komutu çalıştır: yerel VM'de kalıcı bağlantı, dış VM'de kısa süreli kontrol bağlantısı */
+  async _withQmp(id, fn) {
+    const r = this.running.get(id);
+    if (r && r.qmp) return fn(r.qmp, r);
+    const x = this.external(id); if (!x) throw new Error('VM çalışmıyor');
+    const q = new QmpClient(x.ports.ctl); await q.connect(20);
+    try { return await fn(q, null); } finally { q.close(); }
+  }
 
   async start(vm) {
     if (this.running.has(vm.id)) return this.info(vm.id);
@@ -90,7 +112,8 @@ class QemuRunner extends EventEmitter {
     for (const d of vm.disks || []) if (!fs.existsSync(d.path)) throw new Error(`Disk dosyası bulunamadı:\n${d.path}`);
     if (vm.iso && !fs.existsSync(vm.iso)) throw new Error(`ISO dosyası bulunamadı:\n${vm.iso}\nAyarlar → Depolama'dan yeni ISO seçin.`);
     const vmDir = this.env.store.dirOf(vm.id);
-    const ports = { vnc: await freeVncDisplay(), ws: await freePort(), qmp: await freePort(), serial: vm.serial ? await freePort() : null, gdb: vm.gdb ? await freePort() : null };
+    if (this.external(vm.id)) throw new Error('Bu sanal makine zaten başka bir RetroVM penceresinde veya komut satırında çalışıyor.');
+    const ports = { vnc: await freeVncDisplay(), ws: await freePort(), qmp: await freePort(), ctl: await freePort(), serial: vm.serial ? await freePort() : null, gdb: vm.gdb ? await freePort() : null };
     let tpmProc = null; let tpmSocket = null;
     if (vm.tpm && this.env.swtpm) {
       const tpmDir = path.join(vmDir, 'tpm'); fs.mkdirSync(tpmDir, { recursive: true });
@@ -116,12 +139,14 @@ class QemuRunner extends EventEmitter {
     let stderr = '';
     proc.stdout.pipe(log, { end: false });
     proc.stderr.on('data', (d) => { stderr += d; log.write(d); });
-    const rec = { proc, ports, state: 'running', notes: cmd.notes, qmp: null, tpmProc, cmd };
+    const rec = { proc, ports, state: 'running', notes: cmd.notes, qmp: null, tpmProc, cmd, vcpus: vm.cpus || 1 };
     this.running.set(vm.id, rec);
+    try { fs.writeFileSync(this.runtimeFile(vm.id), JSON.stringify({ pid: proc.pid, owner: process.pid, ports, notes: cmd.notes, vcpus: vm.cpus || 1, at: new Date().toISOString() })); } catch { /* yoksay */ }
 
     const exited = new Promise((resolve) => proc.once('exit', (code) => resolve(code)));
     proc.once('exit', (code) => {
       this.running.delete(vm.id);
+      try { fs.unlinkSync(this.runtimeFile(vm.id)); } catch { /* yoksay */ }
       if (tpmProc) tpmProc.kill();
       if (dav) dav.stop();
       if (rec.qmp) rec.qmp.close();
@@ -154,47 +179,68 @@ class QemuRunner extends EventEmitter {
   }
 
   _set(id, state) { const r = this.running.get(id); if (r) { r.state = state; this.emit('state', { id, state }); } }
-  _rec(id) { const r = this.running.get(id); if (!r || !r.qmp) throw new Error('VM çalışmıyor'); return r; }
 
-  pause(id) { return this._rec(id).qmp.exec('stop'); }
-  resume(id) { return this._rec(id).qmp.exec('cont'); }
-  reset(id) { return this._rec(id).qmp.exec('system_reset'); }
+  pause(id) { return this._withQmp(id, (q) => q.exec('stop')); }
+  resume(id) { return this._withQmp(id, (q) => q.exec('cont')); }
+  reset(id) { return this._withQmp(id, (q) => q.exec('system_reset')); }
   /** ACPI kapatma sinyali (misafir düzgün kapanır) */
-  acpiShutdown(id) { return this._rec(id).qmp.exec('system_powerdown'); }
+  acpiShutdown(id) { return this._withQmp(id, (q) => q.exec('system_powerdown')); }
   /** Fişi çek */
   async powerOff(id) {
-    const r = this.running.get(id); if (!r) return;
-    try { await r.qmp.exec('quit'); } catch { r.proc.kill(); }
+    const r = this.running.get(id);
+    if (r) {
+      const done = () => r.proc.exitCode !== null || r.proc.signalCode !== null;
+      const exited = new Promise((res) => (done() ? res() : r.proc.once("exit", res)));
+      try { await Promise.race([r.qmp.exec('quit'), sleep(4000)]); } catch { /* bağlantı kapandıysa da sorun yok */ }
+      await Promise.race([exited, sleep(4000)]);
+      if (!done()) r.proc.kill();
+      return;
+    }
+    const x = this.external(id); if (!x) return;
+    try { await this._withQmp(id, (q) => q.exec('quit')); } catch { try { process.kill(x.pid); } catch { /* yoksay */ } }
   }
   /** Durumu kaydet ve kapat (VirtualBox "Save State" karşılığı) — tüm diskler qcow2 olmalı */
   async saveState(id) {
-    const r = this._rec(id);
     const tag = 'retrovm-kayitli';
-    await r.qmp.exec('stop');
-    const out = await r.qmp.hmp(`savevm ${tag}`);
-    if (out && /error|not support/i.test(out)) { await r.qmp.exec('cont'); throw new Error('Durum kaydedilemedi: ' + out.trim()); }
-    this.env.store.update(id, { savedState: tag });
-    r.finalState = 'saved';
-    await r.qmp.exec('quit');
+    await this._withQmp(id, async (q, r) => {
+      await q.exec('stop');
+      const out = await q.hmp(`savevm ${tag}`);
+      if (out && /error|not support/i.test(out)) { await q.exec('cont'); throw new Error('Durum kaydedilemedi: ' + out.trim()); }
+      this.env.store.update(id, { savedState: tag });
+      if (r) r.finalState = 'saved';
+      await q.exec('quit');
+    });
   }
-  async takeSnapshot(id, name) {
-    const r = this._rec(id);
+  async takeSnapshot(id) {
     const tag = 'snap-' + Date.now().toString(36);
-    const out = await r.qmp.hmp(`savevm ${tag}`);
+    const out = await this._withQmp(id, (q) => q.hmp(`savevm ${tag}`));
     if (out && /error|not support/i.test(out)) throw new Error(out.trim());
     return tag;
   }
-  async restoreSnapshot(id, tag) { const out = await this._rec(id).qmp.hmp(`loadvm ${tag}`); if (out && /error/i.test(out)) throw new Error(out.trim()); }
+  async restoreSnapshot(id, tag) { const out = await this._withQmp(id, (q) => q.hmp(`loadvm ${tag}`)); if (out && /error/i.test(out)) throw new Error(out.trim()); }
   async changeIso(id, file) {
-    const r = this._rec(id);
-    if (!file) return r.qmp.exec('eject', { id: 'cd0', force: true }).catch(() => r.qmp.hmp('eject -f cd0'));
-    return r.qmp.hmp(`change cd0 "${file.replace(/"/g, '\\"')}"`);
+    return this._withQmp(id, (q) => (!file ? q.exec('eject', { id: 'cd0', force: true }).catch(() => q.hmp('eject -f cd0')) : q.hmp(`change cd0 "${file.replace(/"/g, '\\"')}"`)));
   }
-  async screenshot(id, file) { return this._rec(id).qmp.exec('screendump', { filename: file, format: 'png' }); }
-  async usbAttach(id, dev) { return this._rec(id).qmp.exec('device_add', { driver: 'usb-host', bus: 'xhci.0', id: `usb-${dev.vendorId}-${dev.productId}`, vendorid: parseInt(dev.vendorId, 16), productid: parseInt(dev.productId, 16) }); }
-  async usbDetach(id, dev) { return this._rec(id).qmp.exec('device_del', { id: `usb-${dev.vendorId}-${dev.productId}` }); }
+  async screenshot(id, file) { return this._withQmp(id, (q) => q.exec('screendump', { filename: file, format: 'png' })); }
+  async usbAttach(id, dev) { return this._withQmp(id, (q) => q.exec('device_add', { driver: 'usb-host', bus: 'xhci.0', id: `usb-${dev.vendorId}-${dev.productId}`, vendorid: parseInt(dev.vendorId, 16), productid: parseInt(dev.productId, 16) })); }
+  async usbDetach(id, dev) { return this._withQmp(id, (q) => q.exec('device_del', { id: `usb-${dev.vendorId}-${dev.productId}` })); }
+  /** QEMU durum sorgusu (running / paused …) */
+  async status(id) { return this._withQmp(id, (q) => q.exec('query-status')); }
 
   async stopAll() { await Promise.all([...this.running.keys()].map((id) => this.powerOff(id))); }
+
+  /** Performans ölçümü için ham veriler: süreç CPU/RAM + QMP disk sayaçları */
+  async collect() {
+    const { sampleProcesses } = require('./stats');
+    const recs = [...this.running.entries()].filter(([, r]) => r.qmp && r.proc && r.proc.pid);
+    const procs = await sampleProcesses(recs.map(([, r]) => r.proc.pid));
+    return Promise.all(recs.map(async ([id, r]) => {
+      let rd = 0; let wr = 0;
+      try { for (const b of await r.qmp.exec('query-blockstats')) { rd += b.stats.rd_bytes || 0; wr += b.stats.wr_bytes || 0; } } catch { /* yoksay */ }
+      const p = procs.get(r.proc.pid) || { cpuMs: 0, rss: 0 };
+      return { id, state: r.state, vcpus: r.vcpus || 1, cpuMs: p.cpuMs, rss: p.rss, rd, wr };
+    }));
+  }
 }
 
 module.exports = { QemuRunner, QmpClient, freePort, sharesFor };
