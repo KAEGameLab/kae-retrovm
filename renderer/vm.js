@@ -45,7 +45,7 @@
   // ---------- Araç çubuğu ----------
   const TOOLS = [
     ['power', 'play', 'Başlat'], ['pause', 'pause', 'Duraklat'], ['acpi', 'stop', 'Kapat'], ['reset', 'reset', 'Sıfırla'], '|',
-    ['snap', 'snap', 'Anlık görüntü'], ['iso', 'disc', 'CD/ISO'], ['usb', 'gear', 'USB'], ['cad', 'gear', 'Ctrl+Alt+Del'], '|',
+    ['snap', 'snap', 'Anlık görüntü'], ['iso', 'disc', 'CD/ISO'], ['usb', 'gear', 'USB'], ['cad', 'gear', 'Tuşlar'], '|',
     ['scale', 'full', 'Ölçek: Sığdır'], ['crt', 'gear', 'CRT'], ['full', 'full', 'Tam ekran'],
   ];
   function buildToolbar() {
@@ -63,7 +63,7 @@
           case 'snap': return takeSnapshot();
           case 'iso': return isoMenu(b);
           case 'usb': return usbMenu(b);
-          case 'cad': return rfb && rfb.sendCtrlAltDel();
+          case 'cad': return keysMenu(b);
           case 'scale': return cycleScale();
           case 'crt': $('#screen').classList.toggle('crt'); return api.updateVM(id, { display: { ...vm.display, crt: $('#screen').classList.contains('crt') } });
           case 'full': return document.fullscreenElement ? document.exitFullscreen() : $('#screen').requestFullscreen();
@@ -103,6 +103,28 @@
           dialog({ icon: 'vm', title: 'Misafir Eklentileri takıldı', text: vm.os === 'windows' ? 'Misafirde CD sürücüsünü açın ve windows\\RetroVM-Kur.cmd dosyasını “Yönetici olarak çalıştır” ile başlatın.' : 'Misafirde terminal açıp CD içindeki linux/retrovm-kur.sh betiğini sudo ile çalıştırın.' });
         } catch (e) { dialog({ icon: 'stop', title: 'Takılamadı', text: e.message }); }
       } },
+    ]);
+  }
+  // Ana bilgisayarın yakaladığı tuş birleşimleri (Win, Alt+Tab…) için "Tuşlar" menüsü
+  const K = { ctrl: [0xffe3, 'ControlLeft'], alt: [0xffe9, 'AltLeft'], del: [0xffff, 'Delete'], win: [0xffeb, 'MetaLeft'], tab: [0xff09, 'Tab'], esc: [0xff1b, 'Escape'], f4: [0xffc1, 'F4'], prt: [0xff61, 'PrintScreen'], f1: [0xffbe, 'F1'], f2: [0xffbf, 'F2'], f7: [0xffc4, 'F7'], bsp: [0xff08, 'Backspace'] };
+  function combo(...names) {
+    if (!rfb) return;
+    names.forEach((n) => rfb.sendKey(K[n][0], K[n][1], true));
+    names.slice().reverse().forEach((n) => rfb.sendKey(K[n][0], K[n][1], false));
+    rfb.focus();
+  }
+  function keysMenu(anchor) {
+    popup(anchor, [
+      { label: 'Ctrl+Alt+Del', fn: () => rfb && rfb.sendCtrlAltDel() },
+      { label: 'Windows tuşu', fn: () => combo('win') },
+      { label: 'Alt+Tab', fn: () => combo('alt', 'tab') },
+      { label: 'Alt+F4', fn: () => combo('alt', 'f4') },
+      { label: 'Ctrl+Esc', fn: () => combo('ctrl', 'esc') },
+      { label: 'Print Screen', fn: () => combo('prt') }, '-',
+      { label: 'Ctrl+Alt+F1 (Linux konsol 1)', fn: () => combo('ctrl', 'alt', 'f1') },
+      { label: 'Ctrl+Alt+F2 (Linux konsol 2)', fn: () => combo('ctrl', 'alt', 'f2') },
+      { label: 'Ctrl+Alt+F7 (Linux masaüstü)', fn: () => combo('ctrl', 'alt', 'f7') },
+      { label: 'Ctrl+Alt+Backspace', fn: () => combo('ctrl', 'alt', 'bsp') },
     ]);
   }
   function usbMenu(anchor) {
@@ -225,6 +247,7 @@
     scale = (vm.display && vm.display.scale) || 'fit';
     if (vm.display && vm.display.crt) $('#screen').classList.add('crt');
     buildTitle(); buildToolbar();
+    if (api.onRequestClose) api.onRequestClose(() => requestClose());
     api.onState((s) => {
       if (s.id !== id) return;
       state = s.state; updateToolbar();

@@ -42,7 +42,20 @@ module.exports = async function shots(app, ctx) {
     if (plan.includes('isomenu')) { await js(vw, `document.querySelector('.tbtn[data-t=iso]').click()`); await sleep(500); await shot(vw, '11-eklenti-menusu.png');
       await js(vw, `[...document.querySelectorAll('.dropdown .item')].find(i=>i.textContent.includes('Misafir Eklentilerini')).dispatchEvent(new MouseEvent('mouseup'))`); await sleep(1200); await shot(vw, '12-eklenti-takildi.png');
       await js(vw, `document.querySelector('.modal-backdrop .btn').click()`); await sleep(300); }
+    if (plan.includes('keys')) { vw.focus(); await js(vw, `document.querySelector('.tbtn[data-t=cad]').click()`); await sleep(500); await shot(vw, '17-tuslar-menusu.png');
+      await js(vw, `document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))`); await sleep(200); }
     if (plan.includes('close')) { await js(vw, `document.querySelector('.titlebar .close').click()`); await sleep(600); await shot(vw, '08-kapat-diyalog.png'); }
+    if (plan.includes('quit')) { main.focus(); await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openManager()`); await sleep(500); main.close(); await sleep(900); await shot(main, '18-cikista-sor.png');
+      await js(main, `document.querySelector('.modal-backdrop [data-v=cancel]').click()`); await sleep(300); }
+  }
+  if (plan.includes('portab')) {
+    main.focus();
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openManager(); __rv.vboxImport(false); 0`); await sleep(1500);
+    await shot(main, '15-virtualbox-aktar.png');
+    await js(main, `document.querySelector('.modal-backdrop [data-v=no]').click()`); await sleep(300);
+    await js(main, `__rv.exportVM(__rv.vms.find(v=>v.name==='Windows 11')); 0`); await sleep(800);
+    await shot(main, '16-disa-aktar.png');
+    await js(main, `document.querySelector('.modal-backdrop [data-v=no]').click()`); await sleep(300);
   }
   if (plan.includes('download')) {
     main.focus();

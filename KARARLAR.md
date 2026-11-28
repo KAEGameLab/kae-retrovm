@@ -58,3 +58,10 @@
 | 54 | İlk açılış | Hiç VM yoksa sihirbaz doğrudan açılsın |
 | 55 | Güncelleme | Otomatik, GitHub Releases üzerinden |
 | 56 | Kısayollar | Menülerde Ctrl gösterilsin |
+| 57 | Windows paketi | GitHub Actions ile derlenir (etiket → Releases) |
+| 58 | Uygulama simgesi | B) Ekranda "VM" yazısı |
+| 59 | Dışa/içe aktarma | .retrovm paketi + OVA |
+| 60 | VirtualBox | Otomatik bul ve aktar |
+| 61 | Win / Alt+Tab | VM'e gitsin (Tuşlar menüsü + kapatma diyaloğu) |
+| 62 | RAM aşımı | Uyar ama izin ver |
+| 63 | Çıkışta | Sor (kaydet / kapatma sinyali / fişi çek) |

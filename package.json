@@ -7,17 +7,111 @@
     "start": "electron .",
     "build:novnc": "esbuild src/rfb-entry.js --bundle --format=iife --minify --outfile=renderer/vendor/novnc.js",
     "test": "node --test test/*.test.js",
-    "dist": "electron-builder --win"
+    "dist": "electron-builder --win",
+    "make:icons": "node tools/make-icons.js",
+    "build:guest-iso": "./tools/build-guest-iso.sh"
   },
   "author": "KAE Labs",
   "license": "GPL-2.0-only",
   "dependencies": {
-    "@novnc/novnc": "^1.5.0",
-    "adm-zip": "^0.5.16"
+    "adm-zip": "^0.5.16",
+    "electron-updater": "^6.3.9",
+    "tar": "^7.4.3"
   },
   "devDependencies": {
     "electron": "^33.2.1",
-    "esbuild": "^0.24.0"
+    "electron-builder": "^25.1.8",
+    "esbuild": "^0.24.0",
+    "@novnc/novnc": "^1.5.0"
   },
-  "productName": "RetroVM"
+  "productName": "RetroVM",
+  "homepage": "https://github.com/KAEGameLab/kae-retrovm",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/KAEGameLab/kae-retrovm.git"
+  },
+  "build": {
+    "appId": "com.kaelabs.retrovm",
+    "productName": "RetroVM",
+    "copyright": "© KAE Labs",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "package.json",
+      "src/**/*",
+      "renderer/**/*",
+      "!src/rfb-entry.js"
+    ],
+    "extraResources": [
+      {
+        "from": "vendor/qemu/win32",
+        "to": "qemu",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "vendor/RetroVM-Eklentileri.iso",
+        "to": "RetroVM-Eklentileri.iso"
+      }
+    ],
+    "fileAssociations": [
+      {
+        "ext": "retrovm",
+        "name": "RetroVM.Paket",
+        "description": "RetroVM sanal makine paketi",
+        "role": "Editor"
+      },
+      {
+        "ext": "ova",
+        "name": "RetroVM.OVA",
+        "description": "Sanal makine (OVA)",
+        "role": "Viewer"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "RetroVM",
+      "installerLanguages": [
+        "tr_TR"
+      ],
+      "language": "1055",
+      "artifactName": "RetroVM-Kurulum-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "RetroVM-Tasinabilir-${version}.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "KAEGameLab",
+        "repo": "kae-retrovm",
+        "releaseType": "release"
+      }
+    ]
+  }
 }

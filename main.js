@@ -9,6 +9,7 @@ const { QemuRunner } = require('./src/qemu-runner');
 const { buildQemuCommand, toShellString } = require('./src/qemu-args');
 const { OS_FAMILIES, PROFILES } = require('./src/profiles');
 const downloads = require('./src/downloads');
+const portability = require('./src/portability');
 
 /** Misafir Eklentileri ISO'su: paketlenmiş uygulamada resources/, geliştirmede vendor/ */
 function guestIsoPath() {
@@ -62,8 +63,36 @@ function createMainWindow() {
     icon: path.join(__dirname, 'build', 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false, backgroundThrottling: false },
   });
-  mainWin.loadFile(path.join(__dirname, 'renderer', 'index.html'), { query: DEV_SHOTS ? { demo: process.env.RETROVM_DEMO || '' } : {} });
-  mainWin.on('closed', () => { mainWin = null; });
+  mainWin.loadFile(path.join(__dirname, 'renderer', 'index.html'), { query: DEV_SHOTS ? { demo: process.env.RETROVM_DEMO || 'shots' } : {} });
+  // Kapatılırken VM'ler çalışıyorsa önce kullanıcıya sor (renderer Platinum diyaloğu gösterir)
+  mainWin.on('close', (e) => {
+    if (allowQuit || !runner || runner.running.size === 0) { allowQuit = true; return; }
+    e.preventDefault();
+    const list = [...runner.running.keys()].map((id) => ({ id, name: (store.get(id) || {}).name || id }));
+    mainWin.webContents.send('app:confirmQuit', list);
+  });
+  mainWin.on('closed', () => {
+    mainWin = null;
+    for (const w of BrowserWindow.getAllWindows()) if (!w.isDestroyed()) w.destroy(); // VM pencereleri de kapanır
+  });
+}
+let allowQuit = false;
+
+/** Çıkış: mode = save | acpi | off */
+async function quitWith(mode) {
+  const ids = [...runner.running.keys()];
+  await Promise.all(ids.map(async (id) => {
+    try {
+      if (mode === 'save' && (store.get(id).disks || []).every((d) => d.format === 'qcow2')) return await runner.saveState(id);
+      if (mode === 'acpi') {
+        await runner.acpiShutdown(id);
+        for (let i = 0; i < 120 && runner.isRunning(id); i++) await new Promise((r) => setTimeout(r, 500)); // en fazla 60 sn bekle
+      }
+    } catch { /* aşağıda zorla kapatılır */ }
+    if (runner.isRunning(id)) await runner.powerOff(id);
+  }));
+  allowQuit = true;
+  app.quit();
 }
 
 function openVmWindow(id) {
@@ -78,6 +107,12 @@ function openVmWindow(id) {
   w.loadFile(path.join(__dirname, 'renderer', 'vm.html'), { query: { id } });
   vmWindows.set(id, w);
   w.on('closed', () => vmWindows.delete(id));
+  // Alt+F4 / görev çubuğundan kapatma: VM çalışıyorsa 3 seçenekli diyaloğu göster
+  w.on('close', (e) => {
+    if (w.forceClose || allowQuit || !runner.isRunning(id)) return;
+    e.preventDefault();
+    w.webContents.send('vm:requestClose');
+  });
 }
 
 // ---------------- IPC ----------------
@@ -156,11 +191,55 @@ handle('vm:guestAdditions', async (e, id) => {
   await runner.changeIso(id, iso); return iso;
 });
 
+// --- Taşınabilirlik: VirtualBox'tan aktarma, .retrovm ve OVA ---
+handle('vbox:scan', () => {
+  const imported = new Set(store.list().map((v) => v.importedFrom).filter(Boolean));
+  return portability.findVBoxMachines().filter((p) => !imported.has(p)).map((p) => { try { return portability.parseVBox(p); } catch (err) { return { source: p, name: path.basename(p, '.vbox'), error: err.message }; } });
+});
+handle('vbox:import', async (e, p) => {
+  const vm = await store.create({ name: p.name, version: p.profile, ram: p.ram, cpus: p.cpus, firmware: p.firmware, iso: p.iso, disk: null });
+  const next = store.update(vm.id, {
+    disks: p.disks.map((d) => ({ ...d, bus: 'sata' })), // VirtualBox'ta kurulu Windows VirtIO sürücüsü olmadan açılsın diye SATA
+    audio: p.audio, net: { mode: 'nat', model: 'e1000', forwards: p.forwards || [] }, importedFrom: p.source,
+    display: { ...vm.display, vram: p.vram || vm.display.vram },
+  });
+  broadcast('vm:changed', { id: vm.id });
+  return withState(next);
+});
+async function runJob(e, fn) {
+  const send = (p) => { if (!e.sender.isDestroyed()) e.sender.send('job:progress', p); };
+  return fn(send);
+}
+handle('vm:export', async (e, id, kind) => {
+  const vm = store.get(id);
+  const ext = kind === 'ova' ? 'ova' : 'retrovm';
+  const r = await dialog.showSaveDialog(BrowserWindow.fromWebContents(e.sender), {
+    defaultPath: path.join(app.getPath('documents'), `${vm.name}.${ext}`),
+    filters: [{ name: kind === 'ova' ? 'OVA (VirtualBox / VMware)' : 'RetroVM paketi', extensions: [ext] }],
+  });
+  if (r.canceled || !r.filePath) return null;
+  if (runner.isRunning(id)) throw new Error('Dışa aktarmadan önce sanal makineyi kapatın.');
+  return runJob(e, (send) => (kind === 'ova' ? portability.exportOVA(store, id, r.filePath, send) : portability.exportRetroVM(store, id, r.filePath, send)));
+});
+async function importFile(file, send) {
+  const vm = /\.retrovm$/i.test(file) ? await portability.importRetroVM(store, file) : await portability.importOVA(store, file, send);
+  broadcast('vm:changed', { id: vm.id });
+  return withState(vm);
+}
+handle('vm:import', async (e, file) => {
+  if (!file) {
+    const r = await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender), { properties: ['openFile'], filters: [{ name: 'Sanal makine paketleri', extensions: ['retrovm', 'ova', 'ovf'] }] });
+    if (r.canceled) return null; file = r.filePaths[0];
+  }
+  return runJob(e, (send) => importFile(file, send));
+});
+
 handle('dialog:open', async (e, kind) => {
   const filters = {
     iso: [{ name: 'Disk görüntüleri', extensions: ['iso', 'img', 'dmg', 'cdr'] }],
     disk: [{ name: 'Sanal diskler', extensions: ['qcow2', 'vdi', 'vmdk', 'vhd', 'vhdx', 'img', 'raw'] }],
     floppy: [{ name: 'Disket', extensions: ['img', 'ima', 'flp', 'vfd'] }],
+    vmpkg: [{ name: 'Sanal makine paketleri', extensions: ['retrovm', 'ova', 'ovf'] }],
     any: [{ name: 'Tüm dosyalar', extensions: ['*'] }],
   }[kind] || [{ name: 'Tüm dosyalar', extensions: ['*'] }];
   const win = BrowserWindow.fromWebContents(e.sender);
@@ -172,18 +251,32 @@ handle('shell:help', (e, topic) => {
   return shell.openExternal(urls[topic] || 'https://www.qemu.org/docs/master/');
 });
 
+handle('app:quit', (e, mode) => { quitWith(mode || 'off'); return true; });
+
 // Pencere kontrolleri (çerçevesiz pencereler için Platinum düğmeleri)
 ipcMain.on('win', (e, action) => {
   const w = BrowserWindow.fromWebContents(e.sender); if (!w) return;
-  if (action === 'close') w.close();
+  if (action === 'close') { w.forceClose = true; w.close(); }
   if (action === 'minimize') w.minimize();
   if (action === 'zoom') (w.isMaximized() ? w.unmaximize() : w.maximize());
 });
 
 // ---------------- Uygulama yaşam döngüsü ----------------
+// Tek örnek: .retrovm / .ova dosyasına çift tıklanınca açık olan RetroVM'e iletilir
+const pkgArg = (argv) => argv.find((a) => /\.(retrovm|ova)$/i.test(a));
+if (!DEV_SHOTS && !app.requestSingleInstanceLock()) app.quit();
+app.on('second-instance', (e, argv) => {
+  if (!mainWin) return;
+  if (mainWin.isMinimized()) mainWin.restore();
+  mainWin.focus();
+  const f = pkgArg(argv); if (f) mainWin.webContents.send('app:openFile', f);
+});
 app.whenReady().then(async () => {
   await initBackend();
   createMainWindow();
+  const first = pkgArg(process.argv);
+  if (first) mainWin.webContents.once('did-finish-load', () => setTimeout(() => mainWin && mainWin.webContents.send('app:openFile', first), 1500));
+  if (!DEV_SHOTS) require('./src/updater').init(mainWin, broadcast);
   if (DEV_SHOTS) require('./tools/shots')(app, { mainWin: () => mainWin, openVmWindow, vmWindows, store, runner });
 });
 app.on('window-all-closed', async () => { if (runner) await runner.stopAll(); app.quit(); });

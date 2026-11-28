@@ -310,3 +310,6 @@ body.vmwin .vm-toolbar, body.vmwin .vm-status { flex: none; }
 .dl-progress { margin-top: 10px; }
 .progress { height: 14px; border: 1px solid #000; background: #fff; margin: 4px 0; box-shadow: inset 1px 1px 0 #999; }
 .progress i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(-45deg, #3355aa 0 6px, #6f8fff 6px 12px); transition: width .2s; }
+
+.progress.indeterminate i { width: 100% !important; animation: barber 1s linear infinite; background-size: 17px 17px; }
+@keyframes barber { from { background-position: 0 0; } to { background-position: 17px 0; } }

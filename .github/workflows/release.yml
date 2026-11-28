@@ -1,0 +1,60 @@
+name: Windows sürümü
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+  guest-iso:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y xorriso
+      - run: ./tools/build-guest-iso.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: guest-iso
+          path: vendor/RetroVM-Eklentileri.iso
+
+  windows:
+    needs: [test, guest-iso]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: guest-iso
+          path: vendor
+      - name: QEMU indir ve çıkar
+        shell: pwsh
+        run: ./tools/fetch-qemu-win.ps1
+      - name: Kurulum ve taşınabilir sürümü derle
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx electron-builder --win --publish ${{ startsWith(github.ref, 'refs/tags/') && 'always' || 'never' }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RetroVM-Windows
+          path: |
+            dist/*.exe
+            dist/latest.yml

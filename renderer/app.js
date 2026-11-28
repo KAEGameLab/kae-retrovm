@@ -22,10 +22,10 @@
   }
 
   const MENUS = {
-    dosya: [['Yeni Sanal Makine…', 'Ctrl+N', () => openWizard()], ['Yeni Klasör', '', () => newGroup()], ['Disk İçe Aktar…', 'Ctrl+I', () => importDisk()], '-', ['Masaüstü Arka Planı…', '', () => openDesktopPrefs()], ['Tercihler…', 'Ctrl+,', () => openDesktopPrefs()], '-', ['Çıkış', 'Ctrl+Q', () => api.win('close')]],
+    dosya: [['Yeni Sanal Makine…', 'Ctrl+N', () => openWizard()], ['Yeni Klasör', '', () => newGroup()], ['Disk İçe Aktar…', 'Ctrl+I', () => importDisk()], '-', ['Sanal Makine İçe Aktar (.retrovm / .ova)…', '', () => importVMFile()], ['VirtualBox’tan Aktar…', '', () => vboxImport(false)], '-', ['Masaüstü Arka Planı…', '', () => openDesktopPrefs()], ['Tercihler…', 'Ctrl+,', () => openDesktopPrefs()], '-', ['Çıkış', 'Ctrl+Q', () => api.win('close')]],
     duzen: [['Geri Al', 'Ctrl+Z', null, true], '-', ['Kes', 'Ctrl+X', null, true], ['Kopyala', 'Ctrl+C', null, true], ['Yapıştır', 'Ctrl+V', null, true], ['Tümünü Seç', 'Ctrl+A', null, true]],
     makine: [['Başlat', 'Ctrl+B', () => selected() && startVM(selected())], ['Ayarlar…', 'Ctrl+S', () => selected() && openSettings(selected())], ['Bilgi Al', 'Ctrl+İ', () => selected() && openInfo(selected())], '-',
-      ['Klonla…', '', () => selected() && cloneVM(selected())], ['Etiket', '', () => selected() && pickLabel(selected())], ['Klasöre Taşı…', '', () => selected() && moveToGroup(selected())], '-', ['Çöp Kutusuna At', 'Del', () => selected() && trashVM(selected())]],
+      ['Klonla…', '', () => selected() && cloneVM(selected())], ['Dışa Aktar…', '', () => selected() && exportVM(selected())], ['Etiket', '', () => selected() && pickLabel(selected())], ['Klasöre Taşı…', '', () => selected() && moveToGroup(selected())], '-', ['Çöp Kutusuna At', 'Del', () => selected() && trashVM(selected())]],
     gorunum: [['Simge Olarak', '', () => setView('icons')], ['Liste Olarak', '', () => setView('list')], '-', ['Ada Göre Sırala', '', () => sortBy('name')], ['Duruma Göre Sırala', '', () => sortBy('state')], ['Etikete Göre Sırala', '', () => sortBy('label')]],
     yardim: [['RetroVM Yardım', 'F1', () => api.openHelp('qemu')], ['Donanım Hızlandırma Nasıl Açılır?', '', () => showAccelHelp(true)], '-', ['RetroVM Hakkında', '', () => openAbout()]],
   };
@@ -176,7 +176,7 @@
     return t;
   }
   function contextMenu(x, y, vm) {
-    const items = [['Başlat', () => startVM(vm)], ['Ayarlar…', () => openSettings(vm)], ['Bilgi Al', () => openInfo(vm)], ['Anlık Görüntüler…', () => openSnapshots(vm)], '-', ['Klonla…', () => cloneVM(vm)], ['Etiket…', () => pickLabel(vm)], ['Klasöre Taşı…', () => moveToGroup(vm)], '-', ['Çöp Kutusuna At', () => trashVM(vm)]];
+    const items = [['Başlat', () => startVM(vm)], ['Ayarlar…', () => openSettings(vm)], ['Bilgi Al', () => openInfo(vm)], ['Anlık Görüntüler…', () => openSnapshots(vm)], '-', ['Klonla…', () => cloneVM(vm)], ['Dışa Aktar…', () => exportVM(vm)], ['Etiket…', () => pickLabel(vm)], ['Klasöre Taşı…', () => moveToGroup(vm)], '-', ['Çöp Kutusuna At', () => trashVM(vm)]];
     const dd = h('<div class="dropdown show"></div>');
     Object.assign(dd.style, { left: x + 'px', top: y + 'px' });
     items.forEach((it) => {
@@ -199,7 +199,34 @@
   async function startVM(vm) {
     if (!host.qemu) return dialog({ icon: 'stop', title: 'QEMU bulunamadı', text: 'RetroVM paketindeki QEMU klasörü eksik görünüyor. Uygulamayı yeniden kurmayı deneyin.' });
     if (host.accelHint && !accelWarned && ['windows', 'linux', 'macos', 'bsd'].includes(vm.os)) { accelWarned = true; const ok = await showAccelHelp(false); if (!ok) return; }
+    // Bellek kontrolü: çalışanlar + bu VM, ana makine belleğinin %80'ini aşıyorsa uyar (engelleme yok)
+    if (vm.state !== 'running' && vm.state !== 'paused' && host.ram) {
+      const running = vms.filter((v) => v.id !== vm.id && (v.state === 'running' || v.state === 'paused'));
+      const total = running.reduce((s, v) => s + (v.ram || 0), 0) + (vm.ram || 0);
+      if (total > host.ram * 0.8) {
+        const r = await dialog({
+          title: 'Bellek yetmeyebilir',
+          text: `Çalışan sanal makineler${running.length ? ` (${running.map((v) => v.name).join(', ')})` : ''} ile birlikte ${fmtRam(total)} bellek gerekecek; bu bilgisayarda ${fmtRam(host.ram)} var. Bilgisayar yavaşlayabilir.`,
+          buttons: [{ label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Yine de başlat', value: 'go', default: true }],
+        });
+        if (r.button !== 'go') return;
+      }
+    }
     await api.openVM(vm.id);
+  }
+
+  /** Ana pencere kapatılırken VM'ler çalışıyorsa sor */
+  async function confirmQuit(list) {
+    const r = await dialog({
+      icon: 'vm', title: `${list.length} sanal makine çalışıyor`, text: list.map((v) => v.name).join(', '),
+      choices: [
+        { value: 'save', label: 'Durumlarını kaydet ve çık', desc: 'Sonra kaldıkları yerden devam ederler (qcow2 olmayan diskli VM\'ler kapatılır).' },
+        { value: 'acpi', label: 'Hepsine kapatma sinyali gönder', desc: 'İşletim sistemleri düzgünce kapanır, sonra RetroVM çıkar.' },
+        { value: 'off', label: 'Hepsinin fişini çek', desc: 'Anında kapatır; kaydedilmemiş veriler kaybolabilir.' },
+      ],
+      buttons: [{ label: 'Vazgeç', value: 'cancel', cancel: true }, { label: 'Çık', value: 'ok', default: true }],
+    });
+    if (r.button === 'ok') api.quit(r.choice);
   }
   async function showAccelHelp(fromMenu) {
     const win = host.accelHint === 'whpx' || host.platform === 'win32';
@@ -434,6 +461,63 @@
     return win;
   }
 
+  // ================= İçe / dışa aktarma ve VirtualBox =================
+  /** Uzun işler için ilerleme penceresi (adım metni ana süreçten gelir) */
+  function jobWindow(title) {
+    const back = h(`<div class="modal-backdrop"><div class="dialog" style="width:380px"><div class="inner"><div class="msg">${I.computerIcon('other', 'running')}<div style="flex:1">
+      <h3>${esc(title)}</h3><div class="hint job-step">Hazırlanıyor…</div><div class="progress indeterminate"><i></i></div></div></div></div></div></div>`);
+    document.body.appendChild(back);
+    const off = api.onJob((p) => { $('.job-step', back).textContent = p.step || ''; });
+    return { close() { off && off(); back.remove(); } };
+  }
+  async function exportVM(vm) {
+    if (vm.state === 'running' || vm.state === 'paused') return dialog({ title: 'Önce sanal makineyi kapatın', text: 'Çalışan bir makine dışa aktarılamaz.' });
+    const r = await dialog({
+      icon: 'vm', title: `“${vm.name}” dışa aktar`,
+      choices: [
+        { value: 'retrovm', label: 'RetroVM paketi (.retrovm)', desc: 'Tüm ayarlar ve diskler tek dosyada; başka bir RetroVM\'de çift tıklayarak açılır.' },
+        { value: 'ova', label: 'OVA (VirtualBox / VMware)', desc: 'Standart format; diskler VMDK\'ya dönüştürülür.' },
+      ],
+      buttons: [{ label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Kaydet…', value: 'ok', default: true }],
+    });
+    if (r.button !== 'ok') return;
+    const job = jobWindow(`“${vm.name}” dışa aktarılıyor`);
+    try {
+      const out = await api.exportVM(vm.id, r.choice); job.close();
+      if (out) { RVSound.play('snapshot'); dialog({ icon: 'vm', title: 'Dışa aktarma tamamlandı', text: out }); }
+    } catch (e) { job.close(); dialog({ icon: 'stop', title: 'Dışa aktarılamadı', text: e.message }); }
+  }
+  async function importVMFile(file) {
+    if (!file) file = await api.pickFile('vmpkg');
+    if (!file) return;
+    const job = jobWindow('Sanal makine içe aktarılıyor');
+    try {
+      const vm = await api.importVM(file); job.close();
+      if (vm) { selectedId = vm.id; await refresh(); RVSound.play('snapshot'); }
+    } catch (e) { job.close(); dialog({ icon: 'stop', title: 'İçe aktarılamadı', text: e.message }); }
+  }
+  /** VirtualBox VM'lerini bul ve seçilenleri aktar. auto=true: açılışta yalnızca yeni bulunanlar için bir kez sorulur */
+  async function vboxImport(auto) {
+    let list = [];
+    try { list = (await api.scanVBox()).filter((p) => !p.error); } catch { list = []; }
+    if (auto) list = list.filter((p) => !(settings.vboxSeen || []).includes(p.source));
+    if (!list.length) { if (!auto) dialog({ icon: 'none', title: 'VirtualBox sanal makinesi bulunamadı', text: 'Bu bilgisayarda içe aktarılmamış VirtualBox VM\'i yok. .vbox dosyanız başka bir yerdeyse “Sanal Makine İçe Aktar” ile .ova olarak aktarabilirsiniz.' }); return 0; }
+    const html = `<div class="os-list" style="max-height:260px">${list.map((p, i) => `<label class="os-row"><input type="checkbox" data-in="vb${i}" checked>
+      <span class="os-ic">${I.computerIcon((prof.profiles[p.profile] || {}).os || 'other')}</span>
+      <span class="os-tx"><b>${esc(p.name)}</b><span class="hint">${esc(p.profile)} · ${fmtRam(p.ram || 0)} · ${p.cpus} CPU · ${p.disks.length} disk${p.warnings.length ? ' · ⚠︎ ' + esc(p.warnings[0]) : ''}</span></span></label>`).join('')}</div>`;
+    const r = await dialog({ icon: 'vm', title: `${list.length} VirtualBox sanal makinesi bulundu`, text: 'Seçtikleriniz RetroVM\'e eklenir. Diskler kopyalanmaz, olduğu yerde kullanılır.', html,
+      buttons: [{ label: auto ? 'Şimdi değil' : 'Vazgeç', value: 'no', cancel: true }, { label: 'İçe Aktar', value: 'ok', default: true }] });
+    if (auto) settings = await api.setSettings({ vboxSeen: [...new Set([...(settings.vboxSeen || []), ...list.map((p) => p.source)])] });
+    if (r.button !== 'ok') return 0;
+    let n = 0;
+    for (const [i, p] of list.entries()) {
+      if (!r.inputs[`vb${i}`]) continue;
+      try { await api.importVBox(p); n++; } catch (e) { dialog({ icon: 'stop', title: `${p.name} aktarılamadı`, text: e.message }); }
+    }
+    await refresh(); if (n) RVSound.play('snapshot');
+    return n;
+  }
+
   // ================= Ücretsiz OS indirme =================
   /** Katalogdan OS seçtirir ve indirir. Dönüş: { file, profile, name } veya null */
   async function downloadOS() {
@@ -583,6 +667,23 @@
     applySettings(); buildDesk();
     await refresh();
     await openManager();
+    const demoMode = !!new URLSearchParams(location.search).get('demo');
+    if (!api.mock && !demoMode) {
+      await vboxImport(true); // bilgisayarda VirtualBox VM'leri varsa bir kez öner
+      if (!vms.length) openWizard(); // ilk açılış: doğrudan sihirbaz
+    }
+    if (api.onOpenFile) api.onOpenFile((f) => importVMFile(f)); // .retrovm / .ova çift tıklama
+    if (api.onUpdate) api.onUpdate(async (kind, p) => {
+      if (kind === 'available' && p.portable) {
+        const r = await dialog({ icon: 'vm', title: `RetroVM ${p.version} çıktı`, text: 'Taşınabilir sürüm kendini güncelleyemez; yeni sürümü indirme sayfasından alabilirsiniz.', buttons: [{ label: 'Sonra', value: 'no', cancel: true }, { label: 'İndirme sayfası', value: 'go', default: true }] });
+        if (r.button === 'go') api.openReleases();
+      }
+      if (kind === 'ready') {
+        const r = await dialog({ icon: 'vm', title: `RetroVM ${p.version} hazır`, text: 'Güncelleme indirildi. Şimdi yeniden başlatıp kurulsun mu? (Çalışan VM\'leriniz varsa önce kapatın.)', buttons: [{ label: 'Çıkışta kur', value: 'later', cancel: true }, { label: 'Yeniden başlat', value: 'now', default: true }] });
+        if (r.button === 'now') api.installUpdate();
+      }
+    });
+    if (api.onConfirmQuit) api.onConfirmQuit((list) => confirmQuit(list));
     api.onState(async (s) => {
       if (s.error) dialog({ icon: 'stop', title: 'Sanal makine durdu', text: s.error });
       if (s.state === 'off' || s.state === 'saved') delete liveThumbs[s.id];
@@ -595,7 +696,7 @@
       $$('.vm-icon').forEach(() => {}); renderGrids();
     });
     if (!api.mock && settings.sounds !== false) RVSound.play('startup');
-    window.__rv = { openWizard, openSettings, openInfo, openManager, openSnapshots, openDesktopPrefs, showAccelHelp, trashVM, get vms() { return vms; }, select(id) { selectedId = id; renderGrids(); } };
+    window.__rv = { vboxImport, exportVM, importVMFile, openWizard, openSettings, openInfo, openManager, openSnapshots, openDesktopPrefs, showAccelHelp, trashVM, get vms() { return vms; }, select(id) { selectedId = id; renderGrids(); } };
     demo();
   }
   function demo() {

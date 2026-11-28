@@ -31,8 +31,27 @@ function computerIcon(os = 'other', state = 'off') {
  * RetroVM logosu: "bilgisayarın içinde bilgisayar" — 32x32 piksel ızgarasında çizilmiş retro monitör.
  * Büyük ekranın içindeki küçük monitör sanal makineyi anlatır.
  */
-function logoMark(uid = 'm') {
+/** 5x7 piksel harfler (simge varyantı için) */
+const PIX_GLYPHS = {
+  V: ['1...1', '1...1', '1...1', '1...1', '.1.1.', '.1.1.', '..1..'],
+  M: ['1...1', '11.11', '1.1.1', '1.1.1', '1...1', '1...1', '1...1'],
+};
+function pixText(str, x0, y0, color) {
+  let out = ''; let x = x0;
+  for (const ch of str) {
+    (PIX_GLYPHS[ch] || []).forEach((row, y) => [...row].forEach((c, i) => { if (c === '1') out += `<rect x="${x + i}" y="${y0 + y}" width="1" height="1" fill="${color}"/>`; }));
+    x += 6;
+  }
+  return out;
+}
+
+/** variant: 'nested' (ekranın içinde küçük monitör) veya 'vm' (ekranda büyük VM yazısı) */
+function logoMark(uid = 'm', variant = 'nested') {
   const px = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+  if (variant === 'vm') {
+    return logoMark(uid, 'nested')
+      .replace(/<!--inner-->[\s\S]*<!--\/inner-->/, pixText('VM', 11, 8, '#ffd23f'));
+  }
   return `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
     <defs><linearGradient id="${uid}scr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3f9e"/><stop offset="1" stop-color="#14205a"/></linearGradient></defs>
     ${px(2, 1, 28, 1, '#000')}${px(1, 2, 1, 21, '#000')}${px(30, 2, 1, 21, '#000')}${px(2, 23, 28, 1, '#000')}
@@ -41,9 +60,11 @@ function logoMark(uid = 'm') {
     <rect x="5" y="5" width="22" height="14" fill="url(#${uid}scr)"/>
     ${[6, 8, 10, 12, 14, 16].map((y) => px(5, y, 22, 1, 'rgba(255,255,255,.06)')).join('')}
     ${px(5, 5, 22, 1, 'rgba(255,255,255,.25)')}
+<!--inner-->
     ${px(10, 7, 12, 1, '#ffd23f')}${px(10, 7, 1, 8, '#ffd23f')}${px(21, 7, 1, 8, '#ffd23f')}${px(10, 14, 12, 1, '#ffd23f')}
     ${px(11, 8, 10, 6, '#0b1236')}${px(12, 9, 2, 1, '#7dffa0')}${px(15, 9, 4, 1, '#7dffa0')}${px(12, 11, 3, 1, '#7dffa0')}${px(16, 11, 1, 2, '#ffffff')}
     ${px(14, 15, 4, 1, '#ffd23f')}${px(12, 16, 8, 1, '#ffd23f')}
+    <!--/inner-->
     ${px(6, 20, 2, 1, '#3fd16b')}${px(22, 20, 4, 1, '#f08a24')}
     ${px(11, 24, 10, 2, '#000')}${px(12, 24, 8, 2, '#cbbf9f')}
     ${px(5, 26, 22, 1, '#000')}${px(4, 27, 1, 3, '#000')}${px(27, 27, 1, 3, '#000')}${px(5, 30, 22, 1, '#000')}
@@ -51,7 +72,7 @@ function logoMark(uid = 'm') {
     ${px(19, 28, 6, 1, '#55503f')}
   </svg>`;
 }
-function logoIcon() { return logoMark('s' + Math.random().toString(36).slice(2, 6)); }
+function logoIcon() { return logoMark('s' + Math.random().toString(36).slice(2, 6), 'vm'); }
 
 /** Büyük marka bloğu: logo + "RetroVM" yazısı + "by KAE Labs" */
 function brandBlock(size = 120) {

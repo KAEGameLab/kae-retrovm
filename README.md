@@ -25,6 +25,11 @@ kullanır; arayüzü ise 90'ların sonundaki klasik masaüstlerinden esinlenmiş
 - **Paylaşım:** paylaşılan klasörler (misafirde `\\10.0.2.100\DavWWWRoot`), sürükle-bırak ile dosya gönderme, ortak pano.
 - **Misafir Eklentileri ISO'su:** VirtIO ve SPICE sürücüleri + Windows/Linux kurulum betikleri.
 - **Gelişmiş sekmesi:** oluşturulan QEMU komutunu görün, kendi QEMU argümanlarınızı ekleyin.
+- **Taşınabilirlik:** `.retrovm` paketi (çift tıklayınca açılır) ve **OVA** (VirtualBox / VMware) içe/dışa aktarma.
+- **VirtualBox'tan geçiş:** bilgisayardaki VirtualBox VM'leri otomatik bulunur; RAM, CPU, UEFI, diskler, ISO ve
+  port yönlendirmeleriyle tek tıkla aktarılır (diskler kopyalanmaz).
+- **Güvenli çıkış:** VM'ler çalışırken çıkarsanız durumları kaydedilir / düzgünce kapatılır (siz seçersiniz).
+- **Otomatik güncelleme:** GitHub Releases üzerinden (kurulumlu sürüm).
 
 ## Ekran görüntüleri
 
@@ -32,6 +37,27 @@ kullanır; arayüzü ise 90'ların sonundaki klasik masaüstlerinden esinlenmiş
 |---|---|
 | ![Masaüstü](screens/05-canli-simge.png) | ![VM](screens/04-vm-alpine.png) |
 | ![Sihirbaz](screens/10a-os-katalog.png) | ![Kapatma](screens/08-kapat-diyalog.png) |
+
+## İndirme
+
+Windows için hazır paketler [Releases](https://github.com/KAEGameLab/kae-retrovm/releases) sayfasında:
+
+- `RetroVM-Kurulum-<sürüm>.exe` — kurulum sihirbazı (masaüstü kısayolu, otomatik güncelleme)
+- `RetroVM-Tasinabilir-<sürüm>.exe` — kurulumsuz, USB bellekten de çalışır
+
+İki paket de QEMU'yu içinde getirir; ek bir şey kurmanız gerekmez.
+
+### Yeni sürüm yayınlama
+
+`package.json` içindeki sürümü artırıp etiket gönderin; GitHub Actions Windows paketlerini derleyip Releases'a koyar:
+
+```bash
+npm version patch
+```
+
+```bash
+git push --follow-tags
+```
 
 ## Geliştirme
 
@@ -66,6 +92,10 @@ Misafir Eklentileri ISO'sunu oluşturmak için (Linux, `xorriso` gerekir):
 | `src/vm-store.js` | VM'lerin `Belgeler\RetroVM` altında saklanması |
 | `src/webdav.js` | Paylaşılan klasörler için WebDAV sunucusu |
 | `src/downloads.js` | Ücretsiz OS kataloğu ve indirici |
+| `src/portability.js` | VirtualBox'tan aktarma, `.retrovm` ve OVA |
+| `src/updater.js` | GitHub Releases üzerinden otomatik güncelleme |
+| `tools/` | Simge üretimi, Eklentiler ISO'su, Windows için QEMU indirme |
+| `.github/workflows/release.yml` | Windows kurulum + taşınabilir sürüm derlemesi |
 | `renderer/` | Arayüz (Platinum tema, masaüstü, sihirbaz, VM penceresi) |
 | `guest-additions/` | Misafir Eklentileri betikleri |
 

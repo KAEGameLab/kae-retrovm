@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<VirtualBox xmlns="http://www.virtualbox.org/" version="1.19-windows">
+  <Machine uuid="{11111111-2222-3333-4444-555555555555}" name="Win10 Oyun" OSType="Windows10_64" snapshotFolder="Snapshots">
+    <MediaRegistry>
+      <HardDisks>
+        <HardDisk uuid="{aaaa}" location="Win10 Oyun.vdi" format="VDI" type="Normal">
+          <HardDisk uuid="{bbbb}" location="Snapshots/{bbbb}.vdi" format="VDI"/>
+        </HardDisk>
+      </HardDisks>
+      <DVDImages><Image uuid="{cccc}" location="kurulum.iso"/></DVDImages>
+    </MediaRegistry>
+    <Hardware>
+      <CPU count="4"/><Memory RAMSize="6144"/><Firmware type="EFI"/>
+      <Display controller="VBoxSVGA" VRAMSize="128"/>
+      <Network><Adapter slot="0" enabled="true" type="82540EM"><NAT><Forwarding name="ssh" proto="1" hostport="2222" guestport="22"/></NAT></Adapter></Network>
+      <AudioAdapter controller="HDA" driver="DirectSound" enabled="true"/>
+    </Hardware>
+    <StorageControllers><StorageController name="SATA" type="AHCI">
+      <AttachedDevice type="HardDisk" port="0" device="0"><Image uuid="{bbbb}"/></AttachedDevice>
+      <AttachedDevice passthrough="false" type="DVD" port="1" device="0"><Image uuid="{cccc}"/></AttachedDevice>
+    </StorageController></StorageControllers>
+  </Machine>
+</VirtualBox>
