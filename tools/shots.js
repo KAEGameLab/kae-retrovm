@@ -18,12 +18,12 @@ module.exports = async function shots(app, ctx) {
   await ensure('Mac OS 9.2', 'Mac OS 9 (PowerPC)');
   const all = store.list();
   const set = (n, patch) => { const v = all.find((x) => x.name === n); if (v) store.update(v.id, patch); };
-  set('Alpine Linux', { label: 'turuncu' }); set('Windows 11', { label: 'mavi', group: 'İş' }); set('FreeDOS', { label: 'yesil', group: 'Oyun' }); set('Windows 98 SE', { label: 'kirmizi', group: 'Oyun' }); set('Mac OS 9.2', { label: 'mor' });
+  set('Alpine Linux', { label: 'turuncu', sharing: { folders: [{ path: require('os').homedir() + '/Belgeler', tag: 'Belgelerim', readonly: false }, { path: '/home/user/vm-images', tag: 'ISO Arşivi', readonly: true }], clipboard: true, dragDrop: true } }); set('Windows 11', { label: 'mavi', group: 'İş' }); set('FreeDOS', { label: 'yesil', group: 'Oyun' }); set('Windows 98 SE', { label: 'kirmizi', group: 'Oyun' }); set('Mac OS 9.2', { label: 'mor' });
   fs.writeFileSync(path.join(app.getPath('userData'), 'ayarlar.json'), JSON.stringify({ groups: ['İş', 'Oyun'], sounds: false, desktop: { kind: 'pattern', color: '#5f6b9c', pattern: 'dots' } }));
 
   const main = ctx.mainWin();
   const shot = async (win, name) => { const img = await win.webContents.capturePage(); fs.writeFileSync(path.join(out, name), img.toPNG()); console.log('SHOT', name); };
-  const js = (win, code) => win.webContents.executeJavaScript(code);
+  const js = (win, code) => win.webContents.executeJavaScript(code).catch((e) => console.log('JS-HATA', e.message));
   await new Promise((r) => main.webContents.once('did-finish-load', r));
   await js(main, 'location.reload()'); await sleep(2500);
 
@@ -39,7 +39,23 @@ module.exports = async function shots(app, ctx) {
     await shot(vw, '04-vm-alpine.png');
     main.focus(); await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openManager()`); await sleep(3000);
     await shot(main, '05-canli-simge.png'); vw.focus();
+    if (plan.includes('isomenu')) { await js(vw, `document.querySelector('.tbtn[data-t=iso]').click()`); await sleep(500); await shot(vw, '11-eklenti-menusu.png');
+      await js(vw, `[...document.querySelectorAll('.dropdown .item')].find(i=>i.textContent.includes('Misafir Eklentilerini')).dispatchEvent(new MouseEvent('mouseup'))`); await sleep(1200); await shot(vw, '12-eklenti-takildi.png');
+      await js(vw, `document.querySelector('.modal-backdrop .btn').click()`); await sleep(300); }
     if (plan.includes('close')) { await js(vw, `document.querySelector('.titlebar .close').click()`); await sleep(600); await shot(vw, '08-kapat-diyalog.png'); }
+  }
+  if (plan.includes('download')) {
+    main.focus();
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openWizard(3)`); await sleep(700);
+    await js(main, `document.querySelector('#wDownload').click()`); await sleep(1200); await shot(main, '10a-os-katalog.png');
+    await js(main, `document.querySelector('input[name=osdl][value=ubuntu]').checked = true; document.querySelector('.modal-backdrop [data-v=go]').click()`);
+    await sleep(+(process.env.RETROVM_DLWAIT || 4000)); await shot(main, '10b-os-indiriliyor.png');
+    await js(main, `(document.querySelector('.modal-backdrop [data-v=cancel]')||{click(){}}).click()`).catch(() => {}); await sleep(500);
+  }
+  if (plan.includes('share')) {
+    main.focus();
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openSettings(__rv.vms.find(v=>v.name==='Alpine Linux'), 7)`); await sleep(800);
+    await shot(main, '13-ayarlar-paylasim.png');
   }
   await ctx.runner.stopAll(); await sleep(500);
   app.exit(0);

@@ -46,3 +46,11 @@
 | 42 | Kod nereye | Yeni GitHub reposu |
 | 43 | Windows paketi | Kurulum sihirbazı (.exe) + taşınabilir sürüm |
 | 44 | VM klasörü | Belgeler\RetroVM |
+| 45 | Logo | Beğenildi |
+| 46 | Repo adı | kae-retrovm |
+| 47 | Görünürlük | Herkese açık |
+| 48 | Lisans | GPL-2.0 |
+| 49 | GitHub | Hesap bağlandı (KAEGameLab); boş repo kullanıcı tarafından oluşturulacak |
+| 50 | Paylaşım | RetroVM WebDAV sunucusu (misafirde \\10.0.2.100\DavWWWRoot) |
+| 51 | Misafir eklentileri | Eklenti ISO'su (VirtIO + SPICE + kurulum betikleri) |
+| 52 | OS indirme | Evet, ücretsiz OS'lar (Ubuntu, Debian, Fedora, Alpine, FreeBSD, Tiny Core, FreeDOS) |

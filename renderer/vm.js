@@ -96,7 +96,13 @@
     popup(anchor, [
       { label: vm.iso ? `Takılı: ${vm.iso.split(/[\\/]/).pop()}` : 'Sürücü boş', disabled: true }, '-',
       { label: 'ISO seç ve tak…', fn: async () => { const f = await api.pickFile('iso'); if (f) { await api.changeIso(id, f); vm.iso = f; } } },
-      { label: 'Çıkar', disabled: !vm.iso, fn: async () => { await api.changeIso(id, ''); vm.iso = ''; } },
+      { label: 'Çıkar', disabled: !vm.iso, fn: async () => { await api.changeIso(id, ''); vm.iso = ''; } }, '-',
+      { label: 'Misafir Eklentilerini Tak', fn: async () => {
+        try {
+          vm.iso = await api.insertGuestAdditions(id);
+          dialog({ icon: 'vm', title: 'Misafir Eklentileri takıldı', text: vm.os === 'windows' ? 'Misafirde CD sürücüsünü açın ve windows\\RetroVM-Kur.cmd dosyasını “Yönetici olarak çalıştır” ile başlatın.' : 'Misafirde terminal açıp CD içindeki linux/retrovm-kur.sh betiğini sudo ile çalıştırın.' });
+        } catch (e) { dialog({ icon: 'stop', title: 'Takılamadı', text: e.message }); }
+      } },
     ]);
   }
   function usbMenu(anchor) {

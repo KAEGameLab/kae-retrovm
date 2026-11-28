@@ -4,3 +4,4 @@ out/
 vendor/qemu/
 *.log
 .DS_Store
+vendor/RetroVM-Eklentileri.iso

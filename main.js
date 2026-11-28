@@ -8,6 +8,13 @@ const { VmStore } = require('./src/vm-store');
 const { QemuRunner } = require('./src/qemu-runner');
 const { buildQemuCommand, toShellString } = require('./src/qemu-args');
 const { OS_FAMILIES, PROFILES } = require('./src/profiles');
+const downloads = require('./src/downloads');
+
+/** Misafir Eklentileri ISO'su: paketlenmiş uygulamada resources/, geliştirmede vendor/ */
+function guestIsoPath() {
+  const c = [process.resourcesPath && path.join(process.resourcesPath, 'RetroVM-Eklentileri.iso'), path.join(__dirname, 'vendor', 'RetroVM-Eklentileri.iso')];
+  return c.find((p) => p && fs.existsSync(p)) || null;
+}
 
 const DEV_SHOTS = process.env.RETROVM_SHOTS; // ekran görüntüsü otomasyonu için (geliştirme)
 if (process.env.RETROVM_DATA) app.setPath('userData', process.env.RETROVM_DATA);
@@ -121,6 +128,32 @@ handle('vm:thumb', (e, id, dataUrl) => {
   const png = nativeImage.createFromDataURL(dataUrl).toPNG();
   fs.writeFile(path.join(store.dirOf(id), 'son-ekran.png'), png, () => {});
   return true;
+});
+
+// --- Ücretsiz OS kataloğu ve indirme ---
+const activeDownloads = new Map();
+handle('os:catalog', () => downloads.CATALOG.map(({ id, name, desc, profile, sizeGB }) => ({ id, name, desc, profile, sizeGB })));
+handle('os:download', async (e, id) => {
+  const entry = downloads.CATALOG.find((c) => c.id === id); if (!entry) throw new Error('Bilinmeyen işletim sistemi');
+  const ctrl = new AbortController(); activeDownloads.set(id, ctrl);
+  const isoDir = path.join(path.dirname(store.root), 'ISO');
+  try {
+    return await downloads.download(entry, isoDir, (p) => { if (!e.sender.isDestroyed()) e.sender.send('os:progress', { id, ...p }); }, ctrl.signal);
+  } finally { activeDownloads.delete(id); }
+});
+handle('os:cancel', (e, id) => { const c = activeDownloads.get(id); if (c) c.abort(); return true; });
+
+// --- Sürükle-bırak: dosyaları VM'in "Gelen Dosyalar" paylaşımına kopyala ---
+handle('vm:drop', async (e, id, files) => {
+  const vm = store.get(id);
+  if (vm.sharing && vm.sharing.dragDrop === false) throw new Error('Bu VM için sürükle-bırak kapalı (Ayarlar → Paylaşım).');
+  const dir = path.join(store.dirOf(id), 'Gelen Dosyalar'); fs.mkdirSync(dir, { recursive: true });
+  for (const f of files) await fs.promises.cp(f, path.join(dir, path.basename(f)), { recursive: true });
+  return vm.os === 'windows' ? 'Z:\\Gelen Dosyalar' : '/mnt/retrovm/Gelen Dosyalar';
+});
+handle('vm:guestAdditions', async (e, id) => {
+  const iso = guestIsoPath(); if (!iso) throw new Error('Misafir Eklentileri ISO dosyası bu kurulumda bulunamadı.');
+  await runner.changeIso(id, iso); return iso;
 });
 
 handle('dialog:open', async (e, kind) => {

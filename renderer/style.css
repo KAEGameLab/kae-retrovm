@@ -300,3 +300,13 @@ body.vmwin .vm-toolbar, body.vmwin .vm-status { flex: none; }
 .window .brand-word { font-size: 30px; }
 .window .brand-word .r { color: #000; text-shadow: 2px 2px 0 #9aa8d8; }
 .window .brand-by { color: #555; }
+
+/* ---------- OS indirme ---------- */
+.os-list { margin-top: 10px; max-height: 300px; overflow: auto; border: 1px solid #000; background: #fff; box-shadow: inset 1px 1px 0 var(--plat-dark); }
+.os-row { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-bottom: 1px solid #e4e4e4; }
+.os-row:hover { background: #eef; }
+.os-row .os-ic svg { width: 30px; height: 30px; display: block; }
+.os-row .os-tx { flex: 1; display: flex; flex-direction: column; }
+.dl-progress { margin-top: 10px; }
+.progress { height: 14px; border: 1px solid #000; background: #fff; margin: 4px 0; box-shadow: inset 1px 1px 0 #999; }
+.progress i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(-45deg, #3355aa 0 6px, #6f8fff 6px 12px); transition: width .2s; }

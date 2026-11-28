@@ -35,6 +35,8 @@
     async cloneVM(id, name) { const s = vms.find((v) => v.id === id); const c = { ...s, id: 'c' + Date.now(), name: name || s.name + ' Kopyası', state: 'off' }; vms.push(c); return c; },
     async qemuCommand() { return 'qemu-system-x86_64.exe -name "Windows 11,process=retrovm-w11" -machine q35,smm=on -accel whpx,kernel-irqchip=off -cpu max -m 4096 -smp 2 …'; },
     async openVM() { return true; }, async pickFile() { return 'C:\\Kullanıcılar\\Ben\\İndirilenler\\kurulum.iso'; },
+    async osCatalog() { return [{ id: 'ubuntu', name: 'Ubuntu 24.04 LTS', desc: 'Masaüstü, en popüler Linux', profile: 'Ubuntu', sizeGB: 6.2 }, { id: 'debian', name: 'Debian (güncel)', desc: 'Kararlı, ağ üzerinden kurulum', profile: 'Debian', sizeGB: 0.8 }, { id: 'alpine', name: 'Alpine Linux', desc: 'Çok hafif', profile: 'Alpine', sizeGB: 0.3 }, { id: 'freedos', name: 'FreeDOS 1.3', desc: 'DOS oyunları', profile: 'FreeDOS', sizeGB: 0.4 }]; },
+    async downloadOS() { return { file: 'C:\\Belgeler\\RetroVM\\ISO\\x.iso' }; }, async cancelDownload() {}, onDownload() { return () => {}; },
     async openHelp() {}, win() {}, onState() {}, onChanged() {}, onThumb() {}, onSettings() {},
   };
 })();

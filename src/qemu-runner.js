@@ -6,6 +6,16 @@ const path = require('path');
 const { spawn } = require('child_process');
 const { EventEmitter } = require('events');
 const { buildQemuCommand } = require('./qemu-args');
+const { WebDavServer } = require('./webdav');
+
+/** VM'in misafire açılan paylaşımları: kullanıcı klasörleri + sürükle-bırak için "Gelen Dosyalar" */
+function sharesFor(vm, vmDir) {
+  const list = ((vm.sharing && vm.sharing.folders) || [])
+    .map((f, i) => ({ tag: String(f.tag || `Paylasim${i + 1}`).replace(/[\\/]/g, '-'), path: f.path, readonly: !!f.readonly }))
+    .filter((s) => { try { return fs.statSync(s.path).isDirectory(); } catch { return false; } }); // silinmiş klasörler atlanır
+  if (!vm.sharing || vm.sharing.dragDrop !== false) list.push({ tag: 'Gelen Dosyalar', path: path.join(vmDir, 'Gelen Dosyalar'), readonly: false });
+  return list;
+}
 
 function freePort() {
   return new Promise((resolve, reject) => {
@@ -88,10 +98,17 @@ class QemuRunner extends EventEmitter {
       tpmProc = spawn(this.env.swtpm, ['socket', '--tpm2', '--tpmstate', `dir=${tpmDir}`, '--ctrl', `type=unixio,path=${tpmSocket}`], { windowsHide: true, stdio: 'ignore' });
       await sleep(300);
     }
+    // Paylaşılan klasör sunucusu (NAT açıksa)
+    let dav = null;
+    if (!vm.net || vm.net.mode === 'nat') {
+      const shares = sharesFor(vm, vmDir);
+      shares.filter((s) => s.tag === 'Gelen Dosyalar').forEach((s) => fs.mkdirSync(s.path, { recursive: true }));
+      if (shares.length) { dav = new WebDavServer(() => sharesFor(this.env.store.get(vm.id) || vm, vmDir)); ports.dav = await dav.start(); }
+    }
     const cmd = buildQemuCommand(vm, {
       platform: this.env.platform, hostArch: this.env.hostArch, qemuDir: this.env.qemuDir, accel: this.env.accel,
       firmware: this.env.firmware, vmDir, ports, tpmSocket, audioBackend: this.env.audioBackend,
-      loadState: vm.savedState || null,
+      loadState: vm.savedState || null, davPort: ports.dav || null,
     });
     const log = fs.createWriteStream(path.join(vmDir, 'qemu.log'), { flags: 'w' });
     log.write(`# ${cmd.bin} ${cmd.args.join(' ')}\n`);
@@ -106,6 +123,7 @@ class QemuRunner extends EventEmitter {
     proc.once('exit', (code) => {
       this.running.delete(vm.id);
       if (tpmProc) tpmProc.kill();
+      if (dav) dav.stop();
       if (rec.qmp) rec.qmp.close();
       log.end();
       this.emit('state', { id: vm.id, state: rec.finalState || 'off', code, error: code ? stderr.trim().split('\n').slice(-3).join('\n') : null });
@@ -122,6 +140,8 @@ class QemuRunner extends EventEmitter {
       });
     } catch (e) {
       try { proc.kill(); } catch { /* yoksay */ }
+      if (dav) dav.stop();
+      this.running.delete(vm.id);
       throw e;
     }
     // Kayıtlı durumdan dönüldüyse o anlık görüntüyü temizle
@@ -177,4 +197,4 @@ class QemuRunner extends EventEmitter {
   async stopAll() { await Promise.all([...this.running.keys()].map((id) => this.powerOff(id))); }
 }
 
-module.exports = { QemuRunner, QmpClient, freePort };
+module.exports = { QemuRunner, QmpClient, freePort, sharesFor };

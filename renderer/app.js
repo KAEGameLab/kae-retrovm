@@ -372,7 +372,8 @@
           <div class="row"><label style="width:auto"><input type="radio" name="dm" value="none" ${cfg.disk.mode === 'none' ? 'checked' : ''}> Disk yok (canlı CD / kendi OS)</label></div></div>`,
       () => `<h2>Kurulum medyası</h2><div class="hint">İşletim sistemini kuracağınız ISO dosyasını seçin (isteğe bağlı, sonra da takılabilir).</div>
         <div class="group"><span class="legend">Optik sürücü</span>
-          <div class="row"><input class="field" id="wIso" value="${esc(cfg.iso)}" placeholder="ISO seçilmedi"><button class="btn" id="wPickIso">Gözat…</button></div></div>
+          <div class="row"><input class="field" id="wIso" value="${esc(cfg.iso)}" placeholder="ISO seçilmedi"><button class="btn" id="wPickIso">Gözat…</button></div>
+          <div class="row"><button class="btn" id="wDownload">⇣ Ücretsiz OS indir…</button><span class="hint">Ubuntu, Debian, Fedora, Alpine, FreeBSD, FreeDOS…</span></div></div>
         <div class="group"><span class="legend">Ürün yazılımı</span>
           <div class="row">${cfg.firmware === 'openbios' || cfg.firmware === 'rom' ? `<span class="hint">${cfg.firmware === 'rom' ? 'Macintosh ROM (Ayarlar → Sistem)' : 'OpenBIOS (PowerPC)'}</span>` :
             `<label style="width:auto"><input type="radio" name="fw" value="uefi" ${cfg.firmware === 'uefi' ? 'checked' : ''}> UEFI</label>
@@ -406,6 +407,12 @@
       $$('input[name=fw]', win).forEach((r) => r.addEventListener('change', () => (cfg.firmware = r.value)));
       on('#wPickDisk', 'click', async () => { const f = await api.pickFile('disk'); if (f) { cfg.disk.mode = 'exist'; cfg.disk.path = f; render(); } });
       on('#wPickIso', 'click', async () => { const f = await api.pickFile('iso'); if (f) { cfg.iso = f; $('#wIso', win).value = f; } });
+      on('#wDownload', 'click', async () => {
+        const r = await downloadOS(); if (!r) return;
+        if (prof.profiles[r.profile] && cfg.os !== prof.profiles[r.profile].os) { const keep = { disk: cfg.disk }; applyProfile(cfg, r.profile); cfg.disk = keep.disk; if (!nameTouched) cfg.name = r.name; }
+        else if (!nameTouched) cfg.name = r.name;
+        cfg.iso = r.file; render();
+      });
       on('#wIso', 'input', (e) => (cfg.iso = e.target.value));
     }
     win.addEventListener('click', async (e) => {
@@ -425,6 +432,45 @@
     });
     render();
     return win;
+  }
+
+  // ================= Ücretsiz OS indirme =================
+  /** Katalogdan OS seçtirir ve indirir. Dönüş: { file, profile, name } veya null */
+  async function downloadOS() {
+    const cat = await api.osCatalog();
+    const osOf = (c) => (prof.profiles[c.profile] || {}).os || 'other';
+    const back = h(`<div class="modal-backdrop"><div class="dialog" style="max-width:520px;width:520px"><div class="inner">
+      <h3>Ücretsiz işletim sistemi indir</h3><div class="hint">Resmî sunuculardan en güncel sürüm indirilir ve Belgeler\\RetroVM\\ISO klasörüne kaydedilir.</div>
+      <div class="os-list">${cat.map((c, i) => `<label class="os-row"><input type="radio" name="osdl" value="${c.id}" ${i === 0 ? 'checked' : ''}>
+        <span class="os-ic">${I.computerIcon(osOf(c))}</span><span class="os-tx"><b>${esc(c.name)}</b><span class="hint">${esc(c.desc)}</span></span><span class="hint">${c.sizeGB >= 1 ? c.sizeGB.toFixed(1) + ' GB' : Math.round(c.sizeGB * 1024) + ' MB'}</span></label>`).join('')}</div>
+      <div class="dl-progress" style="display:none"><div class="hint dl-label">Hazırlanıyor…</div><div class="progress"><i></i></div><div class="hint dl-num"></div></div>
+      <div class="buttons"><button class="btn" data-v="cancel">Vazgeç</button><button class="btn default" data-v="go">İndir</button></div></div></div></div>`);
+    document.body.appendChild(back); RVSound.play('open');
+    return new Promise((resolve) => {
+      let current = null; let off = null;
+      const close = (v) => { if (off) off(); back.remove(); resolve(v); };
+      $('[data-v=cancel]', back).addEventListener('click', () => { if (current) api.cancelDownload(current); close(null); });
+      $('[data-v=go]', back).addEventListener('click', async (e) => {
+        const id = $('input[name=osdl]:checked', back).value; const c = cat.find((x) => x.id === id);
+        current = id; e.target.disabled = true; $('.os-list', back).style.opacity = 0.5; $('.dl-progress', back).style.display = 'block';
+        $('.dl-label', back).textContent = `${c.name} indiriliyor…`;
+        off = api.onDownload((p) => {
+          if (p.id !== id) return;
+          const pct = Math.min(100, Math.floor((p.got / p.total) * 100));
+          $('.progress i', back).style.width = pct + '%';
+          $('.dl-num', back).textContent = `%${pct} · ${(p.got / 1048576).toFixed(0)} / ${(p.total / 1048576).toFixed(0)} MB`;
+        });
+        try {
+          const r = await api.downloadOS(id);
+          RVSound.play('snapshot');
+          close({ file: r.file, profile: c.profile, name: c.name });
+        } catch (err) {
+          if (off) off(); back.remove();
+          if (!/abort/i.test(err.message)) dialog({ icon: 'stop', title: 'İndirme başarısız', text: err.message });
+          resolve(null);
+        }
+      });
+    });
   }
 
   // ================= Ayarlar (sekmeli) =================
@@ -485,7 +531,7 @@
           <div class="group"><span class="legend">Paylaşılan klasörler</span><table class="mini-table"><thead><tr><th>Klasör</th><th>Ad</th><th>Salt okunur</th><th></th></tr></thead><tbody>
           ${vm.sharing.folders.map((f, i) => `<tr><td>${esc(f.path)}</td><td><input data-k="sharing.folders.${i}.tag" value="${esc(f.tag)}"></td><td><input type="checkbox" data-k="sharing.folders.${i}.readonly" ${f.readonly ? 'checked' : ''}></td><td><a href="#" data-act="delfolder" data-i="${i}">sil</a></td></tr>`).join('')}
           </tbody></table><div class="row"><button class="btn" data-act="addfolder">Klasör ekle…</button></div>
-          <div class="hint">Misafirde: Windows → \\\\10.0.2.2@8080\\DavWWWRoot olarak ağ sürücüsü bağlayın. Ortak pano ve sürükle-bırak için misafire “spice-vdagent” kurulmalıdır.</div></div>` },
+          <div class="hint">Misafirde paylaşımlar <b>\\\\10.0.2.100\\DavWWWRoot</b> (Windows) veya <b>dav://10.0.2.100/</b> (Linux) adresindedir. En kolayı: VM penceresinde CD/ISO → <b>Misafir Eklentilerini Tak</b>; kurulum Z: sürücüsünü otomatik bağlar ve panoyu açar. Sürükle-bırak ile gönderilen dosyalar “Gelen Dosyalar” paylaşımına düşer.</div></div>` },
       { label: 'Gelişmiş', render: () => `<div class="row" style="align-items:flex-start"><label>Ek QEMU argümanları:</label><textarea class="field" data-k="extraArgs" rows="3" style="width:330px;font-family:Consolas,monospace">${esc(vm.extraArgs || '')}</textarea></div>
           <div class="hint" style="margin:6px 0">Oluşturulan QEMU komutu (salt okunur):</div><div class="cmd-box" id="cmdBox">yükleniyor…</div>`,
         wire: async (p) => { try { $('#cmdBox', p).textContent = await api.qemuCommand(vm.id); } catch (e) { $('#cmdBox', p).textContent = e.message; } } },

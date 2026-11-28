@@ -196,7 +196,9 @@ function buildQemuCommand(vm, ctx) {
       const fwd = (net.forwards || [])
         .filter((f) => f.host && f.guest)
         .map((f) => `,hostfwd=${f.proto || 'tcp'}:127.0.0.1:${f.host}-:${f.guest}`).join('');
-      a.push('-netdev', `user,id=n0${fwd}`);
+      // Paylaşılan klasörler: misafirdeki http://10.0.2.100/ → RetroVM'in bu VM'e ait WebDAV sunucusu
+      const dav = ctx.davPort ? `,guestfwd=tcp:10.0.2.100:80-tcp:127.0.0.1:${ctx.davPort}` : '';
+      a.push('-netdev', `user,id=n0${fwd}${dav}`);
     }
     if (arch === 'm68k') a.push('-nic', 'user,model=dp83932');
     else a.push('-device', `${model},netdev=n0`);
@@ -218,10 +220,8 @@ function buildQemuCommand(vm, ctx) {
     a.push('-chardev', 'qemu-vdagent,id=vdagent,name=vdagent,clipboard=on');
     a.push('-device', 'virtio-serial-pci', '-device', 'virtserialport,chardev=vdagent,name=com.redhat.spice.0');
   }
-  // Paylaşılan klasör: Linux ana makinede Linux misafire virtio-9p; diğer durumlarda RetroVM'in WebDAV sunucusu (10.0.2.2) kullanılır.
-  (vm.sharing && vm.sharing.folders || []).forEach((f, i) => {
-    if (ctx.platform !== 'win32' && vm.os === 'linux') a.push('-virtfs', `local,path=${f.path},mount_tag=${f.tag || 'paylasim' + i},security_model=mapped-xattr,id=fs${i}${f.readonly ? ',readonly=on' : ''}`);
-  });
+  // Paylaşılan klasörler tüm platformlarda RetroVM'in WebDAV sunucusundan sunulur (yukarıdaki guestfwd).
+  if ((vm.sharing && vm.sharing.folders || []).length && !ctx.davPort) notes.push('Paylaşılan klasörler yalnızca NAT ağ modunda kullanılabilir.');
 
   // --- TPM (Windows 11) ---
   if (vm.tpm) {
