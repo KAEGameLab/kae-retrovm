@@ -659,3 +659,10 @@ Cədvəllər RetroVM açıq olduqca işləyir. Seçimlərdə RetroVM-in sistemə
 Planlaşdırılmış əməliyyat alınmadı: {a}
 Planlaşdırılmış əməliyyatlar
 Zip daxilində ISO tapılmadı
+RetroVM-ə xoş gəlmisiniz
+Mövzu seçin. Sonra Seçimlərdən dəyişə bilərsiniz.
+Klassik açıq boz görünüş
+Gözü yormayan tünd görünüş
+Köhnə monitorlar kimi yaşıl
+Oxunması ən asan görünüş
+Davam et

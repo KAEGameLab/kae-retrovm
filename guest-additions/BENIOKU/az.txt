@@ -1,0 +1,20 @@
+RetroVM Qonaq əlavələri — by KAE Labs
+=====================================
+Bu CD virtual maşının (qonaq sistemin) içinə quraşdırılır və bunları təmin edir:
+  * Ortaq pano (kopyala / yapışdır)       → spice-vdagent
+  * Avtomatik ekran ayırdetməsi           → spice-vdagent + QXL/VirtIO drayveri
+  * Sürətli disk və şəbəkə drayverləri    → VirtIO drayverləri (Windows)
+  * Paylaşılan qovluqlar (Z: sürücüsü)    → http://10.0.2.100/ (RetroVM WebDAV)
+  * Sürüklə-burax ilə gələn fayllar       → "Gələn fayllar" paylaşımı
+
+WINDOWS
+  CD-ni açın, "windows\RetroVM-Kur.cmd" faylına sağ klikləyin və
+  "İdarəçi kimi işə sal" seçin. Quraşdırmadan sonra yenidən başladın.
+
+LINUX
+  Terminalda:   sudo sh /media/cdrom/linux/retrovm-kur.sh
+  (CD-nin qoşulduğu qovluq distributivə görə fərqlənə bilər.)
+
+Paylaşılan qovluqlara əl ilə qoşulmaq üçün:
+  Windows : \\10.0.2.100\DavWWWRoot
+  Linux   : dav://10.0.2.100/   (Fayllar → Digər yerlər → Serverə qoşul)

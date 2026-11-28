@@ -1,0 +1,20 @@
+RetroVM-gasttoevoegingen — by KAE Labs
+======================================
+Deze cd wordt in de virtuele machine (de gast) geïnstalleerd en biedt:
+  * Gedeeld klembord (kopiëren / plakken) → spice-vdagent
+  * Automatische schermresolutie          → spice-vdagent + QXL/VirtIO-stuurprogramma
+  * Snelle schijf- en netwerkstuurprogramma's → VirtIO-stuurprogramma's (Windows)
+  * Gedeelde mappen (station Z:)          → http://10.0.2.100/ (RetroVM WebDAV)
+  * Met slepen verstuurde bestanden       → share "Binnenkomende bestanden"
+
+WINDOWS
+  Open de cd, klik met de rechtermuisknop op "windows\RetroVM-Kur.cmd" en
+  kies "Als administrator uitvoeren". Herstart na de installatie.
+
+LINUX
+  In een terminal:   sudo sh /media/cdrom/linux/retrovm-kur.sh
+  (De map waarin de cd wordt gekoppeld kan per distributie verschillen.)
+
+Handmatig verbinden met de gedeelde mappen:
+  Windows : \\10.0.2.100\DavWWWRoot
+  Linux   : dav://10.0.2.100/   (Bestanden → Andere locaties → Verbinden met server)

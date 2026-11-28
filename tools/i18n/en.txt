@@ -659,3 +659,10 @@ Schedules work while RetroVM is open. In Preferences you can make RetroVM start 
 Scheduled action failed: {a}
 Scheduled actions
 No ISO found in the zip
+Welcome to RetroVM
+Choose a theme. You can change it later in Preferences.
+Classic light gray look
+Dark look that is easy on the eyes
+Green, like old monitors
+The easiest look to read
+Continue

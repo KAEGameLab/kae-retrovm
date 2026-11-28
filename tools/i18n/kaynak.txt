@@ -659,3 +659,10 @@ Zamanlama RetroVM açıkken çalışır. Tercihler’den RetroVM’in oturum aç
 Zamanlanmış işlem başarısız: {a}
 Zamanlanmış işlemler
 Zip içinde ISO bulunamadı
+RetroVM'e hoş geldiniz
+Bir tema seçin. Daha sonra Tercihler'den değiştirebilirsiniz.
+Klasik açık gri görünüm
+Göz yormayan koyu görünüm
+Eski monitörler gibi yeşil
+Okunması en kolay görünüm
+Devam

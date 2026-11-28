@@ -659,3 +659,10 @@ Les planifications fonctionnent tant que RetroVM est ouvert. Dans les préféren
 Échec de l’action planifiée : {a}
 Actions planifiées
 Aucun ISO trouvé dans le zip
+Bienvenue dans RetroVM
+Choisissez un thème. Vous pourrez le changer plus tard dans les Préférences.
+Apparence classique gris clair
+Apparence sombre, reposante pour les yeux
+Vert, comme les anciens moniteurs
+L'apparence la plus facile à lire
+Continuer

@@ -1,0 +1,20 @@
+Adicionais para convidado do RetroVM — by KAE Labs
+==================================================
+Este CD é instalado dentro da máquina virtual (o convidado) e oferece:
+  * Área de transferência compartilhada (copiar / colar) → spice-vdagent
+  * Resolução de tela automática          → spice-vdagent + driver QXL/VirtIO
+  * Drivers rápidos de disco e rede       → drivers VirtIO (Windows)
+  * Pastas compartilhadas (unidade Z:)    → http://10.0.2.100/ (WebDAV do RetroVM)
+  * Arquivos enviados arrastando          → compartilhamento "Arquivos recebidos"
+
+WINDOWS
+  Abra o CD, clique com o botão direito em "windows\RetroVM-Kur.cmd" e
+  escolha "Executar como administrador". Reinicie após a instalação.
+
+LINUX
+  No terminal:   sudo sh /media/cdrom/linux/retrovm-kur.sh
+  (A pasta onde o CD é montado pode variar conforme a distribuição.)
+
+Para conectar manualmente às pastas compartilhadas:
+  Windows : \\10.0.2.100\DavWWWRoot
+  Linux   : dav://10.0.2.100/   (Arquivos → Outros locais → Conectar ao servidor)

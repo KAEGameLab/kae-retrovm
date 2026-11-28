@@ -1,0 +1,16 @@
+SUDO=Bitte mit sudo ausführen:
+ADMIN=Öffnen Sie dieses Skript mit "Als Administrator ausführen".
+L1=[1/3] Pakete werden installiert:
+NOPM=Kein Paketmanager gefunden; installieren Sie diese Pakete manuell:
+L2=[2/3] Dienste werden aktiviert
+L3=[3/3] Freigegebene Ordner werden unter /mnt/retrovm eingebunden
+LOK=Fertig: die Freigaben liegen in /mnt/retrovm.
+FAIL=Verbindung fehlgeschlagen; stellen Sie sicher, dass das VM-Netzwerk NAT ist.
+LDONE=Einrichtung abgeschlossen. Ab- und wieder anmelden oder neu starten.
+W1=[1/4] VirtIO-Treiber werden installiert...
+SKIP=nicht gefunden, wird übersprungen.
+W2=[2/4] SPICE-Werkzeuge (Zwischenablage, automatische Auflösung) werden installiert...
+W3=[3/4] Client für freigegebene Ordner (WebClient) wird vorbereitet...
+W4=[4/4] Laufwerk Z: wird mit den RetroVM-Freigaben verbunden...
+WOK=Fertig. Die Freigaben erscheinen unter "Dieser PC" als Z:.
+WDONE=Einrichtung abgeschlossen. Bitte starten Sie die virtuelle Maschine neu.

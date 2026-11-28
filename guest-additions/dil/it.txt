@@ -1,0 +1,16 @@
+SUDO=Eseguire con sudo:
+ADMIN=Aprire questo script con "Esegui come amministratore".
+L1=[1/3] Installazione dei pacchetti:
+NOPM=Nessun gestore di pacchetti trovato; installare manualmente questi pacchetti:
+L2=[2/3] Attivazione dei servizi
+L3=[3/3] Montaggio delle cartelle condivise in /mnt/retrovm
+LOK=Fatto: le condivisioni sono in /mnt/retrovm.
+FAIL=Connessione non riuscita; verificare che la rete della VM sia NAT.
+LDONE=Installazione completata. Disconnettersi e riaccedere, oppure riavviare.
+W1=[1/4] Installazione dei driver VirtIO...
+SKIP=non trovato, saltato.
+W2=[2/4] Installazione degli strumenti SPICE (appunti, risoluzione automatica)...
+W3=[3/4] Preparazione del client per cartelle condivise (WebClient)...
+W4=[4/4] Collegamento dell'unità Z: alle condivisioni RetroVM...
+WOK=Fatto. Le condivisioni appaiono come Z: in "Questo PC".
+WDONE=Installazione completata. Riavviare la macchina virtuale.

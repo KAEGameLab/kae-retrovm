@@ -1,0 +1,16 @@
+SUDO=Ejecútelo con sudo:
+ADMIN=Abra este script con "Ejecutar como administrador".
+L1=[1/3] Instalando paquetes:
+NOPM=No se encontró un gestor de paquetes; instale estos paquetes a mano:
+L2=[2/3] Activando servicios
+L3=[3/3] Montando carpetas compartidas en /mnt/retrovm
+LOK=Listo: los recursos compartidos están en /mnt/retrovm.
+FAIL=No se pudo conectar; asegúrese de que la red de la VM sea NAT.
+LDONE=Instalación terminada. Cierre sesión y vuelva a entrar, o reinicie.
+W1=[1/4] Instalando controladores VirtIO...
+SKIP=no encontrado, se omite.
+W2=[2/4] Instalando herramientas SPICE (portapapeles, resolución automática)...
+W3=[3/4] Preparando el cliente de carpetas compartidas (WebClient)...
+W4=[4/4] Conectando la unidad Z: a los recursos compartidos de RetroVM...
+WOK=Listo. Los recursos compartidos aparecen como Z: en "Este equipo".
+WDONE=Instalación terminada. Reinicie la máquina virtual.

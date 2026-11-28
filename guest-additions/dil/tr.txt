@@ -1,0 +1,16 @@
+SUDO=Lütfen sudo ile çalıştırın:
+ADMIN=Bu betiği "Yönetici olarak çalıştır" ile açın.
+L1=[1/3] Paketler kuruluyor:
+NOPM=Paket yöneticisi bulunamadı; şu paketleri elle kurun:
+L2=[2/3] Servisler açılıyor
+L3=[3/3] Paylaşılan klasörler /mnt/retrovm altına bağlanıyor
+LOK=Tamam: paylaşımlar /mnt/retrovm içinde.
+FAIL=Bağlanılamadı; VM ağının NAT olduğundan emin olun.
+LDONE=Kurulum bitti. Oturumu kapatıp açın veya yeniden başlatın.
+W1=[1/4] VirtIO sürücüleri kuruluyor...
+SKIP=bulunamadı, atlanıyor.
+W2=[2/4] SPICE araçları (pano, otomatik çözünürlük) kuruluyor...
+W3=[3/4] Paylaşılan klasör istemcisi (WebClient) hazırlanıyor...
+W4=[4/4] Z: sürücüsü RetroVM paylaşımlarına bağlanıyor...
+WOK=Tamam. Paylaşımlar "Bu Bilgisayar" içinde Z: olarak görünür.
+WDONE=Kurulum bitti. Lütfen sanal makineyi yeniden başlatın.

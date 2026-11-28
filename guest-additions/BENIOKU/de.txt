@@ -1,0 +1,21 @@
+RetroVM-Gasterweiterungen — by KAE Labs
+=======================================
+Diese CD wird in der virtuellen Maschine (Gast) installiert und bietet:
+  * Gemeinsame Zwischenablage (Kopieren / Einfügen) → spice-vdagent
+  * Automatische Bildschirmauflösung       → spice-vdagent + QXL/VirtIO-Treiber
+  * Schnelle Festplatten- und Netzwerktreiber → VirtIO-Treiber (Windows)
+  * Freigegebene Ordner (Laufwerk Z:)      → http://10.0.2.100/ (RetroVM WebDAV)
+  * Per Drag & Drop gesendete Dateien      → Freigabe "Eingehende Dateien"
+
+WINDOWS
+  Öffnen Sie die CD, klicken Sie mit der rechten Maustaste auf
+  "windows\RetroVM-Kur.cmd" und wählen Sie "Als Administrator ausführen".
+  Starten Sie danach neu.
+
+LINUX
+  Im Terminal:   sudo sh /media/cdrom/linux/retrovm-kur.sh
+  (Der Einhängeort der CD kann je nach Distribution abweichen.)
+
+Freigegebene Ordner manuell verbinden:
+  Windows : \\10.0.2.100\DavWWWRoot
+  Linux   : dav://10.0.2.100/   (Dateien → Andere Orte → Mit Server verbinden)

@@ -1,0 +1,21 @@
+RetroVM Misafir Eklentileri — by KAE Labs
+==========================================
+
+Bu CD, sanal makinenin içine (misafir) kurulur ve şunları sağlar:
+  * Ortak pano (kopyala / yapıştır)        → spice-vdagent
+  * Otomatik ekran çözünürlüğü             → spice-vdagent + QXL/VirtIO sürücüsü
+  * Hızlı disk ve ağ sürücüleri            → VirtIO sürücüleri (Windows)
+  * Paylaşılan klasörler (Z: sürücüsü)     → http://10.0.2.100/ (RetroVM WebDAV)
+  * Sürükle-bırak ile gelen dosyalar       → "Gelen Dosyalar" paylaşımı
+
+WINDOWS
+  CD'yi açın ve "windows\RetroVM-Kur.cmd" dosyasına sağ tıklayıp
+  "Yönetici olarak çalıştır"ı seçin. Kurulumdan sonra yeniden başlatın.
+
+LINUX
+  Terminalde:   sudo sh /media/cdrom/linux/retrovm-kur.sh
+  (CD'nin bağlandığı klasör dağıtıma göre değişebilir.)
+
+Paylaşılan klasörlere elle bağlanmak için:
+  Windows : \\10.0.2.100\DavWWWRoot
+  Linux   : dav://10.0.2.100/   (Dosyalar → Diğer Konumlar → Sunucuya Bağlan)

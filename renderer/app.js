@@ -798,6 +798,17 @@
     return win;
   }
 
+  /** İlk açılış: tema seçimi (Q91). Seçenekler arasında gezinirken tema canlı uygulanır. */
+  async function chooseFirstTheme() {
+    const opts = [['platinum', 'Platinum', 'Klasik açık gri görünüm'], ['dark', 'Karanlık Platinum', 'Göz yormayan koyu görünüm'], ['phosphor', 'Yeşil fosfor', 'Eski monitörler gibi yeşil'], ['contrast', 'Yüksek kontrast', 'Okunması en kolay görünüm']];
+    const p = dialog({ icon: 'vm', title: 'RetroVM\'e hoş geldiniz', text: 'Bir tema seçin. Daha sonra Tercihler\'den değiştirebilirsiniz.',
+      choices: opts.map(([value, label, desc]) => ({ value, label, desc })), buttons: [{ label: 'Devam', value: 'ok', default: true }] });
+    document.querySelectorAll('input[name=dlgc]').forEach((r) => r.addEventListener('change', () => window.RVUI.applyTheme({ ...settings, theme: r.value })));
+    const r = await p;
+    settings = await api.setSettings({ theme: r.choice || 'platinum', temaSecildi: true });
+    applySettings();
+  }
+
   // ================= Başlangıç =================
   async function init() {
     buildAppTitle(); buildMenus(); tickClock(); setInterval(tickClock, 15000);
@@ -809,6 +820,7 @@
       await window.RVUI.freePalestine('bir-kez');
       settings = await api.setSettings({ fpGosterildi: true });
     }
+    if (!settings.temaSecildi && !new URLSearchParams(location.search).get('demo')) await chooseFirstTheme(); // Q91
     await refresh();
     await openManager();
     const demoMode = !!new URLSearchParams(location.search).get('demo');
@@ -844,7 +856,7 @@
       $$('.vm-icon').forEach(() => {}); renderGrids();
     });
     if (!api.mock && settings.sounds !== false) RVSound.play('startup');
-    window.__rv = { openStore: () => window.RVPlugins.openStore(), openHelp: (id) => window.RVHelp.open(id), openActivityMonitor, vboxImport, exportVM, importVMFile, openWizard, openSettings, openInfo, openManager, openSnapshots, openDesktopPrefs, showAccelHelp, trashVM, get vms() { return vms; }, select(id) { selectedId = id; renderGrids(); } };
+    window.__rv = { chooseFirstTheme, openStore: () => window.RVPlugins.openStore(), openHelp: (id) => window.RVHelp.open(id), openActivityMonitor, vboxImport, exportVM, importVMFile, openWizard, openSettings, openInfo, openManager, openSnapshots, openDesktopPrefs, showAccelHelp, trashVM, get vms() { return vms; }, select(id) { selectedId = id; renderGrids(); } };
     demo();
   }
   function demo() {

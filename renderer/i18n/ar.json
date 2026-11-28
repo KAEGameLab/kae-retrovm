@@ -661,6 +661,13 @@
  "Zamanlanmış işlem başarısız: {a}": "فشل الإجراء المجدول: {a}",
  "Zamanlanmış işlemler": "الإجراءات المجدولة",
  "Zip içinde ISO bulunamadı": "لم يُعثر على ISO داخل ملف zip",
+ "RetroVM'e hoş geldiniz": "مرحبًا بك في RetroVM",
+ "Bir tema seçin. Daha sonra Tercihler'den değiştirebilirsiniz.": "اختر سمة. يمكنك تغييرها لاحقًا من التفضيلات.",
+ "Klasik açık gri görünüm": "مظهر كلاسيكي رمادي فاتح",
+ "Göz yormayan koyu görünüm": "مظهر داكن مريح للعين",
+ "Eski monitörler gibi yeşil": "أخضر مثل الشاشات القديمة",
+ "Okunması en kolay görünüm": "المظهر الأسهل للقراءة",
+ "Devam": "متابعة",
  "{a} ({b})": "{a} ({b})",
  "⚠︎ {a}": "⚠︎ {a}",
  "✓ {a}": "✓ {a}"

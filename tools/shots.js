@@ -28,6 +28,11 @@ module.exports = async function shots(app, ctx) {
   if (main.webContents.isLoading()) await new Promise((r) => main.webContents.once('did-finish-load', r));
   await js(main, 'location.reload()'); await sleep(2500);
 
+  if (plan.includes('welcome')) {
+    await js(main, `__rv.chooseFirstTheme(); setTimeout(() => { const r = document.querySelector('input[name=dlgc][value=dark]'); r.checked = true; r.dispatchEvent(new Event('change')); }, 300); 0`);
+    await sleep(1200); await shot(main, '45-ilk-acilis-tema.png');
+    await js(main, `document.querySelector('.modal-backdrop [data-v=ok]').click(); window.retrovm.setSettings({ theme: 'platinum' }); 0`); await sleep(600);
+  }
   if (plan.includes('main')) { await js(main, `__rv.openManager('Oyun')`); await sleep(400); await shot(main, '03-electron-masaustu.png'); }
   if (plan.includes('settings')) { await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openSettings(__rv.vms.find(v=>v.name==='Windows 11'), 1)`); await sleep(600); await shot(main, '06-ayarlar-sistem.png');
     await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openSettings(__rv.vms.find(v=>v.name==='Windows 11'), 8)`); await sleep(900); await shot(main, '07-ayarlar-gelismis.png'); }

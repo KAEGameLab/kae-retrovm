@@ -1,0 +1,16 @@
+SUDO=Voer uit met sudo:
+ADMIN=Open dit script met "Als administrator uitvoeren".
+L1=[1/3] Pakketten installeren:
+NOPM=Geen pakketbeheerder gevonden; installeer deze pakketten handmatig:
+L2=[2/3] Services inschakelen
+L3=[3/3] Gedeelde mappen koppelen onder /mnt/retrovm
+LOK=Klaar: de shares staan in /mnt/retrovm.
+FAIL=Kon geen verbinding maken; controleer of het VM-netwerk NAT is.
+LDONE=Installatie voltooid. Meld u af en weer aan, of herstart.
+W1=[1/4] VirtIO-stuurprogramma's installeren...
+SKIP=niet gevonden, overgeslagen.
+W2=[2/4] SPICE-hulpmiddelen (klembord, automatische resolutie) installeren...
+W3=[3/4] Client voor gedeelde mappen (WebClient) voorbereiden...
+W4=[4/4] Station Z: koppelen aan de RetroVM-shares...
+WOK=Klaar. De shares verschijnen als Z: in "Deze pc".
+WDONE=Installatie voltooid. Herstart de virtuele machine.

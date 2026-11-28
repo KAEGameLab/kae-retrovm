@@ -659,3 +659,10 @@ Zeitpläne funktionieren, solange RetroVM geöffnet ist. In den Einstellungen k�
 Geplante Aktion fehlgeschlagen: {a}
 Geplante Aktionen
 Keine ISO in der ZIP-Datei gefunden
+Willkommen bei RetroVM
+Wählen Sie ein Design. Sie können es später in den Einstellungen ändern.
+Klassisches hellgraues Aussehen
+Dunkles, augenschonendes Aussehen
+Grün wie alte Monitore
+Am leichtesten lesbares Aussehen
+Weiter

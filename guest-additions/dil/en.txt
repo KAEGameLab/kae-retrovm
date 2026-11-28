@@ -1,0 +1,16 @@
+SUDO=Please run with sudo:
+ADMIN=Open this script with "Run as administrator".
+L1=[1/3] Installing packages:
+NOPM=No package manager found; install these packages by hand:
+L2=[2/3] Turning on services
+L3=[3/3] Mounting shared folders under /mnt/retrovm
+LOK=Done: the shares are in /mnt/retrovm.
+FAIL=Could not connect; make sure the VM network is NAT.
+LDONE=Setup finished. Sign out and back in, or restart.
+W1=[1/4] Installing VirtIO drivers...
+SKIP=not found, skipping.
+W2=[2/4] Installing SPICE tools (clipboard, automatic resolution)...
+W3=[3/4] Preparing the shared folder client (WebClient)...
+W4=[4/4] Connecting drive Z: to the RetroVM shares...
+WOK=Done. The shares appear as Z: in "This PC".
+WDONE=Setup finished. Please restart the virtual machine.

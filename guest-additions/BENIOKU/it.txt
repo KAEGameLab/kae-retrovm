@@ -1,0 +1,20 @@
+Aggiunte guest di RetroVM — by KAE Labs
+=======================================
+Questo CD si installa nella macchina virtuale (il guest) e fornisce:
+  * Appunti condivisi (copia / incolla)   → spice-vdagent
+  * Risoluzione dello schermo automatica  → spice-vdagent + driver QXL/VirtIO
+  * Driver veloci per disco e rete        → driver VirtIO (Windows)
+  * Cartelle condivise (unità Z:)         → http://10.0.2.100/ (WebDAV di RetroVM)
+  * File inviati con trascinamento        → condivisione "File in arrivo"
+
+WINDOWS
+  Aprire il CD, fare clic destro su "windows\RetroVM-Kur.cmd" e scegliere
+  "Esegui come amministratore". Riavviare al termine.
+
+LINUX
+  In un terminale:   sudo sh /media/cdrom/linux/retrovm-kur.sh
+  (La cartella in cui è montato il CD può variare in base alla distribuzione.)
+
+Per collegarsi manualmente alle cartelle condivise:
+  Windows : \\10.0.2.100\DavWWWRoot
+  Linux   : dav://10.0.2.100/   (File → Altre posizioni → Connetti al server)

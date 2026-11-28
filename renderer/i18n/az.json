@@ -661,6 +661,13 @@
  "Zamanlanmış işlem başarısız: {a}": "Planlaşdırılmış əməliyyat alınmadı: {a}",
  "Zamanlanmış işlemler": "Planlaşdırılmış əməliyyatlar",
  "Zip içinde ISO bulunamadı": "Zip daxilində ISO tapılmadı",
+ "RetroVM'e hoş geldiniz": "RetroVM-ə xoş gəlmisiniz",
+ "Bir tema seçin. Daha sonra Tercihler'den değiştirebilirsiniz.": "Mövzu seçin. Sonra Seçimlərdən dəyişə bilərsiniz.",
+ "Klasik açık gri görünüm": "Klassik açıq boz görünüş",
+ "Göz yormayan koyu görünüm": "Gözü yormayan tünd görünüş",
+ "Eski monitörler gibi yeşil": "Köhnə monitorlar kimi yaşıl",
+ "Okunması en kolay görünüm": "Oxunması ən asan görünüş",
+ "Devam": "Davam et",
  "{a} ({b})": "{a} ({b})",
  "⚠︎ {a}": "⚠︎ {a}",
  "✓ {a}": "✓ {a}"

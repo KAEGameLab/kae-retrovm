@@ -1,0 +1,20 @@
+Additions invité RetroVM — by KAE Labs
+======================================
+Ce CD s'installe dans la machine virtuelle (l'invité) et apporte :
+  * Presse-papiers partagé (copier / coller) → spice-vdagent
+  * Résolution d'écran automatique        → spice-vdagent + pilote QXL/VirtIO
+  * Pilotes disque et réseau rapides      → pilotes VirtIO (Windows)
+  * Dossiers partagés (lecteur Z:)        → http://10.0.2.100/ (WebDAV RetroVM)
+  * Fichiers envoyés par glisser-déposer  → partage "Fichiers entrants"
+
+WINDOWS
+  Ouvrez le CD, faites un clic droit sur "windows\RetroVM-Kur.cmd" et
+  choisissez "Exécuter en tant qu'administrateur". Redémarrez ensuite.
+
+LINUX
+  Dans un terminal :   sudo sh /media/cdrom/linux/retrovm-kur.sh
+  (Le dossier de montage du CD peut varier selon la distribution.)
+
+Pour se connecter manuellement aux dossiers partagés :
+  Windows : \\10.0.2.100\DavWWWRoot
+  Linux   : dav://10.0.2.100/   (Fichiers → Autres emplacements → Connexion à un serveur)

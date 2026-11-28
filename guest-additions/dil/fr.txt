@@ -1,0 +1,16 @@
+SUDO=Veuillez exécuter avec sudo :
+ADMIN=Ouvrez ce script avec "Exécuter en tant qu'administrateur".
+L1=[1/3] Installation des paquets :
+NOPM=Aucun gestionnaire de paquets trouvé ; installez ces paquets manuellement :
+L2=[2/3] Activation des services
+L3=[3/3] Montage des dossiers partagés dans /mnt/retrovm
+LOK=Terminé : les partages sont dans /mnt/retrovm.
+FAIL=Connexion impossible ; vérifiez que le réseau de la VM est en NAT.
+LDONE=Installation terminée. Fermez puis rouvrez la session, ou redémarrez.
+W1=[1/4] Installation des pilotes VirtIO...
+SKIP=introuvable, ignoré.
+W2=[2/4] Installation des outils SPICE (presse-papiers, résolution automatique)...
+W3=[3/4] Préparation du client de dossiers partagés (WebClient)...
+W4=[4/4] Connexion du lecteur Z: aux partages RetroVM...
+WOK=Terminé. Les partages apparaissent en Z: dans "Ce PC".
+WDONE=Installation terminée. Veuillez redémarrer la machine virtuelle.

@@ -661,6 +661,13 @@
  "Zamanlanmış işlem başarısız: {a}": "Geplande actie mislukt: {a}",
  "Zamanlanmış işlemler": "Geplande acties",
  "Zip içinde ISO bulunamadı": "Geen ISO gevonden in de zip",
+ "RetroVM'e hoş geldiniz": "Welkom bij RetroVM",
+ "Bir tema seçin. Daha sonra Tercihler'den değiştirebilirsiniz.": "Kies een thema. U kunt het later wijzigen in Voorkeuren.",
+ "Klasik açık gri görünüm": "Klassiek lichtgrijs uiterlijk",
+ "Göz yormayan koyu görünüm": "Donker uiterlijk dat de ogen spaart",
+ "Eski monitörler gibi yeşil": "Groen, zoals oude monitoren",
+ "Okunması en kolay görünüm": "Het best leesbare uiterlijk",
+ "Devam": "Doorgaan",
  "{a} ({b})": "{a} ({b})",
  "⚠︎ {a}": "⚠︎ {a}",
  "✓ {a}": "✓ {a}"

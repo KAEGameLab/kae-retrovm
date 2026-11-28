@@ -659,3 +659,10 @@ Planningen werken zolang RetroVM open is. In Voorkeuren kunt u RetroVM laten sta
 Geplande actie mislukt: {a}
 Geplande acties
 Geen ISO gevonden in de zip
+Welkom bij RetroVM
+Kies een thema. U kunt het later wijzigen in Voorkeuren.
+Klassiek lichtgrijs uiterlijk
+Donker uiterlijk dat de ogen spaart
+Groen, zoals oude monitoren
+Het best leesbare uiterlijk
+Doorgaan

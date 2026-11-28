@@ -1,0 +1,16 @@
+SUDO=Zəhmət olmasa sudo ilə işə salın:
+ADMIN=Bu skripti "İdarəçi kimi işə sal" ilə açın.
+L1=[1/3] Paketlər quraşdırılır:
+NOPM=Paket meneceri tapılmadı; bu paketləri əl ilə quraşdırın:
+L2=[2/3] Xidmətlər açılır
+L3=[3/3] Paylaşılan qovluqlar /mnt/retrovm altına qoşulur
+LOK=Hazırdır: paylaşımlar /mnt/retrovm içindədir.
+FAIL=Qoşulmaq mümkün olmadı; VM şəbəkəsinin NAT olduğuna əmin olun.
+LDONE=Quraşdırma bitdi. Sistemdən çıxıb yenidən daxil olun və ya yenidən başladın.
+W1=[1/4] VirtIO drayverləri quraşdırılır...
+SKIP=tapılmadı, ötürülür.
+W2=[2/4] SPICE alətləri (pano, avtomatik ayırdetmə) quraşdırılır...
+W3=[3/4] Paylaşılan qovluq müştərisi (WebClient) hazırlanır...
+W4=[4/4] Z: sürücüsü RetroVM paylaşımlarına qoşulur...
+WOK=Hazırdır. Paylaşımlar "Bu kompüter" içində Z: kimi görünür.
+WDONE=Quraşdırma bitdi. Zəhmət olmasa virtual maşını yenidən başladın.

@@ -95,3 +95,7 @@
 - **Listede 11. seçenek "עברית":** seçilince uygulamanın üstünü "FREE PALESTINE" ekranı kaplar; başka bir dil seçilene kadar kalır. Komut satırında İbranice seçiliyse aynı mesajı yazar ve çalışmaz.
 - **Q89:** Sistem dili İbranice olan kullanıcıda uygulama İngilizce açılır; ilk açılışta bir kez kapatılabilir "Free Palestine" mesajı çıkar. (Uygulamanın hiç açılmaması istenmişti; dile göre kullanıcıyı dışarıda bırakmamak için yapılmadı.)
 - Kurulum programı: 9 dil (NSIS'te Azerice dil dosyası olmadığı için Azerice sistemlerde İngilizce açılır), Windows diline göre otomatik.
+- **Q90:** Misafir eklentisi betikleri misafirin diline göre konuşur (guest-additions/dil/<dil>.txt, yoksa İngilizce); BENIOKU 10 dilde (guest-additions/BENIOKU/).
+- **Q91:** İlk açılışta tema sorulur (canlı önizlemeli seçim), sonra Tercihler'den değiştirilebilir.
+- **Q92:** VM'i olmayan kullanıcıya doğrudan sihirbaz açılır (değişmedi).
+- **Q93:** README: üstte kısa tanıtım GIF'i + ekran görüntüsü galerisi.

@@ -659,3 +659,10 @@ Las programaciones funcionan mientras RetroVM está abierto. En Preferencias pue
 La acción programada falló: {a}
 Acciones programadas
 No se encontró ninguna ISO en el zip
+Bienvenido a RetroVM
+Elija un tema. Puede cambiarlo más tarde en Preferencias.
+Aspecto clásico gris claro
+Aspecto oscuro que no cansa la vista
+Verde, como los monitores antiguos
+El aspecto más fácil de leer
+Continuar

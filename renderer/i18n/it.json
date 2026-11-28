@@ -661,6 +661,13 @@
  "Zamanlanmış işlem başarısız: {a}": "Azione pianificata non riuscita: {a}",
  "Zamanlanmış işlemler": "Azioni pianificate",
  "Zip içinde ISO bulunamadı": "Nessuna ISO trovata nello zip",
+ "RetroVM'e hoş geldiniz": "Benvenuto in RetroVM",
+ "Bir tema seçin. Daha sonra Tercihler'den değiştirebilirsiniz.": "Scegli un tema. Potrai cambiarlo in seguito nelle Preferenze.",
+ "Klasik açık gri görünüm": "Aspetto classico grigio chiaro",
+ "Göz yormayan koyu görünüm": "Aspetto scuro che non affatica la vista",
+ "Eski monitörler gibi yeşil": "Verde, come i vecchi monitor",
+ "Okunması en kolay görünüm": "L'aspetto più facile da leggere",
+ "Devam": "Continua",
  "{a} ({b})": "{a} ({b})",
  "⚠︎ {a}": "⚠︎ {a}",
  "✓ {a}": "✓ {a}"

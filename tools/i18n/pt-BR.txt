@@ -659,3 +659,10 @@ Os agendamentos funcionam enquanto o RetroVM está aberto. Em Preferências voc�
 A ação agendada falhou: {a}
 Ações agendadas
 Nenhuma ISO encontrada no zip
+Bem-vindo ao RetroVM
+Escolha um tema. Você pode alterá-lo depois em Preferências.
+Visual clássico cinza-claro
+Visual escuro que não cansa a vista
+Verde, como os monitores antigos
+O visual mais fácil de ler
+Continuar
