@@ -666,3 +666,11 @@ Dark look that is easy on the eyes
 Green, like old monitors
 The easiest look to read
 Continue
+Disk activity
+Mouse captured
+MOUSE
+No disk
+An unexpected error occurred
+QEMU closed unexpectedly. You can restart the machine or look at the details.
+MB
+Shut down

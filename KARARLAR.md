@@ -99,3 +99,8 @@
 - **Q91:** İlk açılışta tema sorulur (canlı önizlemeli seçim), sonra Tercihler'den değiştirilebilir.
 - **Q92:** VM'i olmayan kullanıcıya doğrudan sihirbaz açılır (değişmedi).
 - **Q93:** README: üstte kısa tanıtım GIF'i + ekran görüntüsü galerisi.
+- **Q94:** VM durum çubuğunda retro LED'ler (HD, CD, NET, USB, FARE); tıklanınca ilgili menü açılır.
+- **Q95:** VM çökünce klasik bomba simgeli hata ekranı: Ayrıntılar / Günlüğü göster / Pencereyi kapat / Yeniden başlat.
+- **Q96:** Sihirbazda RAM: yeşil/sarı/kırmızı bölgeli sürgü + elle yazılabilen kutu.
+- **Q97:** Sağ tık menüsü tam (zaten öyleydi): Başlat, Ayarlar, Bilgi, Anlık görüntüler, Klonla, Dışa aktar, Etiket, Klasöre taşı, Çöp kutusu.
+- Düzeltme: VM penceresinin güvenlik ayarı (CSP) dil dosyasını engelliyordu; VM penceresi artık her dilde tam çevrili.

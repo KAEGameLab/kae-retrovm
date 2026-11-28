@@ -666,3 +666,11 @@ Aspecto oscuro que no cansa la vista
 Verde, como los monitores antiguos
 El aspecto más fácil de leer
 Continuar
+Actividad del disco
+Ratón capturado
+RATÓN
+Sin disco
+Se produjo un error inesperado
+QEMU se cerró inesperadamente. Puede reiniciar la máquina o ver los detalles.
+MB
+Apagar

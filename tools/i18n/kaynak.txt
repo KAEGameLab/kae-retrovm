@@ -666,3 +666,11 @@ Göz yormayan koyu görünüm
 Eski monitörler gibi yeşil
 Okunması en kolay görünüm
 Devam
+Disk etkinliği
+Fare yakalandı
+FARE
+Disk yok
+Beklenmedik bir hata oluştu
+QEMU beklenmedik şekilde kapandı. Makineyi yeniden başlatabilir ya da ayrıntılara bakabilirsiniz.
+MB
+Kapat

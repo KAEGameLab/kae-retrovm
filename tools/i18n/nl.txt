@@ -666,3 +666,11 @@ Donker uiterlijk dat de ogen spaart
 Groen, zoals oude monitoren
 Het best leesbare uiterlijk
 Doorgaan
+Schijfactiviteit
+Muis gevangen
+MUIS
+Geen schijf
+Er is een onverwachte fout opgetreden
+QEMU is onverwacht gesloten. U kunt de machine herstarten of de details bekijken.
+MB
+Afsluiten

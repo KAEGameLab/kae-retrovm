@@ -666,3 +666,11 @@ Dunkles, augenschonendes Aussehen
 Grün wie alte Monitore
 Am leichtesten lesbares Aussehen
 Weiter
+Festplattenaktivität
+Maus gefangen
+MAUS
+Keine Festplatte
+Ein unerwarteter Fehler ist aufgetreten
+QEMU wurde unerwartet beendet. Sie können die Maschine neu starten oder die Details ansehen.
+MB
+Herunterfahren

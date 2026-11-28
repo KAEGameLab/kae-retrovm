@@ -91,6 +91,8 @@
       el.addEventListener('mouseup', () => { dd.remove(); if (!it.disabled) it.fn(); }); dd.appendChild(el);
     });
     document.body.appendChild(dd);
+    if (dd.getBoundingClientRect().bottom > innerHeight) dd.style.top = Math.max(0, r.top - dd.offsetHeight - 2) + 'px'; // altta yer yoksa yukarı aç
+    const over = dd.getBoundingClientRect().right - innerWidth; if (over > 0) dd.style.left = Math.max(0, r.left - over - 4) + 'px';
     setTimeout(() => addEventListener('mousedown', function rm(e) { if (!dd.contains(e.target)) { dd.remove(); removeEventListener('mousedown', rm); } }), 0);
   }
   function isoMenu(anchor) {
@@ -161,8 +163,10 @@
   // ---------- Durum çubuğu ----------
   function updateStatus() {
     const notes = (info && info.notes) || [];
-    $('#status').innerHTML = `<span class="led" id="ledHd">HD</span><span class="led ${vm.iso ? 'on' : ''}">CD</span>
-      <span class="led ${vm.net && vm.net.mode !== 'none' && state === 'running' ? 'on' : ''}">NET</span><span class="led">USB</span>
+    const netOn = vm.net && vm.net.mode !== 'none' && state === 'running';
+    const usbOn = !!(vm.usb && vm.usb.devices && vm.usb.devices.length) && state === 'running';
+    const led = (k, label, on, tip) => `<span class="led2 ${on ? 'on' : ''}" data-led="${k}" id="led-${k}" title="${tip}" role="button" tabindex="0"><i></i>${label}</span>`;
+    $('#status').innerHTML = `${led('hd', 'HD', false, 'Disk etkinliği')}${led('cd', 'CD', !!vm.iso, 'CD/ISO')}${led('net', 'NET', netOn, 'Ağ')}${led('usb', 'USB', usbOn, 'USB cihazları')}${led('mouse', 'FARE', $('#capHint') && $('#capHint').classList.contains('show'), 'Fare yakalandı')}
       <span class="perf"><span class="m">CPU <span class="bar cpu"><i id="pfCpu" style="width:0"></i></span></span><span class="m">RAM <span class="bar ram"><i id="pfRam" style="width:0"></i></span></span><span class="m" id="pfDisk">Disk 0 KB/s</span></span>
       <span class="grow" title="${esc(notes.join('\n'))}">${notes.length ? '⚠︎ ' + esc(notes[0]) : ''}</span>
       <span>${fmtRam(vm.ram)} · ${vm.cpus} CPU · ${esc(vm.arch)} · ${esc(host.accel || '')}</span><span>Sağ Ctrl: klavyeyi bırak</span>`;
@@ -175,7 +179,18 @@
     $('#pfCpu').parentElement.title = `İşlemci: %${s.cpu}`; $('#pfRam').parentElement.title = `Bellek: ${s.ramMB} MB / ${vm.ram} MB`;
     const io = s.diskReadBps + s.diskWriteBps;
     $('#pfDisk').textContent = `Disk ${fmtRate(io)}`;
-    $('#ledHd').classList.toggle('on', io > 0); // disk etkinliğinde HD ışığı yanar
+    $('#led-hd') && $('#led-hd').classList.toggle('on', io > 0); // disk etkinliğinde HD ışığı yanar
+  }
+
+  /** LED'e tıklayınca ilgili menü (Q94) */
+  function onLedClick(e) {
+    const l = e.target.closest('[data-led]'); if (!l) return;
+    const k = l.dataset.led;
+    if (k === 'cd') return isoMenu(l);
+    if (k === 'usb') return usbMenu(l);
+    if (k === 'hd') return popup(l, (vm.disks || []).map((d) => ({ label: `${d.path.split(/[\\/]/).pop()} · ${d.format || ''}`, disabled: true })).concat(vm.disks && vm.disks.length ? [] : [{ label: 'Disk yok', disabled: true }]));
+    if (k === 'net') return popup(l, [{ label: `${t('Ağ:')} ${(vm.net && vm.net.mode || 'nat').toUpperCase()}`, disabled: true }]);
+    if (k === 'mouse') return popup(l, [{ label: 'Sağ Ctrl: klavyeyi bırak', disabled: true }]);
   }
 
   // ---------- Mesaj katmanı ----------
@@ -184,6 +199,19 @@
     o.innerHTML = ''; const d = h(`<div class="dialog"><div class="inner"><div class="msg">${I.computerIcon(vm.os, state)}<div><h3>${esc(text)}</h3></div></div><div class="buttons"></div></div></div>`);
     buttons.forEach((b) => { const el = h(`<button class="btn ${b.default ? 'default' : ''}">${esc(b.label)}</button>`); el.addEventListener('click', b.fn); $('.buttons', d).appendChild(el); });
     o.appendChild(d);
+  }
+  /** Çökme ekranı (Q95): klasik bomba uyarısı */
+  const BOMB = '<svg viewBox="0 0 32 32" width="40" height="40" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="32" height="32" fill="#fff" stroke="#000" stroke-width="2"/><circle cx="14" cy="19" r="8" fill="#000"/><rect x="11" y="14" width="3" height="3" fill="#fff"/><rect x="19" y="8" width="4" height="4" fill="#000"/><path d="M22 9 q4 -5 7 -2" stroke="#000" stroke-width="2" fill="none"/><rect x="27" y="3" width="2" height="2" fill="#e33"/><rect x="29" y="5" width="2" height="2" fill="#fb0"/><rect x="26" y="1" width="2" height="2" fill="#fb0"/></svg>';
+  function showCrash(error, restart) {
+    RVSound.play('error');
+    const o = $('#msgOverlay'); o.classList.add('show'); o.innerHTML = '';
+    const d = h(`<div class="dialog crash" role="alertdialog"><div class="inner"><div class="msg">${BOMB}<div><h3>Beklenmedik bir hata oluştu</h3>
+      <div class="hint">QEMU beklenmedik şekilde kapandı. Makineyi yeniden başlatabilir ya da ayrıntılara bakabilirsiniz.</div></div></div><div class="buttons"></div></div></div>`);
+    [{ label: 'Ayrıntılar', fn: () => dialog({ icon: 'stop', title: 'QEMU çıktısı', text: error }) },
+      { label: 'Günlüğü göster', fn: () => api.showLog && api.showLog() },
+      { label: 'Pencereyi kapat', fn: () => api.win('close') },
+      { label: 'Yeniden başlat', default: true, fn: restart }].forEach((b) => { const el = h(`<button class="btn ${b.default ? 'default' : ''}">${esc(b.label)}</button>`); el.addEventListener('click', b.fn); $('.buttons', d).appendChild(el); });
+    o.appendChild(d); $('.btn.default', d).focus();
   }
   function hideMsg() { $('#msgOverlay').classList.remove('show'); }
 
@@ -239,8 +267,8 @@
     });
     rfb.addEventListener('disconnect', () => { clearInterval(thumbTimer); });
     rfb.addEventListener('clipboard', (e) => { if (vm.sharing && vm.sharing.clipboard !== false && navigator.clipboard) navigator.clipboard.writeText(e.detail.text).catch(() => {}); });
-    holder.addEventListener('focusin', () => $('#capHint').classList.add('show'));
-    holder.addEventListener('focusout', () => $('#capHint').classList.remove('show'));
+    holder.addEventListener('focusin', () => { $('#capHint').classList.add('show'); const l = $('#led-mouse'); if (l) l.classList.add('on'); });
+    holder.addEventListener('focusout', () => { $('#capHint').classList.remove('show'); const l = $('#led-mouse'); if (l) l.classList.remove('on'); });
   }
   // ---------- Kayıt: ekran görüntüsü (PNG), video (WebM), GIF ----------
   let rec = null; // { kind, started, stop() }
@@ -337,21 +365,23 @@
     if (api.onStats) api.onStats(onStats);
     scale = (vm.display && vm.display.scale) || 'fit';
     if (vm.display && vm.display.crt) $('#screen').classList.add('crt');
-    buildTitle(); buildToolbar();
+    buildTitle(); buildToolbar(); $('#status').addEventListener('click', onLedClick); $('#status').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onLedClick(e); } });
     if (api.onRequestClose) api.onRequestClose(() => requestClose());
     api.onState((s) => {
       if (s.id !== id) return;
       state = s.state; updateToolbar();
       if (s.state === 'off' || s.state === 'saved') {
         if (rfb) { try { rfb.disconnect(); } catch { /* yoksay */ } rfb = null; }
-        showMsg(s.error ? 'Sanal makine beklenmedik şekilde durdu' : s.state === 'saved' ? 'Durum kaydedildi' : 'Sanal makine kapandı', [
-          ...(s.error ? [{ label: 'Ayrıntılar', fn: () => dialog({ icon: 'stop', title: 'QEMU çıktısı', text: s.error }) }] : []),
-          { label: 'Pencereyi kapat', fn: () => api.win('close') }, { label: 'Yeniden başlat', default: true, fn: async () => { vm = await api.getVM(id); boot(); } }]);
+        const restart = async () => { vm = await api.getVM(id); boot(); };
+        if (s.error) { showCrash(s.error, restart); return; }
+        showMsg(s.state === 'saved' ? 'Durum kaydedildi' : 'Sanal makine kapandı', [
+          { label: 'Pencereyi kapat', fn: () => api.win('close') }, { label: 'Yeniden başlat', default: true, fn: restart }]);
       }
     });
     const ri = await api.runInfo(id);
     if (ri) { info = ri; state = ri.state; $('#boot').style.display = 'none'; connect(); updateToolbar(); }
     else boot();
   }
+  window.__vm = { showCrash, updateStatus };
   init();
 })();

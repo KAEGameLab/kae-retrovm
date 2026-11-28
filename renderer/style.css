@@ -444,3 +444,18 @@ body.fp-on.vmwin .titlebar { position: relative; z-index: 4950; }
 #free-palestine select { width: 220px; }
 #free-palestine .buttons { display: flex; justify-content: center; }
 #free-palestine .btn { min-width: 90px; }
+
+/* ---------- VM durum çubuğu: retro LED'ler (Q94) ---------- */
+.vm-status .led2 { display: inline-flex; align-items: center; gap: 3px; font-size: 9px; cursor: pointer; padding: 0 3px; border: 1px solid transparent; }
+.vm-status .led2:hover, .vm-status .led2:focus { border-color: #777; outline: none; }
+.vm-status .led2 i { width: 7px; height: 7px; border-radius: 50%; background: #3a4a3a; border: 1px solid #222; box-shadow: inset 1px 1px 0 rgba(255,255,255,.25); }
+.vm-status .led2.on i { background: #4f4; box-shadow: 0 0 4px #4f4, inset 1px 1px 0 rgba(255,255,255,.6); }
+.vm-status #led-hd.on i { background: #fb3; box-shadow: 0 0 4px #fb3; }
+.vm-status #led-mouse.on i { background: #5bf; box-shadow: 0 0 4px #5bf; }
+/* ---------- Çökme ekranı (Q95) ---------- */
+.dialog.crash { max-width: 480px; }
+.dialog.crash .buttons { flex-wrap: wrap; }
+/* ---------- RAM sürgüsü bölgeleri (Q96) ---------- */
+input.ram-zones { height: 20px; }
+input.ram-zones::-webkit-slider-runnable-track { height: 10px; background: var(--zones); border-radius: 2px; box-shadow: inset 1px 1px 0 rgba(0,0,0,.35); }
+input.ram-zones::-webkit-slider-thumb { margin-top: -5px; height: 18px; }

@@ -666,3 +666,11 @@ Apparence sombre, reposante pour les yeux
 Vert, comme les anciens moniteurs
 L'apparence la plus facile à lire
 Continuer
+Activité du disque
+Souris capturée
+SOURIS
+Aucun disque
+Une erreur inattendue s'est produite
+QEMU s'est fermé de manière inattendue. Vous pouvez redémarrer la machine ou consulter les détails.
+Mo
+Éteindre

@@ -666,3 +666,11 @@ Aspetto scuro che non affatica la vista
 Verde, come i vecchi monitor
 L'aspetto più facile da leggere
 Continua
+Attività del disco
+Mouse catturato
+MOUSE
+Nessun disco
+Si è verificato un errore imprevisto
+QEMU si è chiuso in modo imprevisto. Puoi riavviare la macchina o vedere i dettagli.
+MB
+Spegni

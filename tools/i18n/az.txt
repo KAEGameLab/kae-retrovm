@@ -666,3 +666,11 @@ Gözü yormayan tünd görünüş
 Köhnə monitorlar kimi yaşıl
 Oxunması ən asan görünüş
 Davam et
+Disk fəaliyyəti
+Siçan tutulub
+SİÇAN
+Disk yoxdur
+Gözlənilməz xəta baş verdi
+QEMU gözlənilmədən bağlandı. Maşını yenidən başlada və ya təfərrüatlara baxa bilərsiniz.
+MB
+Söndür

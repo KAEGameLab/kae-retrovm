@@ -666,3 +666,11 @@ Visual escuro que não cansa a vista
 Verde, como os monitores antigos
 O visual mais fácil de ler
 Continuar
+Atividade do disco
+Mouse capturado
+MOUSE
+Sem disco
+Ocorreu um erro inesperado
+O QEMU foi fechado inesperadamente. Você pode reiniciar a máquina ou ver os detalhes.
+MB
+Desligar

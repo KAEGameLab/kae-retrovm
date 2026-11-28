@@ -33,6 +33,10 @@ module.exports = async function shots(app, ctx) {
     await sleep(1200); await shot(main, '45-ilk-acilis-tema.png');
     await js(main, `document.querySelector('.modal-backdrop [data-v=ok]').click(); window.retrovm.setSettings({ theme: 'platinum' }); 0`); await sleep(600);
   }
+  if (plan.includes('ramw')) {
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openWizard(1); 0`); await sleep(900);
+    await shot(main, '48-sihirbaz-ram.png');
+  }
   if (plan.includes('main')) { await js(main, `__rv.openManager('Oyun')`); await sleep(400); await shot(main, '03-electron-masaustu.png'); }
   if (plan.includes('settings')) { await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openSettings(__rv.vms.find(v=>v.name==='Windows 11'), 1)`); await sleep(600); await shot(main, '06-ayarlar-sistem.png');
     await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openSettings(__rv.vms.find(v=>v.name==='Windows 11'), 8)`); await sleep(900); await shot(main, '07-ayarlar-gelismis.png'); }
@@ -48,6 +52,10 @@ module.exports = async function shots(app, ctx) {
     if (plan.includes('isomenu')) { await js(vw, `document.querySelector('.tbtn[data-t=iso]').click()`); await sleep(500); await shot(vw, '11-eklenti-menusu.png');
       await js(vw, `[...document.querySelectorAll('.dropdown .item')].find(i=>i.textContent.includes('Misafir Eklentilerini')).dispatchEvent(new MouseEvent('mouseup'))`); await sleep(1200); await shot(vw, '12-eklenti-takildi.png');
       await js(vw, `document.querySelector('.modal-backdrop .btn').click()`); await sleep(300); }
+    if (plan.includes('dbg')) { console.log('DBG', JSON.stringify(await js(vw, `[RVI18N.lang, document.documentElement.lang, document.querySelector('[data-t=pause] span').textContent, RVI18N.tr('Duraklat'), RVI18N.missing().slice(0,8)]`))); }
+    if (plan.includes('leds')) { vw.focus(); await js(vw, `document.querySelector('#led-cd').click(); 0`); await sleep(500); await shot(vw, '46-durum-cubugu-led.png');
+      await js(vw, `document.dispatchEvent(new MouseEvent('mousedown')); window.__vm.showCrash('qemu-system-x86_64: terminating on signal 11', () => {}); 0`); await sleep(600); await shot(vw, '47-cokme-ekrani.png');
+      await js(vw, `document.querySelector('#msgOverlay').classList.remove('show'); 0`); }
     if (plan.includes('keys')) { vw.focus(); await js(vw, `document.querySelector('.tbtn[data-t=cad]').click()`); await sleep(500); await shot(vw, '17-tuslar-menusu.png');
       await js(vw, `document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))`); await sleep(200); }
     if (plan.includes('close')) { await js(vw, `document.querySelector('.titlebar .close').click()`); await sleep(600); await shot(vw, '08-kapat-diyalog.png'); }

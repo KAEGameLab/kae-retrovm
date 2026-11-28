@@ -189,6 +189,11 @@
     });
     return t;
   }
+  /** RAM sürgüsü renkleri (Q96): ana makine belleğinin yarısına kadar yeşil, %75'e kadar sarı, sonrası kırmızı */
+  function ramZones(max) {
+    const total = host.ram || max; const g = Math.min(100, (total * 0.5 / max) * 100); const y = Math.min(100, (total * 0.75 / max) * 100);
+    return `--zones:linear-gradient(90deg,#4caf50 0 ${g}%,#e0b020 ${g}% ${y}%,#d04030 ${y}% 100%)`;
+  }
   function contextMenu(x, y, vm) {
     const items = [['Başlat', () => startVM(vm)], ['Ayarlar…', () => openSettings(vm)], ['Bilgi Al', () => openInfo(vm)], ['Anlık Görüntüler…', () => openSnapshots(vm)], '-', ['Klonla…', () => cloneVM(vm)], ['Dışa Aktar…', () => exportVM(vm)], ['Etiket…', () => pickLabel(vm)], ['Klasöre Taşı…', () => moveToGroup(vm)], '-', ['Çöp Kutusuna At', () => trashVM(vm)]];
     const dd = h('<div class="dropdown show"></div>');
@@ -420,7 +425,8 @@
         ${cfg.os === 'classicmac' && cfg.arch === 'm68k' ? '<div class="hint" style="margin-top:6px">⚠︎ 68k Macintosh için kendi Quadra 800 ROM dosyanız gerekir (Ayarlar → Sistem).</div>' : ''}`,
       () => `<h2>Bellek ve işlemci</h2><div class="hint">Ana makinede ${fmtRam(host.ram || 0)} bellek ve ${host.cpus || '?'} çekirdek var. Önerilen değerler seçili.</div>
         <div class="group"><span class="legend">Bellek (RAM)</span>
-          <input type="range" id="wRam" min="16" max="${ramMax}" step="16" value="${cfg.ram}">
+          <div class="row"><input type="range" class="ram-zones" id="wRam" min="16" max="${ramMax}" step="16" value="${cfg.ram}" style="flex:1;${ramZones(ramMax)}" aria-label="Bellek (MB):">
+            <input type="number" class="field" id="wRamN" min="16" max="${ramMax}" step="16" value="${cfg.ram}" style="width:76px" aria-label="Bellek (MB):"> <span class="hint">MB</span></div>
           <div class="row" style="justify-content:space-between"><span class="hint">16 MB</span><b id="wRamV">${fmtRam(cfg.ram)}</b><span class="hint">${fmtRam(ramMax)}</span></div>
           ${cfg.ram > ramMax * 0.75 ? '<div class="hint">⚠︎ Ana makine belleğinin çoğunu ayırıyorsunuz.</div>' : ''}</div>
         <div class="group"><span class="legend">İşlemci</span>
@@ -469,7 +475,8 @@
       on('#wName', 'input', (e) => { cfg.name = e.target.value; nameTouched = true; });
       $$('.os-pick', win).forEach((p) => p.addEventListener('click', () => { applyProfile(cfg, versionsOf(p.dataset.os)[0]); if (!nameTouched) cfg.name = cfg.version; RVSound.play('click'); render(); }));
       on('#wVer', 'change', (e) => { applyProfile(cfg, e.target.value); if (!nameTouched) cfg.name = cfg.version; render(); });
-      on('#wRam', 'input', (e) => { cfg.ram = +e.target.value; $('#wRamV', win).textContent = fmtRam(cfg.ram); });
+      on('#wRam', 'input', (e) => { cfg.ram = +e.target.value; $('#wRamV', win).textContent = fmtRam(cfg.ram); $('#wRamN', win).value = cfg.ram; });
+      on('#wRamN', 'change', (e) => { cfg.ram = Math.max(16, Math.min(ramMax, Math.round((+e.target.value || 16) / 16) * 16)); e.target.value = cfg.ram; $('#wRam', win).value = cfg.ram; $('#wRamV', win).textContent = fmtRam(cfg.ram); });
       on('#wCpu', 'input', (e) => { cfg.cpus = +e.target.value; $('#wCpuV', win).textContent = cfg.cpus + ' çekirdek'; });
       on('#wDisk', 'input', (e) => (cfg.disk.size = +e.target.value));
       on('#wFmt', 'change', (e) => { cfg.disk.format = e.target.value; if (cfg.disk.format !== 'qcow2') cfg.disk.encrypt = false; render(); });
