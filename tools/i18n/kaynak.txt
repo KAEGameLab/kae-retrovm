@@ -748,3 +748,59 @@ Durum çubuğundaki CD veya USB ışığına tıklayarak ilgili menüyü hızlı
 Sağ Ctrl tuşu, VM’e yakalanan klavye ve fareyi bırakır.
 Sanal makineler çalışırken pencereyi kapatırsanız RetroVM saatin yanındaki simgede çalışmaya devam eder.
 Eklenti Mağazası’ndan yeni temalar, işletim sistemi profilleri ve dil paketleri ekleyebilirsiniz.
+Giriş yap
+Giriş yap…
+RetroVM Hesabı
+RetroVM hesabı
+RetroVM Hesabı…
+Google ile giriş yap
+Microsoft ile giriş yap
+Apple ile giriş yap
+E-posta ile giriş
+Kod gönder
+E-postanıza gelen 6 haneli kodu girin.
+Tarayıcıda girişi tamamlayın, sonra buraya dönün…
+Giriş isteğe bağlıdır. Giriş yapınca ayarlarınız bilgisayarlar arasında eşitlenir, mağazada puan ve yorum verebilirsiniz.
+Hesap sunucusu ayarlanmamış
+Hesap sunucusu ayarlanmamış.
+Bu RetroVM derlemesinde hesap sunucusu (Supabase) bilgileri yok. Giriş yapmadan her özellik çalışmaya devam eder.
+Kurulum rehberi: depodaki docs/HESAP.md
+Profil
+GitHub kullanıcı adı:
+isteğe bağlı
+GitHub kullanıcı adınızı yazarsanız yayınladığınız eklentiler mağaza profilinizde görünür.
+Profili kaydet
+Ayar eşitleme
+Otomatik eşitle
+Eşitlenenler: tercihler, tema, klasörler ve VM ayarları. Diskler, parolalar ve bilgisayara özel yollar gönderilmez.
+Son eşitleme:
+Buluttan al
+Şimdi gönder
+Başka bilgisayardaki makineler:
+Bu bilgisayarda oluştur
+Makine aynı ayarlarla, yeni ve boş bir diskle oluşturulur.
+Oluşturuldu
+Bulutta henüz eşitleme yok.
+Çıkış yap
+E-posta
+E-posta adresi
+Doğrulama kodu
+Puanlar…
+{a} — Puanlar
+Henüz puan yok.
+Puan vermek için giriş yapın.
+Puanınız
+Puan
+Yorum (isteğe bağlı)
+Gönder
+Ad boş olamaz.
+Bilinmeyen giriş yöntemi
+Geçerli bir e-posta adresi girin.
+Geçersiz GitHub kullanıcı adı
+Giriş yapılmamış.
+Giriş zaman aşımına uğradı.
+Güvenlik denetimi başarısız oldu (state).
+Kod 6 haneli olmalı.
+Oturumun süresi doldu; yeniden giriş yapın.
+Puan 1 ile 5 arasında olmalı.
+Giriş yapılamadı

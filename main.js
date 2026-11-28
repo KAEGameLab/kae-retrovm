@@ -15,6 +15,7 @@ const portability = require('./src/portability');
 const logger = require('./src/logger');
 const { RetroTray, resolveLang } = require('./src/tray');
 const { makeLock, checkLock } = require('./src/applock');
+const { Account } = require('./src/account');
 
 /** Misafir Eklentileri ISO'su: paketlenmiş uygulamada resources/, geliştirmede vendor/ */
 function guestIsoPath() {
@@ -103,6 +104,7 @@ async function initBackend() {
 
 function broadcast(ch, payload) {
   for (const w of BrowserWindow.getAllWindows()) if (!w.isDestroyed()) w.webContents.send(ch, payload);
+  if (/^(vm:changed|settings)$/.test(ch)) scheduleAutoSync();
   if (tray && /^(vm:state|vm:changed|settings)$/.test(ch)) { clearTimeout(broadcast.tt); broadcast.tt = setTimeout(() => tray && tray.refresh(), 300); }
 }
 
@@ -418,6 +420,89 @@ handle('shell:help', (e, topic) => {
 handle('app:quit', (e, mode) => { quitWith(mode || 'off'); return true; });
 handle('app:requestQuit', () => { requestQuit(); return true; });
 
+// ---- RetroVM hesabı (Q113–Q115): Supabase; yapılandırma build/hesap.json veya ortam değişkenlerinden ----
+let account = null;
+function accountConfig() {
+  const env = { url: process.env.RETROVM_SUPABASE_URL, anonKey: process.env.RETROVM_SUPABASE_ANON_KEY };
+  if (env.url && env.anonKey) return env;
+  try { const j = JSON.parse(fs.readFileSync(path.join(__dirname, 'build', 'hesap.json'), 'utf8').replace(/^\uFEFF/, '')); return { url: j.url, anonKey: j.anonKey }; } catch { return {}; }
+}
+function getAccount() {
+  if (!account) {
+    const { safeStorage } = require('electron');
+    account = new Account({ dir: app.getPath('userData'), config: accountConfig(), safeStorage, openExternal: (u) => shell.openExternal(u), onChange: (info) => broadcast('account', info) });
+  }
+  return account;
+}
+// Eşitlenen tercihler (yerel yollar, kilit ve hesap bilgisi yok)
+let syncTimer = null; let syncing = false;
+/** Değişiklikten 10 sn sonra (oturum açık ve otomatik eşitleme açıksa) buluta gönder */
+function scheduleAutoSync() {
+  if (!settings || settings.autoSync === false || !account || !account.publicInfo().signedIn) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(async () => {
+    if (syncing) return; syncing = true;
+    try { await account.pushSync(syncPayload()); settings = { ...settings, syncAt: new Date().toISOString() }; fs.writeFileSync(settingsFile(), JSON.stringify(settings, null, 2)); }
+    catch (e) { logger.write('uyari', `Otomatik eşitleme başarısız: ${e.message}`); } finally { syncing = false; }
+  }, 10000);
+}
+/** Açılışta: buluttaki ayarlar daha yeniyse uygula */
+async function startupSync() {
+  const acc = getAccount(); if (!acc.publicInfo().signedIn || settings.autoSync === false) return;
+  try {
+    const row = await acc.pullSync(); if (!row) return;
+    if (!settings.syncAt || Date.parse(row.updated_at) > Date.parse(settings.syncAt)) {
+      const d = row.data || {}; const s = {}; for (const k of SYNC_SETTINGS) if (d.settings && d.settings[k] !== undefined) s[k] = d.settings[k];
+      if (d.settings && d.settings.desktop) s.desktop = d.settings.desktop;
+      settings = { ...settings, ...s, syncAt: row.updated_at }; fs.writeFileSync(settingsFile(), JSON.stringify(settings, null, 2)); broadcast('settings', settings);
+    }
+  } catch (e) { logger.write('uyari', `Açılış eşitlemesi başarısız: ${e.message}`); }
+}
+const SYNC_SETTINGS = ['theme', 'accent', 'sounds', 'font', 'groups', 'view', 'iconSize', 'uiScale', 'balloons', 'tips', 'lang'];
+const VM_LOCAL = ['disks', 'iso', 'floppy', 'kernel', 'initrd', 'rom', 'thumb', 'savedState', 'restoreTag', 'snapshots', 'currentSnapshot', 'state', 'encrypted', 'created', 'order'];
+function syncPayload() {
+  const s = {}; for (const k of SYNC_SETTINGS) if (settings[k] !== undefined) s[k] = settings[k];
+  if (settings.desktop && settings.desktop.kind !== 'image') s.desktop = settings.desktop;
+  const vms = store.list().map((vm) => {
+    const c = { ...vm }; for (const k of VM_LOCAL) delete c[k];
+    if (c.sharing) c.sharing = { ...c.sharing, folders: [] };
+    delete c.macos; // OpenCore yolu ve SMC anahtarı bilgisayarda kalır
+    return c;
+  });
+  return { v: 1, from: require('os').hostname(), settings: s, vms };
+}
+handle('account:info', () => getAccount().publicInfo());
+handle('account:signin', (e, provider) => getAccount().signInWithProvider(provider));
+handle('account:emailCode', (e, email) => getAccount().emailSendCode(email));
+handle('account:emailVerify', (e, email, code) => getAccount().emailVerify(email, code));
+handle('account:signout', () => getAccount().signOut());
+handle('account:profile', (e, p) => getAccount().updateProfile(p || {}));
+handle('account:syncPush', async () => { await getAccount().pushSync(syncPayload()); saveSettings({ syncAt: new Date().toISOString() }); return settings.syncAt; });
+handle('account:syncPull', async (e, apply) => {
+  const row = await getAccount().pullSync(); if (!row) return null;
+  const data = row.data || {};
+  const localIds = new Set(store.list().map((v) => v.id));
+  const missing = (data.vms || []).filter((v) => v && v.id && !localIds.has(v.id)).map((v) => ({ id: v.id, name: v.name, version: v.version, os: v.os, ram: v.ram, cpus: v.cpus }));
+  if (apply) {
+    const s = {}; for (const k of SYNC_SETTINGS) if (data.settings && data.settings[k] !== undefined) s[k] = data.settings[k];
+    if (data.settings && data.settings.desktop) s.desktop = data.settings.desktop;
+    const r = saveSettings({ ...s, syncAt: new Date().toISOString() }); broadcast('settings', r);
+  }
+  return { updatedAt: row.updated_at, from: data.from || '', missing };
+});
+/** Eşitlemeden gelen bir VM'i bu bilgisayarda yeni (boş) diskle oluştur */
+handle('account:syncCreateVm', async (e, id) => {
+  const row = await getAccount().pullSync(); const src = row && (row.data.vms || []).find((v) => v.id === id);
+  if (!src) throw new Error('Sanal makine bulunamadı');
+  const prof = PROFILES[src.version] || {};
+  const vm = await store.create({ name: src.name, version: src.version, disk: { size: prof.disk || 32, format: 'qcow2' } });
+  const { id: _i, name: _n, version: _v, ...rest } = src;
+  const out = store.update(vm.id, rest); broadcast('vm:changed', { id: vm.id }); return withState(out);
+});
+handle('store:ratings', (e, ids) => getAccount().ratings(ids || []).catch(() => ({})));
+handle('store:reviews', (e, id) => getAccount().reviews(id));
+handle('store:rate', (e, id, stars, comment) => getAccount().rate(id, stars, comment));
+
 // ---- Masaüstü kısayolu (Q99): kısayol RetroVM'i --vm=<id> ile açar, VM doğrudan başlar ----
 /** PNG verisini tek görüntülü ICO dosyasına sarar (Windows Vista+ PNG'li ICO'yu destekler) */
 function pngToIco(png) {
@@ -541,6 +626,7 @@ app.whenReady().then(async () => {
   if (!DEV_SHOTS) require('./src/updater').init(mainWin, broadcast);
   if (!DEV_SHOTS) startScheduler();
   mainWin.webContents.once('did-finish-load', () => pluginHost.startAll());
+  if (!DEV_SHOTS) mainWin.webContents.once('did-finish-load', () => setTimeout(startupSync, 3000));
   setupTray();
   if (process.argv.includes('--gizli')) mainWin.once('ready-to-show', () => (tray ? mainWin.hide() : mainWin.minimize())); // oturum açılışında tepside / simge durumunda
   const firstVm = vmArg(process.argv);

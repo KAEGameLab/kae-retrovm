@@ -748,3 +748,59 @@ Menyunu tez açmaq üçün status zolağındakı CD və ya USB işığına klikl
 Sağ Ctrl düyməsi VM-in tutduğu klaviatura və siçanı buraxır.
 Virtual maşınlar işləyərkən pəncərəni bağlasanız, RetroVM saatın yanındakı ikonda işləməyə davam edir.
 Plagin mağazasından yeni mövzular, əməliyyat sistemi profilləri və dil paketləri əlavə edin.
+Daxil ol
+Daxil ol…
+RetroVM hesabı
+RetroVM hesabı
+RetroVM hesabı…
+Google ilə daxil ol
+Microsoft ilə daxil ol
+Apple ilə daxil ol
+E-poçt ilə daxil ol
+Kod göndər
+E-poçtunuza gələn 6 rəqəmli kodu daxil edin.
+Brauzerdə girişi tamamlayın, sonra bura qayıdın…
+Giriş istəyə bağlıdır. Daxil olduqda parametrləriniz kompüterlər arasında sinxronlaşır, mağazada qiymət və rəy verə bilərsiniz.
+Hesab serveri qurulmayıb
+Hesab serveri qurulmayıb.
+Bu RetroVM quruluşunda hesab serveri (Supabase) məlumatları yoxdur. Daxil olmadan da bütün funksiyalar işləyir.
+Quraşdırma bələdçisi: repozitoriyada docs/HESAP.md
+Profil
+GitHub istifadəçi adı:
+istəyə bağlı
+GitHub istifadəçi adınızı yazsanız, dərc etdiyiniz plaginlər mağaza profilinizdə görünür.
+Profili saxla
+Parametrlərin sinxronlaşdırılması
+Avtomatik sinxronlaşdır
+Sinxronlaşanlar: seçimlər, mövzu, qovluqlar və VM parametrləri. Disklər, parollar və kompüterə xas yollar heç vaxt göndərilmir.
+Son sinxronlaşma:
+Buluddan al
+İndi göndər
+Başqa kompüterlərdəki maşınlar:
+Bu kompüterdə yarat
+Maşın eyni parametrlərlə, yeni və boş disklə yaradılır.
+Yaradıldı
+Buludda hələ sinxronlaşma yoxdur.
+Çıxış et
+E-poçt
+E-poçt ünvanı
+Təsdiq kodu
+Qiymətlər…
+{a} — Qiymətlər
+Hələ qiymət yoxdur.
+Qiymət vermək üçün daxil olun.
+Sizin qiymətiniz
+Qiymət
+Rəy (istəyə bağlı)
+Göndər
+Ad boş ola bilməz.
+Naməlum giriş üsulu
+Düzgün e-poçt ünvanı daxil edin.
+Yanlış GitHub istifadəçi adı
+Daxil olunmayıb.
+Girişin vaxtı bitdi.
+Təhlükəsizlik yoxlaması alınmadı (state).
+Kod 6 rəqəmli olmalıdır.
+Sessiyanın vaxtı bitib; yenidən daxil olun.
+Qiymət 1 ilə 5 arasında olmalıdır.
+Daxil olmaq mümkün olmadı

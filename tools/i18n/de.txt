@@ -748,3 +748,59 @@ Klicken Sie auf die CD- oder USB-Leuchte in der Statusleiste, um das Menü schne
 Die rechte Strg-Taste gibt Tastatur und Maus frei, die von der VM eingefangen wurden.
 Wenn Sie das Fenster schließen, während virtuelle Maschinen laufen, läuft RetroVM im Symbol neben der Uhr weiter.
 Im Plugin-Store finden Sie neue Designs, Betriebssystemprofile und Sprachpakete.
+Anmelden
+Anmelden…
+RetroVM-Konto
+RetroVM-Konto
+RetroVM-Konto…
+Mit Google anmelden
+Mit Microsoft anmelden
+Mit Apple anmelden
+Mit E-Mail anmelden
+Code senden
+Geben Sie den 6-stelligen Code aus Ihrer E-Mail ein.
+Schließen Sie die Anmeldung im Browser ab und kehren Sie dann hierher zurück…
+Die Anmeldung ist optional. Angemeldet werden Ihre Einstellungen zwischen Computern synchronisiert, und Sie können Plugins im Store bewerten.
+Kontoserver ist nicht eingerichtet
+Kontoserver ist nicht eingerichtet.
+Dieser RetroVM-Build enthält keine Kontoserver-Daten (Supabase). Alle Funktionen arbeiten auch ohne Anmeldung.
+Einrichtungsanleitung: docs/HESAP.md im Repository
+Profil
+GitHub-Benutzername:
+optional
+Wenn Sie Ihren GitHub-Benutzernamen angeben, erscheinen Ihre veröffentlichten Plugins in Ihrem Store-Profil.
+Profil speichern
+Einstellungen synchronisieren
+Automatisch synchronisieren
+Synchronisiert werden: Einstellungen, Design, Ordner und VM-Einstellungen. Festplatten, Passwörter und computerspezifische Pfade werden nie gesendet.
+Letzte Synchronisierung:
+Aus der Cloud holen
+Jetzt senden
+Maschinen auf anderen Computern:
+Auf diesem Computer erstellen
+Die Maschine wird mit denselben Einstellungen und einer neuen, leeren Festplatte erstellt.
+Erstellt
+In der Cloud ist noch nichts synchronisiert.
+Abmelden
+E-Mail
+E-Mail-Adresse
+Bestätigungscode
+Bewertungen…
+{a} — Bewertungen
+Noch keine Bewertungen.
+Melden Sie sich an, um zu bewerten.
+Ihre Bewertung
+Bewertung
+Kommentar (optional)
+Senden
+Der Name darf nicht leer sein.
+Unbekannte Anmeldemethode
+Geben Sie eine gültige E-Mail-Adresse ein.
+Ungültiger GitHub-Benutzername
+Nicht angemeldet.
+Zeitüberschreitung bei der Anmeldung.
+Sicherheitsprüfung fehlgeschlagen (state).
+Der Code muss 6 Ziffern haben.
+Ihre Sitzung ist abgelaufen; melden Sie sich erneut an.
+Die Bewertung muss zwischen 1 und 5 liegen.
+Anmeldung fehlgeschlagen
