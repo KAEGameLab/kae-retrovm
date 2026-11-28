@@ -174,7 +174,7 @@
     const el = h(`<div class="vm-icon ${isSel(vm.id) ? 'selected' : ''}" data-id="${esc(vm.id)}" draggable="true">
       <div class="thumbwrap">${I.computerIcon(vm.os, vm.state)}${thumb && vm.state !== 'off' || thumb && vm.state === 'off' ? `<img src="${esc(thumb)}" alt="">` : ''}</div>
       <span class="label" ${lc ? `style="box-shadow: inset 0 -3px 0 ${lc}"` : ''}>${esc(vm.name)}</span>
-      <span class="state"><span class="state-dot ${vm.state}"></span>${STATE_TR[vm.state] || vm.state}</span></div>`);
+      <span class="state"><span class="state-dot ${vm.state}"></span>${STATE_TR[vm.state] || vm.state}${vm.version ? ` · <span data-notr>${esc(vm.version)}</span>` : ''}</span></div>`);
     el.addEventListener('mousedown', (e) => { if (e.button === 2 && isSel(vm.id)) return; selectClick(vm.id, e, el); });
     el.addEventListener('dblclick', () => startVM(vm));
     el.addEventListener('contextmenu', (e) => {
@@ -786,8 +786,8 @@
           <div class="row"><label></label>${chk('display.crt', vm.display.crt, 'CRT efekti (tarama çizgileri)')}</div>` },
       { label: 'Ses', render: () => `<div class="row"><label>Ses kartı:</label>${sel('audio', [['none', 'Yok'], ['hda', 'Intel HD Audio'], ['ac97', 'AC\'97'], ['sb16', 'Sound Blaster 16 + AdLib']], vm.audio || 'none')}</div>
           <div class="hint">Ses doğrudan bilgisayarınızın hoparlöründen çalar.</div>` },
-      { label: 'Depolama', render: () => `<table class="mini-table"><thead><tr><th>Disk</th><th>Biçim</th><th>Veri yolu</th></tr></thead><tbody>
-          ${(vm.disks || []).map((d, i) => `<tr><td>${esc(d.path)}</td><td>${esc(d.format)}</td><td><select data-k="disks.${i}.bus">${[['ide', 'IDE'], ['sata', 'SATA'], ['virtio', 'VirtIO'], ['nvme', 'NVMe'], ['scsi', 'SCSI']].map(([v, n]) => `<option value="${v}" ${d.bus === v ? 'selected' : ''}>${n}</option>`).join('')}</select></td></tr>`).join('') || '<tr><td colspan="3" class="hint">Disk yok</td></tr>'}
+      { label: 'Depolama', render: () => `<table class="mini-table"><thead><tr><th>Disk</th><th>Biçim</th><th>Veri yolu</th><th></th></tr></thead><tbody>
+          ${(vm.disks || []).map((d, i) => `<tr><td>${esc(d.path)}</td><td>${esc(d.format)}</td><td><select data-k="disks.${i}.bus">${[['ide', 'IDE'], ['sata', 'SATA'], ['virtio', 'VirtIO'], ['nvme', 'NVMe'], ['scsi', 'SCSI']].map(([v, n]) => `<option value="${v}" ${d.bus === v ? 'selected' : ''}>${n}</option>`).join('')}</select></td><td><a href="#" data-act="growdisk" data-i="${i}">Boyutu artır…</a></td></tr>`).join('') || '<tr><td colspan="3" class="hint">Disk yok</td></tr>'}
           </tbody></table><div class="row"><button class="btn" data-act="adddisk">Disk ekle…</button></div>
           ${fileRow('iso', vm.iso, 'iso', 'CD/DVD (ISO):')}${fileRow('floppy', vm.floppy, 'floppy', 'Disket (A:):')}
           <div class="row"><label></label>${chk('bootFloppy', vm.bootFloppy, 'Disketten önyükle')}</div>` },
@@ -830,6 +830,7 @@
         <span class="hint">${running ? '⚠︎ Çoğu değişiklik VM yeniden başlatılınca geçerli olur.' : ''}</span>
         <span><button class="btn" data-s="cancel">Vazgeç</button> <button class="btn default" data-s="ok">Tamam</button></span></div></div>`);
     const win = makeWindow({ id: 'set-' + vm.id, title: `${vm.name} — Ayarlar`, x: 110, y: 40, w: 640, body });
+    const original = JSON.stringify((({ state, thumb, ...p }) => p)(vm));
     const t = tabs($('#setBody', win), defs, tabIndex);
     let current = tabIndex;
     $$('.tab', win).forEach((tb, i) => tb.addEventListener('click', () => (current = i)));
@@ -860,15 +861,37 @@
         if (act === 'delfolder') vm.sharing.folders.splice(i, 1);
         if (act === 'addrule') vm.schedule.rules.push({ time: '09:00', days: [1, 2, 3, 4, 5], action: 'start' });
         if (act === 'delrule') vm.schedule.rules.splice(i, 1);
+        if (act === 'growdisk') { await growDiskDialog(vm, i); return; }
         if (act === 'adddisk') { const f = await api.pickFile('disk'); if (f) vm.disks.push({ path: f, format: f.split('.').pop().toLowerCase().replace('img', 'raw'), bus: (vm.disks[0] || {}).bus || 'sata' }); }
         rerender(); return;
       }
       const s = e.target.dataset.s; if (!s) return;
-      if (s === 'cancel') return win.close();
       const { state, thumb, ...patch } = vm;
+      if (s === 'cancel') {
+        if (JSON.stringify(patch) !== original) {
+          const r = await dialog({ icon: 'warn', title: 'Değişiklikler kaydedilmedi', text: 'Yaptığınız değişiklikler kaybolacak. Kaydetmeden kapatılsın mı?', buttons: [{ label: 'Geri dön', value: 'no', cancel: true }, { label: 'Kaydetmeden kapat', value: 'yes', default: true }] });
+          if (r.button !== 'yes') return;
+        }
+        return win.close();
+      }
       try { await api.updateVM(vm.id, patch); win.close(); await refresh(); } catch (err) { dialog({ icon: 'stop', title: 'Kaydedilemedi', text: err.message }); }
     });
     return win;
+  }
+
+  /** Disk büyütme (Q104) */
+  async function growDiskDialog(vm, i) {
+    if (vm.state === 'running' || vm.state === 'paused') return dialog({ icon: 'stop', title: 'Önce sanal makineyi kapatın', text: 'Disk yalnızca sanal makine kapalıyken büyütülebilir.' });
+    let info; try { info = await api.diskInfo(vm.id, i); } catch (e) { return dialog({ icon: 'stop', title: 'Disk okunamadı', text: e.message }); }
+    const curGB = Math.ceil(info.virtual / 1024 ** 3);
+    const r = await dialog({ icon: 'none', title: 'Diski büyüt', text: `Şu anki boyut: ${curGB} GB. Yalnızca büyütme yapılabilir.`,
+      html: `<div class="row" style="margin-top:8px"><label style="width:90px">Yeni boyut:</label><input class="field" type="number" data-in="gb" min="${curGB + 1}" value="${curGB * 2}" style="width:80px"> GB</div>`,
+      buttons: [{ label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Boyutu artır', value: 'ok', default: true }] });
+    if (r.button !== 'ok') return;
+    try {
+      const out = await api.growDisk(vm.id, i, +r.inputs.gb);
+      dialog({ icon: 'vm', title: 'Disk büyütüldü', text: `Yeni boyut: ${Math.round(out.virtual / 1024 ** 3)} GB. Misafir işletim sisteminde bölümü de genişletin (Windows: Disk Yönetimi → Birimi Genişlet).` });
+    } catch (e) { dialog({ icon: 'stop', title: 'Disk büyütülemedi', text: e.message }); }
   }
 
   /** İlk açılış: tema seçimi (Q91). Seçenekler arasında gezinirken tema canlı uygulanır. */
@@ -929,7 +952,7 @@
       $$('.vm-icon').forEach(() => {}); renderGrids();
     });
     if (!api.mock && settings.sounds !== false) RVSound.play('startup');
-    window.__rv = { chooseFirstTheme, batchMenu, selectedList, get multi() { return multi; }, set multi(v) { multi = v; renderGrids(); }, createShortcut, openStore: () => window.RVPlugins.openStore(), openHelp: (id) => window.RVHelp.open(id), openActivityMonitor, vboxImport, exportVM, importVMFile, openWizard, openSettings, openInfo, openManager, openSnapshots, openDesktopPrefs, showAccelHelp, trashVM, get vms() { return vms; }, select(id) { selectedId = id; renderGrids(); } };
+    window.__rv = { growDiskDialog, chooseFirstTheme, batchMenu, selectedList, get multi() { return multi; }, set multi(v) { multi = v; renderGrids(); }, createShortcut, openStore: () => window.RVPlugins.openStore(), openHelp: (id) => window.RVHelp.open(id), openActivityMonitor, vboxImport, exportVM, importVMFile, openWizard, openSettings, openInfo, openManager, openSnapshots, openDesktopPrefs, showAccelHelp, trashVM, get vms() { return vms; }, select(id) { selectedId = id; renderGrids(); } };
     demo();
   }
   function demo() {

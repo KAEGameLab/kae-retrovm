@@ -213,6 +213,11 @@ handle('vm:get', (e, id) => withState(store.get(id)));
 handle('vm:create', async (e, cfg) => { const vm = await store.create(cfg); broadcast('vm:changed', { id: vm.id }); return withState(vm); });
 handle('vm:update', (e, id, patch) => { const vm = store.update(id, patch); broadcast('vm:changed', { id }); return withState(vm); });
 handle('vm:delete', async (e, id, opts) => { if (runner.isRunning(id)) await runner.powerOff(id); store.remove(id, opts); broadcast('vm:changed', { id }); return true; });
+handle('vm:diskinfo', (e, id, i) => { const d = (store.get(id).disks || [])[i]; if (!d) throw new Error('Disk bulunamadı'); return store.diskInfo(d.path, d.format); });
+handle('vm:growdisk', async (e, id, i, gb) => {
+  if (runner.isRunning(id)) throw new Error('Önce sanal makineyi kapatın');
+  const r = await store.growDisk(id, i, gb); broadcast('vm:changed', { id }); return r;
+});
 handle('vm:clone', async (e, id, name) => { const vm = await store.clone(id, name); broadcast('vm:changed', { id: vm.id }); return withState(vm); });
 handle('vm:command', (e, id) => {
   const vm = store.get(id);
@@ -423,6 +428,19 @@ ipcMain.on('win', (e, action) => {
   if (action === 'close') { w.forceClose = true; w.close(); }
   if (action === 'minimize') w.minimize();
   if (action === 'zoom') (w.isMaximized() ? w.unmaximize() : w.maximize());
+  if (action === 'pip') { // Q102: küçük, her zaman üstte pencere
+    const { screen } = require('electron');
+    if (!w.pipBounds) {
+      w.pipBounds = w.getBounds(); w.pipMin = w.getMinimumSize();
+      const wa = screen.getDisplayMatching(w.pipBounds).workArea;
+      w.setMinimumSize(200, 150); w.setAlwaysOnTop(true, 'floating');
+      w.setBounds({ width: 400, height: 300, x: wa.x + wa.width - 416, y: wa.y + wa.height - 316 });
+      w.webContents.send('vm:pip', true);
+    } else {
+      w.setAlwaysOnTop(false); w.setMinimumSize(...w.pipMin); w.setBounds(w.pipBounds); w.pipBounds = null;
+      w.webContents.send('vm:pip', false);
+    }
+  }
 });
 
 // ---------------- Zamanlama ----------------

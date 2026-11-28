@@ -141,6 +141,7 @@ function toolIcon(kind) {
     disc:  '<circle cx="8" cy="8" r="7" fill="#cfd6ff" stroke="#000"/><circle cx="8" cy="8" r="2" fill="#fff" stroke="#000"/>',
     full:  '<path d="M1 5 V1 H5 M11 1 H15 V5 M15 11 V15 H11 M5 15 H1 V11" fill="none" stroke="#000" stroke-width="2"/>',
     gear:  '<circle cx="8" cy="8" r="5" fill="#bbb" stroke="#000"/><circle cx="8" cy="8" r="2" fill="#fff" stroke="#000"/>',
+    pip:   '<rect x="1" y="2" width="14" height="11" fill="#fff" stroke="#000"/><rect x="8" y="8" width="6" height="4" fill="#36c" stroke="#000"/>',
     rec:   '<circle cx="8" cy="8" r="6" fill="#fff" stroke="#000"/><circle cx="8" cy="8" r="3.5" fill="#d22"/>',
   }[kind] || '';
   return `<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">${p}</svg>`;

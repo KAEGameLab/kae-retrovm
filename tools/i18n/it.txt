@@ -683,3 +683,24 @@ Collegamento creato
 Impossibile creare il collegamento
 “{a}” è stato aggiunto al desktop. Fai doppio clic per aprire direttamente la macchina.
 La creazione di collegamenti non è supportata su questo sistema
+Finestra piccola
+Torna alla finestra grande
+Il disco può essere ingrandito solo a macchina virtuale spenta.
+Impossibile leggere il disco
+Ingrandisci disco
+Dimensione attuale: {a} GB. Il disco può solo essere ingrandito.
+Nuova dimensione:
+Aumenta dimensione
+Aumenta dimensione…
+Disco ingrandito
+Nuova dimensione: {a} GB. Estendi anche la partizione nel sistema guest (Windows: Gestione disco → Estendi volume).
+Impossibile ingrandire il disco
+I dischi crittografati non possono essere ingranditi.
+Un disco con istantanee non può essere ingrandito. Elimina prima le istantanee.
+La nuova dimensione deve essere maggiore di quella attuale.
+Impossibile ingrandire il disco: {a}
+Disco non trovato
+Modifiche non salvate
+Le modifiche andranno perse. Chiudere senza salvare?
+Torna indietro
+Chiudi senza salvare

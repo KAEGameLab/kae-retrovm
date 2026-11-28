@@ -459,3 +459,13 @@ body.fp-on.vmwin .titlebar { position: relative; z-index: 4950; }
 input.ram-zones { height: 20px; }
 input.ram-zones::-webkit-slider-runnable-track { height: 10px; background: var(--zones); border-radius: 2px; box-shadow: inset 1px 1px 0 rgba(0,0,0,.35); }
 input.ram-zones::-webkit-slider-thumb { margin-top: -5px; height: 18px; }
+
+/* ---------- Küçük pencere / resim içinde resim (Q102) ---------- */
+body.vmwin.pip .titlebar, body.vmwin.pip #toolbar, body.vmwin.pip .vm-status { display: none !important; }
+body.vmwin.pip #screen { position: fixed; inset: 0; }
+#pipBar { display: none; }
+body.vmwin.pip #pipBar { display: flex; position: fixed; top: 0; left: 0; right: 0; height: 22px; z-index: 10; align-items: center; gap: 4px; padding: 0 4px;
+  background: rgba(0,0,0,.55); opacity: 0; transition: opacity .15s; }
+body.vmwin.pip:hover #pipBar { opacity: 1; }
+#pipBar .pip-drag { flex: 1; height: 100%; -webkit-app-region: drag; background: repeating-linear-gradient(0deg, transparent 0 3px, rgba(255,255,255,.25) 3px 4px); }
+#pipBar .btn { -webkit-app-region: no-drag; padding: 0 8px; min-width: 0; height: 18px; line-height: 16px; }

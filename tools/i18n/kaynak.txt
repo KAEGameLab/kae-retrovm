@@ -683,3 +683,24 @@ Kısayol oluşturuldu
 Kısayol oluşturulamadı
 “{a}” masaüstüne eklendi. Çift tıklayınca doğrudan açılır.
 Kısayol oluşturma bu sistemde desteklenmiyor
+Küçük pencere
+Büyük pencereye dön
+Disk yalnızca sanal makine kapalıyken büyütülebilir.
+Disk okunamadı
+Diski büyüt
+Şu anki boyut: {a} GB. Yalnızca büyütme yapılabilir.
+Yeni boyut:
+Boyutu artır
+Boyutu artır…
+Disk büyütüldü
+Yeni boyut: {a} GB. Misafir işletim sisteminde bölümü de genişletin (Windows: Disk Yönetimi → Birimi Genişlet).
+Disk büyütülemedi
+Şifreli diskler büyütülemez.
+Anlık görüntüsü olan disk büyütülemez. Önce anlık görüntüleri silin.
+Yeni boyut şu anki boyuttan büyük olmalı.
+Disk büyütülemedi: {a}
+Disk bulunamadı
+Değişiklikler kaydedilmedi
+Yaptığınız değişiklikler kaybolacak. Kaydetmeden kapatılsın mı?
+Geri dön
+Kaydetmeden kapat

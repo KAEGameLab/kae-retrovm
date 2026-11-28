@@ -683,3 +683,24 @@ Raccourci créé
 Impossible de créer le raccourci
 « {a} » a été ajouté au bureau. Double-cliquez dessus pour ouvrir directement la machine.
 La création de raccourcis n'est pas prise en charge sur ce système
+Petite fenêtre
+Revenir à la grande fenêtre
+Le disque ne peut être agrandi que lorsque la machine virtuelle est éteinte.
+Impossible de lire le disque
+Agrandir le disque
+Taille actuelle : {a} Go. Le disque peut seulement être agrandi.
+Nouvelle taille :
+Augmenter la taille
+Augmenter la taille…
+Disque agrandi
+Nouvelle taille : {a} Go. Étendez aussi la partition dans le système invité (Windows : Gestion des disques → Étendre le volume).
+Impossible d'agrandir le disque
+Les disques chiffrés ne peuvent pas être agrandis.
+Un disque avec des instantanés ne peut pas être agrandi. Supprimez d'abord les instantanés.
+La nouvelle taille doit être supérieure à la taille actuelle.
+Impossible d'agrandir le disque : {a}
+Disque introuvable
+Modifications non enregistrées
+Vos modifications seront perdues. Fermer sans enregistrer ?
+Revenir
+Fermer sans enregistrer

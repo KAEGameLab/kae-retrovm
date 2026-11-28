@@ -683,3 +683,24 @@ Atalho criado
 Não foi possível criar o atalho
 “{a}” foi adicionado à área de trabalho. Clique duas vezes para abrir a máquina diretamente.
 Criar atalhos não é suportado neste sistema
+Janela pequena
+Voltar à janela grande
+O disco só pode ser ampliado com a máquina virtual desligada.
+Não foi possível ler o disco
+Ampliar disco
+Tamanho atual: {a} GB. Só é possível ampliar.
+Novo tamanho:
+Aumentar tamanho
+Aumentar tamanho…
+Disco ampliado
+Novo tamanho: {a} GB. Amplie também a partição no sistema convidado (Windows: Gerenciamento de Disco → Estender Volume).
+Não foi possível ampliar o disco
+Discos criptografados não podem ser ampliados.
+Um disco com instantâneos não pode ser ampliado. Exclua os instantâneos primeiro.
+O novo tamanho deve ser maior que o atual.
+Não foi possível ampliar o disco: {a}
+Disco não encontrado
+Alterações não salvas
+Suas alterações serão perdidas. Fechar sem salvar?
+Voltar
+Fechar sem salvar

@@ -683,3 +683,24 @@ Verknüpfung erstellt
 Verknüpfung konnte nicht erstellt werden
 „{a}“ wurde zum Desktop hinzugefügt. Doppelklicken Sie darauf, um die Maschine direkt zu öffnen.
 Verknüpfungen werden auf diesem System nicht unterstützt
+Kleines Fenster
+Zurück zum großen Fenster
+Die Festplatte kann nur vergrößert werden, wenn die virtuelle Maschine aus ist.
+Festplatte konnte nicht gelesen werden
+Festplatte vergrößern
+Aktuelle Größe: {a} GB. Die Festplatte kann nur vergrößert werden.
+Neue Größe:
+Größe erhöhen
+Größe erhöhen…
+Festplatte vergrößert
+Neue Größe: {a} GB. Erweitern Sie auch die Partition im Gastbetriebssystem (Windows: Datenträgerverwaltung → Volume erweitern).
+Festplatte konnte nicht vergrößert werden
+Verschlüsselte Festplatten können nicht vergrößert werden.
+Eine Festplatte mit Snapshots kann nicht vergrößert werden. Löschen Sie zuerst die Snapshots.
+Die neue Größe muss größer als die aktuelle sein.
+Festplatte konnte nicht vergrößert werden: {a}
+Festplatte nicht gefunden
+Änderungen nicht gespeichert
+Ihre Änderungen gehen verloren. Ohne Speichern schließen?
+Zurück
+Ohne Speichern schließen

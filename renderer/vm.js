@@ -46,11 +46,11 @@
   const TOOLS = [
     ['power', 'play', 'Başlat'], ['pause', 'pause', 'Duraklat'], ['acpi', 'stop', 'Kapat'], ['reset', 'reset', 'Sıfırla'], '|',
     ['snap', 'snap', 'Anlık görüntü'], ['rec', 'rec', 'Kayıt'], ['iso', 'disc', 'CD/ISO'], ['usb', 'gear', 'USB'], ['cad', 'gear', 'Tuşlar'], '|',
-    ['scale', 'full', 'Ölçek: Sığdır'], ['crt', 'gear', 'CRT'], ['full', 'full', 'Tam ekran'],
+    ['scale', 'full', 'Ölçek: Sığdır'], ['crt', 'gear', 'CRT'], ['pip', 'pip', 'Küçük pencere'], ['full', 'full', 'Tam ekran'],
   ];
   function buildToolbar() {
     const bar = $('#toolbar');
-    bar.innerHTML = TOOLS.map((t) => (t === '|' ? '<span class="sep"></span>' : `<span class="tbtn ${['snap', 'rec', 'usb', 'cad', 'crt', 'full', 'reset'].includes(t[0]) ? 'minor' : ''}" data-t="${t[0]}" title="${t[2]}">${I.toolIcon(t[1])}<span>${t[2]}</span></span>`)).join('');
+    bar.innerHTML = TOOLS.map((t) => (t === '|' ? '<span class="sep"></span>' : `<span class="tbtn ${['snap', 'rec', 'usb', 'cad', 'crt', 'pip', 'full', 'reset'].includes(t[0]) ? 'minor' : ''}" data-t="${t[0]}" title="${t[2]}">${I.toolIcon(t[1])}<span>${t[2]}</span></span>`)).join('');
     bar.addEventListener('click', async (e) => {
       const b = e.target.closest('.tbtn'); if (!b || b.classList.contains('disabled')) return;
       RVSound.play('click');
@@ -67,6 +67,7 @@
           case 'cad': return keysMenu(b);
           case 'scale': return cycleScale();
           case 'crt': $('#screen').classList.toggle('crt'); return api.updateVM(id, { display: { ...vm.display, crt: $('#screen').classList.contains('crt') } });
+          case 'pip': return api.win('pip');
           case 'full': return document.fullscreenElement ? document.exitFullscreen() : $('#screen').requestFullscreen();
         }
       } catch (err) { dialog({ icon: 'stop', title: 'İşlem başarısız', text: err.message }); }
@@ -365,7 +366,9 @@
     if (api.onStats) api.onStats(onStats);
     scale = (vm.display && vm.display.scale) || 'fit';
     if (vm.display && vm.display.crt) $('#screen').classList.add('crt');
-    buildTitle(); buildToolbar(); $('#status').addEventListener('click', onLedClick); $('#status').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onLedClick(e); } });
+    buildTitle(); buildToolbar();
+    if (api.onPip) api.onPip((on) => { document.body.classList.toggle('pip', on); if (!on) return; if (!$('#pipBar')) document.body.appendChild(h('<div id="pipBar"><span class="pip-drag"></span><button class="btn" id="pipBack" title="Büyük pencereye dön">⤢</button></div>')); $('#pipBack').onclick = () => api.win('pip'); });
+    document.addEventListener('dblclick', (e) => { if (document.body.classList.contains('pip') && !e.target.closest('#screen')) api.win('pip'); }); $('#status').addEventListener('click', onLedClick); $('#status').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onLedClick(e); } });
     if (api.onRequestClose) api.onRequestClose(() => requestClose());
     api.onState((s) => {
       if (s.id !== id) return;

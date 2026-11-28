@@ -33,6 +33,11 @@ module.exports = async function shots(app, ctx) {
     await sleep(1200); await shot(main, '45-ilk-acilis-tema.png');
     await js(main, `document.querySelector('.modal-backdrop [data-v=ok]').click(); window.retrovm.setSettings({ theme: 'platinum' }); 0`); await sleep(600);
   }
+  if (plan.includes('grow')) {
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openManager(); __rv.openSettings(__rv.vms.find(v=>v.name==='Windows 11'), 4).then(() => setTimeout(() => document.querySelector('[data-act=growdisk]').click(), 400)); 0`);
+    await sleep(1800); await shot(main, '51-disk-buyut.png');
+    await js(main, `(document.querySelector('.modal-backdrop [data-v=no]')||{click(){}}).click(); 0`); await sleep(300);
+  }
   if (plan.includes('multi')) {
     await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openManager(); 0`); await sleep(600);
     await js(main, `__rv.multi = new Set(__rv.vms.filter(v => ['Windows 11','FreeDOS','Windows 98 SE'].includes(v.name)).map(v => v.id)); setTimeout(() => { const el = document.querySelector('.window .vm-icon.selected'); const r = el.getBoundingClientRect(); el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: r.left + 40, clientY: r.top + 40 })); }, 300); 0`);
@@ -71,6 +76,14 @@ module.exports = async function shots(app, ctx) {
       await js(vw, `[...document.querySelectorAll('.dropdown .item')].find(i=>i.textContent.includes('Misafir Eklentilerini')).dispatchEvent(new MouseEvent('mouseup'))`); await sleep(1200); await shot(vw, '12-eklenti-takildi.png');
       await js(vw, `document.querySelector('.modal-backdrop .btn').click()`); await sleep(300); }
     if (plan.includes('dbg')) { console.log('DBG', JSON.stringify(await js(vw, `[RVI18N.lang, document.documentElement.lang, document.querySelector('[data-t=pause] span').textContent, RVI18N.tr('Duraklat'), RVI18N.missing().slice(0,8)]`))); }
+    if (plan.includes('pip')) {
+      vw.webContents.send('vm:pip', true); vw.setAlwaysOnTop(true); vw.setBounds({ x: 860, y: 470, width: 400, height: 300 }); await sleep(800);
+      const disp = require('electron').screen.getPrimaryDisplay().bounds;
+      main.setBounds({ x: 0, y: 0, width: disp.width, height: disp.height }); main.focus(); vw.showInactive(); vw.moveTop(); await sleep(600);
+      const img = await main.webContents.capturePage(); const pipImg = await vw.webContents.capturePage();
+      fs.writeFileSync(path.join(out, '52a-pip-pencere.png'), pipImg.toPNG()); fs.writeFileSync(path.join(out, '52b-pip-arka.png'), img.toPNG()); console.log('SHOT 52 pip');
+      vw.webContents.send('vm:pip', false); vw.setAlwaysOnTop(false); vw.setSize(860, 640); await sleep(400);
+    }
     if (plan.includes('leds')) { vw.focus(); await js(vw, `document.querySelector('#led-cd').click(); 0`); await sleep(500); await shot(vw, '46-durum-cubugu-led.png');
       await js(vw, `document.dispatchEvent(new MouseEvent('mousedown')); window.__vm.showCrash('qemu-system-x86_64: terminating on signal 11', () => {}); 0`); await sleep(600); await shot(vw, '47-cokme-ekrani.png');
       await js(vw, `document.querySelector('#msgOverlay').classList.remove('show'); 0`); }

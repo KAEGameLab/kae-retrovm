@@ -683,3 +683,24 @@ Snelkoppeling gemaakt
 Kon geen snelkoppeling maken
 ‘{a}’ is aan het bureaublad toegevoegd. Dubbelklik om de machine direct te openen.
 Snelkoppelingen maken wordt op dit systeem niet ondersteund
+Klein venster
+Terug naar groot venster
+De schijf kan alleen worden vergroot als de virtuele machine uit staat.
+Kon de schijf niet lezen
+Schijf vergroten
+Huidige grootte: {a} GB. De schijf kan alleen groter worden gemaakt.
+Nieuwe grootte:
+Grootte vergroten
+Grootte vergroten…
+Schijf vergroot
+Nieuwe grootte: {a} GB. Vergroot ook de partitie in het gastbesturingssysteem (Windows: Schijfbeheer → Volume uitbreiden).
+Kon de schijf niet vergroten
+Versleutelde schijven kunnen niet worden vergroot.
+Een schijf met momentopnamen kan niet worden vergroot. Verwijder eerst de momentopnamen.
+De nieuwe grootte moet groter zijn dan de huidige.
+Kon de schijf niet vergroten: {a}
+Schijf niet gevonden
+Wijzigingen niet bewaard
+Uw wijzigingen gaan verloren. Sluiten zonder bewaren?
+Terug
+Sluiten zonder bewaren

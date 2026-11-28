@@ -135,6 +135,27 @@ class VmStore {
     return vm;
   }
 
+  /** Diskin sanal boyutu ve dosyada kapladığı yer (bayt) */
+  async diskInfo(file, format) {
+    const r = await run(this.qemuImg(), ['info', '--output=json', '-U', '-f', format, file], 30000);
+    if (r.err) throw new Error(r.out.trim());
+    const j = JSON.parse(r.out); return { virtual: j['virtual-size'], actual: j['actual-size'] };
+  }
+
+  /** Diski büyüt (Q104). Küçültme yok: veri kaybına yol açabilir. */
+  async growDisk(id, index, newGB) {
+    const vm = this.get(id); if (!vm) throw new Error('VM bulunamadı');
+    if (vm.encrypted) throw new Error('Şifreli diskler büyütülemez.');
+    const d = (vm.disks || [])[index]; if (!d) throw new Error('Disk bulunamadı');
+    if ((vm.snapshots || []).length && d.format === 'qcow2') throw new Error('Anlık görüntüsü olan disk büyütülemez. Önce anlık görüntüleri silin.');
+    const cur = await this.diskInfo(d.path, d.format);
+    const bytes = Math.round(Number(newGB) * 1024 ** 3);
+    if (!(bytes > cur.virtual)) throw new Error('Yeni boyut şu anki boyuttan büyük olmalı.');
+    const r = await run(this.qemuImg(), ['resize', '-f', d.format, d.path, String(bytes)], 600000);
+    if (r.err) throw new Error('Disk büyütülemedi: ' + r.out.trim());
+    return this.diskInfo(d.path, d.format);
+  }
+
   /** Harici disk içe aktarma: VDI/VMDK/VHD/VHDX → isteğe bağlı qcow2'ye dönüştür. */
   async importDisk(file, { convert = false } = {}) {
     if (!convert) return { path: file, format: formatFor(file) };

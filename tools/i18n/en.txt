@@ -683,3 +683,24 @@ Shortcut created
 Could not create shortcut
 “{a}” was added to the desktop. Double-click it to open the machine directly.
 Creating shortcuts is not supported on this system
+Small window
+Back to large window
+The disk can only be enlarged while the virtual machine is off.
+Could not read the disk
+Enlarge disk
+Current size: {a} GB. The disk can only be made larger.
+New size:
+Increase size
+Increase size…
+Disk enlarged
+New size: {a} GB. Also extend the partition in the guest operating system (Windows: Disk Management → Extend Volume).
+Could not enlarge the disk
+Encrypted disks cannot be enlarged.
+A disk with snapshots cannot be enlarged. Delete the snapshots first.
+The new size must be larger than the current size.
+Could not enlarge the disk: {a}
+Disk not found
+Changes not saved
+Your changes will be lost. Close without saving?
+Go back
+Close without saving

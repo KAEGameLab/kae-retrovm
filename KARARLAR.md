@@ -108,3 +108,7 @@
 - **Q99:** Sağ tık → "Masaüstüne Kısayol Oluştur": kısayol `RetroVM.exe --vm=<id>` çalıştırır, VM doğrudan açılır; simgesi VM'in işletim sistemi simgesidir (.ico olarak üretilir).
 - **Q100:** Ctrl/Shift ile çoklu seçim; toplu menü: Başlat, Kapatma sinyali, Durumu kaydet, Etiket, Klasöre taşı, Çöp kutusu.
 - **Q101:** Sıralı/grup başlatma yok (zamanlama yeterli).
+- **Q102:** VM penceresinde "Küçük pencere" düğmesi: 400×300, her zaman üstte, çerçevesiz; üstteki şeritten taşınır, ⤢ veya çift tıkla geri döner.
+- **Q103:** Masaüstü simgesinin altında durum + sistem sürümü ("Kapalı · Windows 11").
+- **Q104:** Ayarlar → Depolama → "Boyutu artır…": disk yalnızca büyütülür (VM kapalıyken; şifreli ve anlık görüntülü disklerde engellenir).
+- **Q105:** Ayarlar Tamam/Vazgeç ile kaydedilir (zaten öyleydi); kaydedilmemiş değişiklik varken Vazgeç'e basılırsa sorulur.

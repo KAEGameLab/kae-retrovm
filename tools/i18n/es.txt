@@ -683,3 +683,24 @@ Acceso directo creado
 No se pudo crear el acceso directo
 Se añadió «{a}» al escritorio. Haga doble clic para abrir la máquina directamente.
 Crear accesos directos no es compatible con este sistema
+Ventana pequeña
+Volver a la ventana grande
+El disco solo se puede ampliar con la máquina virtual apagada.
+No se pudo leer el disco
+Ampliar disco
+Tamaño actual: {a} GB. Solo se puede ampliar.
+Nuevo tamaño:
+Aumentar tamaño
+Aumentar tamaño…
+Disco ampliado
+Nuevo tamaño: {a} GB. Amplíe también la partición en el sistema invitado (Windows: Administración de discos → Extender volumen).
+No se pudo ampliar el disco
+Los discos cifrados no se pueden ampliar.
+Un disco con instantáneas no se puede ampliar. Elimine primero las instantáneas.
+El nuevo tamaño debe ser mayor que el actual.
+No se pudo ampliar el disco: {a}
+Disco no encontrado
+Cambios no guardados
+Se perderán sus cambios. ¿Cerrar sin guardar?
+Volver
+Cerrar sin guardar
