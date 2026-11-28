@@ -1,0 +1,661 @@
+— Geen —
+Importeert .retrovm / .ova / .ovf
+Exporteert als .retrovm-pakket of OVA
+Er is geen virtuele machine met de naam ‘{a}’.
+‘{a}’ komt overeen met meerdere machines: {b}
+‘{a}’ draait (zonder scherm).
+‘{a}’ draait niet.
+‘{a}’ wordt hervat.
+‘{a}’ exporteren
+‘{a}’ wordt geëxporteerd
+‘{a}’ gepauzeerd.
+Toestand van ‘{a}’ bewaard.
+‘{a}’ verwijderen?
+‘{a}’ is afgesloten.
+‘{a}’ uitgeschakeld.
+‘{a}’ afsluiten?
+Afsluitsignaal naar ‘{a}’ gestuurd.
+Waarheen moet ‘{a}’ worden verplaatst?
+‘{a}’ aangemaakt ({b}).
+Wachtwoord voor ‘{a}’:
+‘{a}’ is versleuteld
+(groeit dynamisch)
+(bij een versleutelde machine wordt om het wachtwoord gevraagd of wordt RETROVM_PAROLA gebruikt)
+[--ram MB] [--cpu N] [--disk GB] [--iso bestand]
+{a} — Momentopnamen
+{a} — Instellingen
+{a} — RetroVM
+{a} · {b} · {c} CPU · {d} schijf
+{a} · {b} CPU · {c} · {d}
+{a} [{b}] — RetroVM
+{a} kon niet worden geïmporteerd
+{a} wordt gestart…
+{a} – Info
+{a} kernen
+{a} bestand(en) verstuurd
+{a} plug-ins · GitHub ‘retrovm-eklenti’
+{a} GB beschikbaar · Versnelling: {b}
+{a} GB nieuw {b}
+Geen downloadadres gevonden voor {a}
+{a} wordt gedownload…
+{a}-opname stoppen en bewaren
+Kopie van {a}
+{a} onderdelen
+{a} virtuele CPU
+{a} virtuele machines actief
+{a} virtuele machines actief · {b} geheugen in totaal
+{a}, actief
+{a}, gepauzeerd
+{a}, uit
+{a}, bewaard
+{a}% · {b} / {c} MB
+⇣ Gratis besturingssysteem downloaden…
+◀ Vorige
+● {a}-opname {b}
+● Huidige toestand
+⚠︎ Geen hardwareversnelling: de VM kan traag zijn.
+⚠︎ Als u het wachtwoord vergeet, kunnen de gegevens op de schijf niet worden hersteld. Versleutelde machines kunnen niet worden gekloond of geëxporteerd.
+✓ Secure Boot en TPM 2.0 worden voor Windows 11 automatisch ingeschakeld (swtpm is niet beschikbaar op deze computer, TPM wordt overgeslagen).
+✓ Secure Boot en TPM 2.0 worden voor Windows 11 automatisch ingeschakeld.
+🔒 Schijf met wachtwoord versleutelen (qcow2 + LUKS)
+Open
+Naam
+NAAM
+Naam vereist.
+Naam en systeem
+Naam:
+Sorteer op naam
+Netwerk
+Netwerkadapter:
+Netwerk:
+Maken
+Host: {a} · {b} kernen · {c}
+Deze computer heeft {a} geheugen en {b} kernen. Aanbevolen waarden zijn geselecteerd.
+Voeg in het hoofdvenster apparaten toe via VM → Instellingen → USB.
+Hostpoort
+Moederbord
+Schakelt direct uit; niet-bewaarde gegevens kunnen verloren gaan.
+Schakelt direct uit. Niet-bewaarde gegevens kunnen verloren gaan.
+Momentopname
+Klik op het pictogram van een VM om de boom met momentopnamen te zien.
+Momentopname maken
+Momentopname kon niet worden gemaakt
+Voor momentopnamen moeten alle schijven qcow2 zijn.
+Een momentopname is een kopie van de machine zoals ze nu is. Maak er een voordat u iets uitprobeert en ga terug als het misgaat.
+Momentopnamen
+Momentopnamen
+Momentopnamen vereisen een schijf in qcow2-formaat.
+Momentopnamen…
+De licentie van Apple staat macOS-VM’s alleen toe op Apple-hardware.
+Gereedschap
+Via de knoppenbalk kunt u pauzeren, herstarten, een cd plaatsen, de schaal wijzigen en het CRT-effect inschakelen.
+Gereedschappen
+U kunt ook een machine bedienen die in de app open is (afsluiten, bewaren, pauzeren…).
+Kon niet worden toegepast
+Via Instellingen → Delen kunt u mappen van uw computer openzetten voor de virtuele machine. In de gast verschijnen ze op \\\\10.0.2.100\\DavWWWRoot.
+Via Instellingen → Planning kunt u een machine op bepaalde dagen en tijden starten en stoppen.
+Instellingen te groot (maximaal 256 KB).
+Instellingen…
+Details
+De details zijn in het logboek geschreven. U kunt het probleem op GitHub melden; er wordt niets verstuurd zonder uw toestemming.
+Uitgebreide handleiding: docs/EKLENTI.md in de repository
+Verbinding:
+Niet verbonden
+Ballonhulp tonen
+Ballonhulp tonen/verbergen
+Aan de slag
+Starten
+Typ ‘Windows-onderdelen in- of uitschakelen’ in het menu Start.
+Geheugen
+GEHEUGEN
+Geheugen (MB):
+Geheugen (RAM)
+Geheugen en processor
+Geheugen en processor
+Het geheugen is mogelijk niet genoeg
+Geheugen:
+Geheugen: {a} MB / {b} MB
+BIOS (oud)
+Schakel Intel VT-x / AMD-V in het BIOS in.
+Als virtualisatie (Intel VT-x / AMD-V) in het BIOS uit staat, schakel het dan in.
+Formaat
+Formaat:
+Kan meldingsvensters tonen
+Toon info
+Het is als op de resetknop van de computer drukken; niet-bewaarde gegevens gaan verloren.
+VirtualBox-machines op uw computer worden automatisch gevonden. U kunt ze altijd toevoegen via Archief → Importeren uit VirtualBox.
+Onbekende bewerking
+Onbekend besturingssysteem
+Onbekende opdracht: {a}
+Details van een machine
+Start een virtuele machine; hier verschijnen live grafieken.
+Leeg
+Geen vrije VNC-poort
+Grootte:
+Er zijn geen VirtualBox-VM’s om te importeren op deze computer. Staat uw .vbox-bestand ergens anders, importeer het dan als .ova met ‘Virtuele machine importeren’.
+Geen plug-ins in dit gedeelte. Zie de knop ‘Hoe maak ik een plug-in?’ om uw eigen plug-in te publiceren.
+Dit bestand is geen RetroVM-pakket.
+Deze plug-in heeft geen gepubliceerde versie.
+Dit kan niet ongedaan worden gemaakt.
+Voor deze actie is de machtiging ‘{a}’ nodig.
+Dit Macintosh-model (68k) heeft uw eigen Quadra 800-ROM-bestand nodig.\nKies het via Instellingen → Systeem → Macintosh-ROM.
+Dit Macintosh-model heeft een ROM-bestand nodig (Instellingen → Systeem → ROM).
+Deze architectuur kan geen hardwareversnelling gebruiken; ze draait met software-emulatie (TCG).
+QEMU niet gevonden voor deze architectuur: {a}
+Deze virtuele machine draait al in een ander RetroVM-venster of op de opdrachtregel.
+De schijf van deze virtuele machine is versleuteld; om te starten is een wachtwoord nodig.
+De schijf van deze virtuele machine is versleuteld; een wachtwoord is vereist.
+Slepen en neerzetten staat uit voor deze VM (Instellingen → Delen).
+Deze VM heeft VirtualBox-momentopnamen; de basisschijf wordt gebruikt (momentopnamen worden niet geïmporteerd).
+Zoomen
+Cyaan
+Cd/dvd (ISO):
+Cd/ISO
+Cirrus Logic (Win95/98)
+za
+CRT-effect (scanlijnen)
+vr
+Een actieve machine kan niet worden geëxporteerd.
+Geen virtuele machines actief
+Samen met de actieve virtuele machines is {a} geheugen nodig; deze computer heeft {b}. De computer kan trager worden.
+U kunt apparaten koppelen via het USB-menu in de knoppenbalk van de actieve VM. Kies hier de apparaten die bij elke start automatisch worden gekoppeld.
+Actief
+wo
+kernen
+Kernel (-kernel):
+Stop
+Verwijder
+Stop
+Installeren bij afsluiten
+Zeer licht (300 MB), server
+Prullenmand
+Naar prullenmand
+Schaakbord
+Inklappen
+Opslag
+Patroon
+Exporteer…
+Exporteren mislukt
+Geëxporteerd: {a}
+Exporteren voltooid
+Sluit de virtuele machine af voordat u exporteert.
+Overig
+Overig / Onbekend
+Ander Linux
+Taal en toegankelijkheid
+Taal:
+Talen
+Schijf
+Schijf (lezen / schrijven)
+Schijf {a}/{b} wordt omgezet
+Schijf niet gevonden: {a}
+De schijfbestanden blijven in de map.
+Schijfbestand niet gevonden:\n{a}
+Schijf kon niet worden omgezet: {a}
+Schijf toevoegen…
+Schijfkopieën
+Schijf importeren…
+Schijf kon niet worden aangemaakt: {a}
+Schijfversleuteling
+Geen schijf (live-cd / eigen OS)
+Schijf:
+Diskette (A:):
+Opstarten vanaf diskette
+Voer het wachtwoord in om de schijf te ontgrendelen.
+Hardwareversnelling
+Hardwareversnelling staat uit
+Hoe schakel ik hardwareversnelling in?
+Geen hardwareversnelling: de VM kan traag zijn.
+DOS / Retro
+DOS-spellen en oude programma’s
+Sound Blaster 16, Cirrus-grafische kaart en een diskettestation staan klaar voor oude systemen zoals DOS en Windows 98.
+Archief
+Bestand vereist.
+Bestand kon niet worden verstuurd
+Plug-in installeren uit bestand…
+Installeren uit bestand…
+Als u bestanden naar het venster van de virtuele machine sleept, worden ze gekopieerd naar de share ‘Binnenkomende bestanden’.
+Omzetten mislukt: {a}
+Pauzeren
+Gepauzeerd
+Pauzeert / hervat
+TOESTAND
+Toestand kon niet worden bewaard: {a}
+Toestand:
+Sorteer op toestand
+Toestanden bewaren en stoppen
+Bewaart de toestand en schakelt uit
+Toestand bewaren
+Toestand bewaren: de machine wordt bevroren zoals ze is en gaat later verder waar ze was gebleven.
+Effen
+Correctie
+Correcties
+Wijzig
+Extra QEMU-argumenten:
+Naam van de plug-in (ad) ontbreekt.
+Ongeldige plug-in-ID (kleine letters, cijfers, punt, koppelteken; 3–64 tekens).
+Plug-in kon niet worden geïnstalleerd
+Plug-inwinkel
+Plug-inwinkel…
+Hoe maak ik een plug-in?
+Plug-inpakket te groot (maximaal 50 MB).
+Plug-inpakket te groot.
+eklenti.json kon niet worden gelezen.
+Plug-ins
+Plug-ins en de winkel
+Plug-ins voegen thema’s, besturingssysteemprofielen, taalpakketten, gereedschappen en verbeteringen aan de interface toe.
+Plug-ins zoeken…
+Plug-in bijwerken
+Beeldscherm
+Schermafbeelding maken (PNG)
+Schermafbeelding bewaard
+Schermafbeeldingen en opnemen
+Het scherm is nog niet klaar.
+Grafische kaart:
+Dubbelklik op het pictogram in de RetroVM-app om het scherm te zien.
+Start zonder scherm; Ctrl+C stuurt een afsluitsignaal
+Kies een wachtwoord van minstens 6 tekens.
+Het eenvoudigst: kies in het VM-venster Cd/ISO → Gasttoevoegingen plaatsen. De installatie koppelt station Z: automatisch en schakelt het klembord in.
+Nieuwste (max)
+Label
+Label:
+Label…
+Sorteer op label
+Activiteitenweergave
+ja
+F10 opent de menubalk; beweeg met de pijltjestoetsen en kies met Enter. Gebruik Tab om tussen knoppen te wisselen.
+Muis gevangen · druk op rechter Ctrl om los te laten
+Filter toevoegen
+Stekker wordt eruit getrokken…
+Stekker eruit trekken
+Trekt de stekker eruit (schakelt direct uit)
+Wachten op GDB (-S)
+GDB-server
+Geef een geldig --sistem op. Lijst: retrovm profiller
+Ongeldige repositorynaam
+Ongeldig bestandspad
+Ongeldige plug-in-ID
+Ongeldige eklenti.json
+Binnenkomende bestanden
+Geavanceerd
+Ontwikkelaar:
+Algemeen
+Algemeen 64-bit
+Herstel
+GIF
+GIF-opname starten (maximaal 20 s)
+Aanvraaglimiet van GitHub bereikt; probeer het over een paar minuten opnieuw.
+Melden op GitHub
+Op GitHub wordt een vooraf ingevulde probleempagina geopend. U kunt de inhoud vóór verzending bekijken en bewerken; uw thuismap en gebruikersnaam worden verborgen.
+Lucht
+Weergave
+Bladeren…
+Grijs
+Bijwerken
+De update is gedownload. Nu herstarten en installeren? (Sluit eerst actieve VM’s af.)
+Dagen
+Logboek tonen
+Laatste regels van het logboek:
+Onveilig bestandspad: {a}
+Fout:
+nee
+Wordt voorbereid…
+Doelbestand vereist.
+Nog geen momentopnamen. Gebruik terwijl de VM draait de knop ‘Momentopname’ in de knoppenbalk.
+Nog geen regels.
+Nog geen virtuele machines. Om er een te maken: retrovm olustur "Naam" --sistem Ubuntu
+Afsluitsignaal naar alle sturen
+Bij alle de stekker eruit trekken
+Iedereen kan een plug-in publiceren: verpak eklenti.json en uw bestanden als .rvplugin, publiceer het als release in een openbare GitHub-repository en voeg het onderwerp ‘retrovm-eklenti’ toe aan de repository. Het verschijnt automatisch in de winkel.
+Versnelling: {a} · TPM: {b}
+IMG (ruw)
+ISA-pc (zeer oud)
+Als u geen ISO-bestand hebt, kunt u met ‘Gratis besturingssysteem downloaden’ de nieuwste Ubuntu, Debian, Fedora, Alpine, FreeBSD en FreeDOS downloaden.
+ISO-bestand
+ISO-bestand niet gevonden:\n{a}\nKies een nieuwe ISO via Instellingen → Opslag.
+ISO-bibliotheek
+ISO kiezen en plaatsen…
+Geen ISO gekozen
+Raster
+i440FX (klassiek)
+Importeren
+Importeren mislukt
+Geïmporteerd: ‘{a}’ ({b})
+Importeren en exporteren
+De twee wachtwoordvelden moeten overeenkomen.
+Volgende ▶
+Downloaden
+Kon niet worden gedownload
+Bezig met downloaden…
+Download mislukt
+Download mislukt: HTTP {a}
+Download mislukt.
+Downloadpagina
+Engelse opdrachtnamen werken ook: list, info, start, shutdown, poweroff, save, pause, resume, create, export, import.
+Kan verbinding maken met internet
+Gevraagde machtigingen
+Actie
+Bewerking mislukt
+Processor
+Processormodel:
+Aantal processors:
+Processor:
+Processor: {a}%
+Besturingssysteem
+Kan nieuwe adressen toevoegen aan de downloadcatalogus voor besturingssystemen
+Het besturingssysteem krijgt de opdracht om ‘af te sluiten’; geopende bestanden worden veilig bewaard.
+Kies het ISO-bestand waarmee u het besturingssysteem installeert (optioneel, kan later worden geplaatst).
+Besturingssystemen
+De besturingssystemen sluiten netjes af, daarna stopt RetroVM.
+Verwijderen
+Uit
+Afgesloten.
+Afsluiten (signaal)
+Afsluitopties
+Afsluitsignaal sturen
+Afsluitsignaal sturen: het besturingssysteem sluit zichzelf netjes af. Stekker eruit trekken: schakelt direct uit, niet-bewaarde gegevens kunnen verloren gaan.
+Afsluitsignaal gestuurd, wachten…
+Afsluitsignaal gestuurd. Het besturingssysteem wordt afgesloten…
+Stuurt een afsluitsignaal (het besturingssysteem sluit netjes af)
+Donker Platinum
+Stabiel, installatie via netwerk
+Bewaard
+Bewaarde toestand wordt hersteld…
+Bewaar…
+Opnemen
+Opname is niet gestart
+Met de knop Opnemen bewaart u een schermafbeelding, een video of een GIF. De bestanden worden bewaard in de map RetroVM in uw mappen Afbeeldingen en Video’s.
+Eigen OS / Ontwikkelaar
+Mijn eigen OS
+Knip
+Rood
+ID
+Klassiek
+Klassieke Mac
+Klassiek UNIX
+Map
+Map / Label:
+Map toevoegen…
+Map:
+Toon in map
+Verplaats naar map…
+Geen map (bureaublad)
+Toetsenbord en toegankelijkheid
+Klonen
+Klonen…
+Klonen mislukt: {a}
+Kon niet klonen
+opdrachtregel
+Opdrachtregel
+Opdrachtregelprogramma
+Opdrachtregelprogramma installeren
+Opdrachtregel:
+Kopieer
+Brug (TAP)
+Voor de brugmodus is een TAP-Windows-adapter nodig.
+Toont de beschikbare systeemprofielen
+Gebruik:
+Regel toevoegen
+Kon niet installeren
+Geïnstalleerd
+Installatiemedium
+Installatiemedium
+Marineblauw
+Voeg op Linux de gebruiker toe aan de groep kvm:
+Als lijst
+Uit lijst verwijderen
+Probeer het opnieuw.
+Geen OpenCore-opstartladerkopie gekozen voor macOS.
+macOS heeft de OpenCore-opstartlader en een SMC-sleutel nodig. De licentie van Apple staat macOS-VM’s alleen toe op Apple-hardware.
+Geen SMC-sleutel (OSK) ingevoerd voor macOS; voeg deze toe via Instellingen → Systeem → macOS.
+Voor een macOS-gast moeten OpenCore en de SMC-sleutel worden ingesteld.
+De winkel kon niet worden geladen (HTTP {a}).
+Iedereen kan plug-ins in de winkel publiceren. Als een plug-in toegang wil tot bestanden, het netwerk of virtuele machines, wordt bij de installatie om toestemming gevraagd.
+Machine
+Met Machine → Exporteren kunt u een machine bewaren als .retrovm-pakket of als OVA die VirtualBox en VMware kunnen openen.
+De machine is niet binnen 2 minuten afgesloten.
+De machine wordt bevroren zoals ze is; ze gaat later verder waar ze was gebleven.
+Als u op het scherm van de machine klikt, gaan toetsenbord en muis naar de machine. Druk op rechter Ctrl om ze los te laten.
+Bureaubladachtergrond…
+Bureaublad en voorkeuren
+Desktop, het populairste Linux
+Blauw
+Bestaande schijf gebruiken
+Microsoft-documentatie
+Architectuur:
+Piepklein bureaublad (250 MB)
+Het ISO-bestand met gasttoevoegingen is niet gevonden in deze installatie.
+Gasttoevoegingen geplaatst
+Gasttoevoegingen plaatsen
+In de gast, in de share ‘Binnenkomende bestanden’: {a}
+Open in de gast het cd-station en start windows\\RetroVM-Kur.cmd met ‘Als administrator uitvoeren’.
+In de gast staan de shares op \\\\10.0.2.100\\DavWWWRoot onder Windows en op dav://10.0.2.100/ onder Linux.
+Open in de gast een terminal en voer linux/retrovm-kur.sh van de cd uit met sudo.
+Paars
+Hoe inschakelen? (web)
+Gestippeld
+Notities:
+Aanmaken
+Starten na aanmaken
+Gegenereerde QEMU-opdracht (alleen-lezen):
+OpenCore-kopie:
+Optisch station
+Optisch station:
+Gedeeld klembord (kopiëren/plakken)
+Kies voor een gedeeld klembord en automatische resolutie Cd/ISO → Gasttoevoegingen plaatsen en voer de installatie op de cd uit.
+Automatisch
+Automatisch (systeemtaal)
+Automatische resolutie (gast)
+RetroVM starten bij aanmelden (voor planningen)
+Meld u af en weer aan.
+Geen .ovf gevonden in de OVA
+Schaal:
+Schaal: passend
+Schalen:
+Kies eerst een virtuele machine
+Sluit eerst de machine af.
+Sluit eerst de virtuele machine af
+Bijv. 2222 → 22 (SSH)
+Bijv. op werkdagen om 09:00 starten en om 18:00 afsluiten
+Bijvoorbeeld: ‘retrovm liste’ toont de machines en ‘retrovm baslat’ start een machine zonder scherm.
+Overzicht
+Geen eklenti.json in het pakket.
+Wachtwoord (nogmaals):
+Wachtwoord te kort
+Onjuist wachtwoord
+Onjuist wachtwoord.
+Wachtwoord:
+Wachtwoorden komen niet overeen
+Als u het wachtwoord vergeet, kunnen de gegevens op de schijf niet worden hersteld.
+Gedeelde mappen
+Gedeelde mappen werken alleen in de NAT-netwerkmodus.
+Delen
+Delen en gasttoevoegingen
+zo
+Aanpassen aan venster
+Venster sluiten
+do
+Pixellettertype
+Pixelperfect 1x
+Pixelperfect 2x
+Poort doorsturen (NAT)
+Protocol
+ma
+qcow2 (aanbevolen, momentopnamen)
+QEMU kon niet starten (afsluitcode {a}):\n{b}
+QEMU niet gevonden
+QEMU-uitvoer
+QEMU-fout
+Een op QEMU gebaseerde beheerder voor virtuele machines in retrostijl.
+QMP-verbinding gesloten
+Kon geen verbinding maken met QMP
+QMP niet verbonden
+Kleur
+Afbeelding…
+De nieuwste versie wordt van de officiële servers gedownload en bewaard in de map Documenten\\RetroVM\\ISO.
+Retro
+Retro-geluidseffecten
+RetroVM {a} is uit
+RetroVM {a} is klaar
+Deze machine automatisch starten als RetroVM opent
+RetroVM is op een onverwachte fout gestuit.
+Over RetroVM
+RetroVM-pakket (.retrovm)
+De QEMU-map in het RetroVM-pakket lijkt te ontbreken. Probeer de app opnieuw te installeren.
+RetroVM-help
+Tijd
+Harde schijf
+Harde schijf
+Rechter Ctrl
+Rechter Ctrl: toetsenbord loslaten
+di
+Alleen-lezen
+Virtuele schijven
+De virtuele schijven worden ook verwijderd.
+Virtuele machine
+Naam van de virtuele machine vereist. Lijst: retrovm liste
+Virtuele machine kon niet worden gestart
+De virtuele machine is onverwacht gestopt
+Virtuele machine niet gevonden
+Virtuele machine gestopt
+Virtuele machine importeren (.retrovm / .ova)…
+Virtuele machine wordt geïmporteerd
+De virtuele machine is afgesloten
+Virtuele machine kon niet worden aangemaakt
+Pakketten met virtuele machines
+Venster van de virtuele machine
+Virtuele machine herstarten?
+De virtuele machine is versleuteld
+Virtuele machines
+Kan virtuele machines starten, pauzeren en afsluiten
+Kan de naam, toestand en instellingen van virtuele machines zien
+Geef uw virtuele machine een naam
+Wat wilt u met de virtuele machine doen?
+Virtuele machine klonen
+Geel
+Pagina
+Kies…
+De gekozen machines worden aan RetroVM toegevoegd. Schijven worden niet gekopieerd; ze worden gebruikt waar ze staan.
+Venster voor seriële console
+Geluid
+Het geluid speelt direct via de luidsprekers van uw computer.
+Geluidskaart:
+Herstarten
+Passend
+De assistent vraagt achtereenvolgens naar naam en systeem, geheugen, schijf en installatiemedium. Aanbevolen waarden voor het gekozen systeem worden ingevuld.
+verwijderen
+Verwijder
+Als symbolen
+Beweeg tussen pictogrammen met de pijltjestoetsen; Enter start de machine. Ctrl+N nieuwe machine, Ctrl+M activiteitenweergave, Ctrl+W sluit het venster.
+Systeem
+SYSTEEM
+Systeem:
+SMC-sleutel (OSK):
+Laatste 90 seconden
+Ze gaan later verder waar ze waren gebleven (VM’s met niet-qcow2-schijven worden afgesloten).
+Probleem melden
+Probleem melden…
+Standaardformaat; schijven worden omgezet naar VMDK.
+Standaard-VGA
+Station leeg
+Bestanden sturen met slepen en neerzetten
+Bestanden die met slepen en neerzetten worden verstuurd, komen in de share ‘Binnenkomende bestanden’.
+Versie {a}
+Versie:
+Geen .rvplugin-bestand gevonden in de release.
+Toont de versie
+swtpm niet gevonden: starten zonder TPM. Voor het installeren van Windows 11 stelt RetroVM de methode voor die de TPM-controle overslaat.
+Versleuteling kan alleen met qcow2-schijven.
+Versleuteld
+Versleutelde machines hebben een wachtwoord nodig en kunnen dus niet volgens planning starten.
+Geplande start overgeslagen omdat de machine versleuteld is (wachtwoord nodig).
+Versleutelde virtuele machines kunnen niet worden geëxporteerd.
+Versleutelde virtuele machines kunnen niet worden gekloond.
+Niet nu
+Huidige status: {a}
+Kon niet plaatsen
+Geplaatst: {a}
+Volledig scherm
+OK
+Klik op OK en herstart de computer.
+Geen USB-apparaten ingesteld
+Verplaatsen
+De draagbare versie kan zichzelf niet bijwerken; u kunt de nieuwe versie van de downloadpagina halen.
+Thema
+Thema en bureaublad…
+Thema’s
+Thema’s, besturingssysteemprofielen, talen en gereedschappen
+Voorkeuren…
+In Voorkeuren kunt u de tekst vergroten en het thema met hoog contrast en de ballonhulp inschakelen.
+Oranje
+Toetsen
+Alle instellingen en schijven in één bestand; opent met een dubbelklik in een andere RetroVM.
+Alle bestanden
+Verwijderen met alle bestanden
+Toont alle virtuele machines en hun toestand
+Alle
+Alles selecteren
+Typen:
+Ubuntu, Debian, Fedora, Alpine, FreeBSD, FreeDOS…
+UEFI-variabelen konden niet worden voorbereid: {a}
+UEFI-firmware niet gevonden ({a}); BIOS wordt geprobeerd.
+USB-instellingen…
+USB-apparaten
+Gratis besturingssysteem downloaden
+Leveranciers-ID
+Product-ID
+Firmware
+Firmware:
+beschikbaar
+Annuleren
+En kies het besturingssysteem dat u gaat installeren.
+Bus
+Video
+Videogeheugen (MB):
+Video-opname starten (WebM)
+VirtIO (Linux, automatische resolutie)
+Geen virtuele VirtualBox-machines gevonden
+Importeren uit VirtualBox…
+VM niet gevonden
+De VM werkt, maar wordt erg traag. Om versnelling in te schakelen:
+VM draait niet
+VM-poort
+Accent:
+Secure Boot en TPM 2.0 worden voor Windows 11 automatisch ingeschakeld.
+Windows-toets
+Gebruik het menu ‘Toetsen’ om combinaties zoals de Windows-toets of Alt+Tab te sturen.
+Op Windows moet ‘Windows Hypervisor Platform’ aan staan om virtuele machines snel te laten draaien.
+Op Windows kan USB-doorgifte het WinUSB-stuurprogramma voor het apparaat vereisen.
+Plak
+Help
+Via Help → Opdrachtregelprogramma installeren kunt u de opdracht ‘retrovm’ gebruiken.
+Zoeken in help…
+Tekstgrootte:
+Open een nieuw venster van de opdrachtprompt / PowerShell en typ ‘retrovm yardim’.
+Maak een nieuwe virtuele schijf of gebruik een bestaande schijf.
+Dubbelklik voor een nieuwe virtuele machine op het pictogram ‘Nieuwe VM’ op het bureaublad of kies Archief → Nieuwe virtuele machine.
+Nieuwe schijf aanmaken
+Nieuwe map
+Nieuwe map
+Bij het aanmaken van een nieuwe machine kunt u de schijf met een wachtwoord versleutelen. De machine vraagt bij elke start om het wachtwoord.
+Nieuwe virtuele machine
+Nieuwe virtuele machine…
+Nieuwe technologieën, GNOME
+Nieuwe VM
+Herstarten
+Groen
+Groene fosfor
+Toch starten
+niet beschikbaar
+Geen
+Geen (TCG)
+Chipset:
+Laden…
+Geïnstalleerd
+Hoog contrast
+Planning
+Planningen werken zolang RetroVM open is. U kunt ‘RetroVM starten bij aanmelden’ inschakelen in Voorkeuren.
+Planningen werken zolang RetroVM open is. In Voorkeuren kunt u RetroVM laten starten bij het aanmelden.
+Geplande actie mislukt: {a}
+Geplande acties
+Geen ISO gevonden in de zip

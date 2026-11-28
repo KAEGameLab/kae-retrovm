@@ -1,0 +1,661 @@
+— Nenhum —
+Importa .retrovm / .ova / .ovf
+Exporta como pacote .retrovm ou OVA
+Não há máquina virtual chamada “{a}”.
+“{a}” corresponde a mais de uma máquina: {b}
+“{a}” está em execução (sem tela).
+“{a}” não está em execução.
+“{a}” está retomando.
+Exportar “{a}”
+Exportando “{a}”
+“{a}” pausada.
+Estado de “{a}” salvo.
+Remover “{a}”?
+“{a}” desligou.
+“{a}” desligada à força.
+Desligar “{a}”?
+Sinal de desligamento enviado para “{a}”.
+Mover “{a}” para onde?
+“{a}” criada ({b}).
+Senha de “{a}”:
+“{a}” está criptografada
+(cresce dinamicamente)
+(em uma máquina criptografada a senha é pedida ou RETROVM_PAROLA é usado)
+[--ram MB] [--cpu N] [--disk GB] [--iso arquivo]
+{a} — Instantâneos
+{a} — Configurações
+{a} — RetroVM
+{a} · {b} · {c} CPU · {d} disco(s)
+{a} · {b} CPU · {c} · {d}
+{a} [{b}] — RetroVM
+Não foi possível importar {a}
+Iniciando {a}…
+Informações de {a}
+{a} núcleos
+{a} arquivo(s) enviado(s)
+{a} plugins · GitHub “retrovm-eklenti”
+{a} GB disponíveis · Aceleração: {b}
+{a} GB novo {b}
+Nenhum endereço de download encontrado para {a}
+Baixando {a}…
+Parar e salvar a gravação {a}
+Cópia de {a}
+{a} itens
+{a} CPU virtual
+{a} máquinas virtuais em execução
+{a} máquinas virtuais em execução · {b} de memória no total
+{a}, em execução
+{a}, pausada
+{a}, desligada
+{a}, salva
+{a}% · {b} / {c} MB
+⇣ Baixar um SO gratuito…
+◀ Voltar
+● Gravação {a} {b}
+● Estado atual
+⚠︎ Sem aceleração de hardware: a VM pode ficar lenta.
+⚠︎ Se você esquecer a senha, os dados do disco não poderão ser recuperados. Máquinas criptografadas não podem ser clonadas nem exportadas.
+✓ Secure Boot e TPM 2.0 são ativados automaticamente para o Windows 11 (swtpm não está disponível neste computador, o TPM será ignorado).
+✓ Secure Boot e TPM 2.0 são ativados automaticamente para o Windows 11.
+🔒 Criptografar o disco com senha (qcow2 + LUKS)
+Abrir
+Nome
+NOME
+Nome obrigatório.
+Nome e sistema
+Nome:
+Ordenar por nome
+Rede
+Adaptador de rede:
+Rede:
+Tirar
+Host: {a} · {b} núcleos · {c}
+Este computador tem {a} de memória e {b} núcleos. Os valores recomendados estão selecionados.
+Na janela principal, adicione dispositivos em VM → Configurações → USB.
+Porta do host
+Placa-mãe
+Desliga imediatamente; dados não salvos podem ser perdidos.
+Desliga imediatamente. Dados não salvos podem ser perdidos.
+Instantâneo
+Clique no ícone de uma VM para ver sua árvore de instantâneos.
+Tirar instantâneo
+Não foi possível tirar o instantâneo
+Todos os discos devem ser qcow2 para instantâneos.
+Um instantâneo é uma cópia da máquina como ela está agora. Tire um antes de testar algo e volte se der errado.
+Instantâneos
+Instantâneos
+Instantâneos exigem disco no formato qcow2.
+Instantâneos…
+A licença da Apple permite máquinas virtuais macOS apenas em hardware Apple.
+Ferramenta
+Na barra de ferramentas você pode pausar, reiniciar, inserir um CD, mudar a escala e ativar o efeito CRT.
+Ferramentas
+Você também pode controlar uma máquina aberta no aplicativo (desligar, salvar, pausar…).
+Não foi possível aplicar
+Em Configurações → Compartilhamento você pode abrir pastas do seu computador para a máquina virtual. No convidado elas aparecem em \\\\10.0.2.100\\DavWWWRoot.
+Em Configurações → Agendamento você pode iniciar e parar uma máquina em certos dias e horários.
+Configurações grandes demais (no máximo 256 KB).
+Configurações…
+Detalhes
+Os detalhes foram gravados no log. Se quiser, você pode relatar o problema no GitHub; nada é enviado sem a sua aprovação.
+Guia detalhado: docs/EKLENTI.md no repositório
+Conexão:
+Não conectado
+Mostrar balões de ajuda
+Mostrar/ocultar balões de ajuda
+Primeiros passos
+Iniciar
+Digite “Ativar ou desativar recursos do Windows” no menu Iniciar.
+Memória
+MEMÓRIA
+Memória (MB):
+Memória (RAM)
+Memória e processador
+Memória e processador
+A memória pode não ser suficiente
+Memória:
+Memória: {a} MB / {b} MB
+BIOS (legado)
+Ative Intel VT-x / AMD-V na BIOS.
+Se a virtualização (Intel VT-x / AMD-V) estiver desativada na BIOS, ative-a.
+Formato
+Formato:
+Pode mostrar janelas de notificação
+Obter informações
+É como apertar o botão de reset do computador; dados não salvos são perdidos.
+As máquinas do VirtualBox no seu computador são encontradas automaticamente. Você pode adicioná-las a qualquer momento em Arquivo → Importar do VirtualBox.
+Operação desconhecida
+Sistema operacional desconhecido
+Comando desconhecido: {a}
+Detalhes de uma máquina
+Inicie uma máquina virtual; os gráficos ao vivo aparecerão aqui.
+Vazio
+Nenhuma porta VNC livre
+Tamanho:
+Não há VMs do VirtualBox para importar neste computador. Se o seu arquivo .vbox estiver em outro lugar, importe-o como .ova com “Importar máquina virtual”.
+Nenhum plugin nesta seção. Para publicar o seu, veja o botão “Como criar um plugin?”.
+Este arquivo não é um pacote do RetroVM.
+Este plugin não tem versão publicada.
+Isto não pode ser desfeito.
+Esta ação requer a permissão “{a}”.
+Este modelo Macintosh (68k) precisa do seu próprio arquivo ROM do Quadra 800.\nEscolha-o em Configurações → Sistema → ROM do Macintosh.
+Este modelo Macintosh precisa de um arquivo ROM (Configurações → Sistema → ROM).
+Esta arquitetura não pode usar aceleração de hardware; ela rodará com emulação por software (TCG).
+QEMU não encontrado para esta arquitetura: {a}
+Esta máquina virtual já está em execução em outra janela do RetroVM ou na linha de comando.
+O disco desta máquina virtual está criptografado; é preciso uma senha para iniciá-la.
+O disco desta máquina virtual está criptografado; é necessária uma senha.
+Arrastar e soltar está desativado para esta VM (Configurações → Compartilhamento).
+Esta VM tem instantâneos do VirtualBox; o disco base será usado (os instantâneos não são importados).
+Ampliar
+Ciano
+CD/DVD (ISO):
+CD/ISO
+Cirrus Logic (Win95/98)
+Sáb
+Efeito CRT (linhas de varredura)
+Sex
+Uma máquina em execução não pode ser exportada.
+Nenhuma máquina virtual em execução
+Junto com as máquinas virtuais em execução serão necessários {a} de memória; este computador tem {b}. O computador pode ficar lento.
+Você pode conectar dispositivos pelo menu USB na barra de ferramentas da VM em execução. Aqui, escolha os dispositivos a conectar automaticamente a cada início.
+Em execução
+Qua
+núcleos
+Kernel (-kernel):
+Sair
+Ejetar
+Sair
+Instalar ao sair
+Muito leve (300 MB), servidor
+Lixeira
+Mover para a lixeira
+Xadrez
+Recolher
+Armazenamento
+Padrão
+Exportar…
+Não foi possível exportar
+Exportado: {a}
+Exportação concluída
+Desligue a máquina virtual antes de exportar.
+Outro
+Outro / Desconhecido
+Outro Linux
+Idioma e acessibilidade
+Idioma:
+Idiomas
+Disco
+Disco (leitura / gravação)
+Convertendo o disco {a}/{b}
+Disco não encontrado: {a}
+Os arquivos de disco permanecem na pasta.
+Arquivo de disco não encontrado:\n{a}
+Não foi possível converter o disco: {a}
+Adicionar disco…
+Imagens de disco
+Importar disco…
+Não foi possível criar o disco: {a}
+Criptografia de disco
+Sem disco (live CD / SO próprio)
+Disco:
+Disquete (A:):
+Iniciar pelo disquete
+Digite a senha para desbloquear o disco.
+Aceleração de hardware
+A aceleração de hardware está desativada
+Como ativar a aceleração de hardware?
+Sem aceleração de hardware: a VM pode ficar lenta.
+DOS / Retrô
+Jogos de DOS e programas antigos
+Sound Blaster 16, placa de vídeo Cirrus e unidade de disquete estão prontos para sistemas antigos como DOS e Windows 98.
+Arquivo
+Arquivo obrigatório.
+Não foi possível enviar o arquivo
+Instalar plugin de arquivo…
+Instalar de arquivo…
+Se você arrastar arquivos para a janela da máquina virtual, eles serão copiados para o compartilhamento “Arquivos recebidos”.
+Falha na conversão: {a}
+Pausar
+Pausada
+Pausa / retoma
+ESTADO
+Não foi possível salvar o estado: {a}
+Estado:
+Ordenar por estado
+Salvar os estados e sair
+Salva o estado e desliga
+Salvar estado
+Salvar estado: a máquina é congelada como está e continua depois de onde parou.
+Liso
+Correção
+Correções
+Editar
+Argumentos extras do QEMU:
+Falta o nome do plugin (ad).
+ID de plugin inválido (letras minúsculas, dígitos, ponto, hífen; 3–64 caracteres).
+Não foi possível instalar o plugin
+Loja de plugins
+Loja de plugins…
+Como criar um plugin?
+Pacote de plugin grande demais (no máximo 50 MB).
+Pacote de plugin grande demais.
+Não foi possível ler eklenti.json.
+Plugins
+Plugins e a loja
+Plugins adicionam temas, perfis de sistemas operacionais, pacotes de idioma, ferramentas e correções da interface.
+Pesquisar plugins…
+Atualizar plugin
+Tela
+Capturar tela (PNG)
+Captura de tela salva
+Capturas de tela e gravação
+A tela ainda não está pronta.
+Placa de vídeo:
+Para ver a tela, clique duas vezes no ícone no aplicativo RetroVM.
+Inicia sem tela; Ctrl+C envia sinal de desligamento
+Escolha uma senha com pelo menos 6 caracteres.
+O mais fácil: na janela da VM escolha CD/ISO → Inserir adicionais para convidado. A instalação mapeia a unidade Z: automaticamente e ativa a área de transferência.
+Mais recente (max)
+Etiqueta
+Etiqueta:
+Etiqueta…
+Ordenar por etiqueta
+Monitor de atividade
+sim
+F10 abre a barra de menus; navegue com as setas e escolha com Enter. Use Tab para passar entre os botões.
+Mouse capturado · pressione Ctrl direito para liberar
+Adicionar filtro
+Puxando o cabo…
+Puxar o cabo
+Puxa o cabo (desliga imediatamente)
+Aguardar o GDB (-S)
+Servidor GDB
+Informe um --sistem válido. Lista: retrovm profiller
+Nome de repositório inválido
+Caminho de arquivo inválido
+ID de plugin inválido
+eklenti.json inválido
+Arquivos recebidos
+Avançado
+Desenvolvedor:
+Geral
+Genérico 64 bits
+Desfazer
+GIF
+Iniciar gravação de GIF (no máximo 20 s)
+Limite de solicitações do GitHub atingido; tente novamente em alguns minutos.
+Relatar no GitHub
+Uma página de issue pré-preenchida abre no GitHub. Você pode ver e editar o conteúdo antes de enviar; sua pasta pessoal e seu nome de usuário ficam ocultos.
+Céu
+Exibir
+Procurar…
+Cinza
+Atualizar
+A atualização foi baixada. Reiniciar e instalar agora? (Desligue antes as VMs em execução.)
+Dias
+Mostrar log
+Últimas linhas do log:
+Caminho de arquivo inseguro: {a}
+Erro:
+não
+Preparando…
+Arquivo de destino obrigatório.
+Ainda não há instantâneos. Com a VM em execução, use o botão “Instantâneo” na barra de ferramentas.
+Ainda não há regras.
+Ainda não há máquinas virtuais. Para criar uma: retrovm olustur "Nome" --sistem Ubuntu
+Enviar sinal de desligamento a todas
+Puxar o cabo de todas
+Qualquer pessoa pode publicar um plugin: empacote eklenti.json e seus arquivos como .rvplugin, publique como release em um repositório público do GitHub e adicione o tópico “retrovm-eklenti” ao repositório. Ele aparece automaticamente na loja.
+Aceleração: {a} · TPM: {b}
+IMG (bruto)
+PC ISA (muito antigo)
+Se você não tem um arquivo ISO, pode baixar a versão mais recente do Ubuntu, Debian, Fedora, Alpine, FreeBSD e FreeDOS com “Baixar um SO gratuito”.
+Arquivo ISO
+Arquivo ISO não encontrado:\n{a}\nEscolha uma nova ISO em Configurações → Armazenamento.
+Biblioteca de ISOs
+Escolher e inserir ISO…
+Nenhuma ISO selecionada
+Grade
+i440FX (clássico)
+Importar
+Não foi possível importar
+Importado: “{a}” ({b})
+Importar e exportar
+Os dois campos de senha devem ser iguais.
+Avançar ▶
+Baixar
+Não foi possível baixar
+Baixando…
+Falha no download
+Falha no download: HTTP {a}
+Falha no download.
+Página de download
+Nomes de comandos em inglês também funcionam: list, info, start, shutdown, poweroff, save, pause, resume, create, export, import.
+Pode se conectar à Internet
+Permissões solicitadas
+Ação
+A operação falhou
+Processador
+Modelo do processador:
+Número de processadores:
+Processador:
+Processador: {a}%
+Sistema operacional
+Pode adicionar novos endereços ao catálogo de downloads de sistemas operacionais
+O sistema operacional recebe a ordem de “desligar”; os arquivos abertos são salvos com segurança.
+Escolha o arquivo ISO de onde o sistema operacional será instalado (opcional, pode ser inserido depois).
+Sistemas operacionais
+Os sistemas operacionais desligam corretamente e depois o RetroVM sai.
+Remover
+Desligada
+Desligada.
+Desligar (sinal)
+Opções de desligamento
+Enviar sinal de desligamento
+Enviar sinal de desligamento: o próprio sistema operacional desliga corretamente. Puxar o cabo: desliga na hora, dados não salvos podem ser perdidos.
+Sinal de desligamento enviado, aguardando…
+Sinal de desligamento enviado. O sistema operacional está desligando…
+Envia um sinal de desligamento (o sistema operacional desliga corretamente)
+Platinum escuro
+Estável, instalação pela rede
+Salva
+Restaurando o estado salvo…
+Salvar…
+Gravar
+A gravação não começou
+Com o botão Gravar você pode salvar uma captura de tela, um vídeo ou um GIF. Os arquivos são salvos na pasta RetroVM dentro das suas pastas Imagens e Vídeos.
+SO próprio / Desenvolvedor
+Meu próprio SO
+Recortar
+Vermelho
+ID
+Clássico
+Mac clássico
+UNIX clássico
+Pasta
+Pasta / Etiqueta:
+Adicionar pasta…
+Pasta:
+Mostrar na pasta
+Mover para pasta…
+Sem pasta (área de trabalho)
+Teclado e acessibilidade
+Clonar
+Clonar…
+Falha ao clonar: {a}
+Não foi possível clonar
+linha de comando
+Linha de comando
+Ferramenta de linha de comando
+Instalar ferramenta de linha de comando
+Linha de comando:
+Copiar
+Ponte (TAP)
+O modo ponte precisa de um adaptador TAP-Windows.
+Lista os perfis de sistema disponíveis
+Uso:
+Adicionar regra
+Não foi possível instalar
+Instalado
+Mídia de instalação
+Mídia de instalação
+Azul-marinho
+No Linux, adicione o usuário ao grupo kvm:
+Como lista
+Remover da lista
+Tente novamente.
+Nenhuma imagem do carregador OpenCore selecionada para o macOS.
+O macOS precisa do carregador de inicialização OpenCore e de uma chave SMC. A licença da Apple permite máquinas virtuais macOS apenas em hardware Apple.
+Nenhuma chave SMC (OSK) informada para o macOS; adicione-a em Configurações → Sistema → macOS.
+O OpenCore e a chave SMC devem ser configurados para um convidado macOS.
+Não foi possível carregar a loja (HTTP {a}).
+Qualquer pessoa pode publicar plugins na loja. Quando um plugin quer acessar arquivos, a rede ou máquinas virtuais, a permissão é pedida na instalação.
+Máquina
+Com Máquina → Exportar você pode salvar uma máquina como pacote .retrovm ou como OVA que o VirtualBox e o VMware conseguem abrir.
+A máquina não desligou em 2 minutos.
+A máquina é congelada como está; ela continua depois de onde parou.
+Ao clicar na tela da máquina, o teclado e o mouse passam para ela. Pressione Ctrl direito para liberá-los.
+Fundo da área de trabalho…
+Área de trabalho e preferências
+Desktop, o Linux mais popular
+Azul
+Usar um disco existente
+Documentação da Microsoft
+Arquitetura:
+Desktop minúsculo (250 MB)
+O arquivo ISO dos adicionais para convidado não foi encontrado nesta instalação.
+Adicionais para convidado inseridos
+Inserir adicionais para convidado
+No convidado, no compartilhamento “Arquivos recebidos”: {a}
+No convidado, abra a unidade de CD e execute windows\\RetroVM-Kur.cmd com “Executar como administrador”.
+No convidado, os compartilhamentos ficam em \\\\10.0.2.100\\DavWWWRoot no Windows e em dav://10.0.2.100/ no Linux.
+No convidado, abra um terminal e execute linux/retrovm-kur.sh do CD com sudo.
+Roxo
+Como ativar? (web)
+Pontilhado
+Notas:
+Criar
+Iniciar após criar
+Comando QEMU gerado (somente leitura):
+Imagem do OpenCore:
+Unidade óptica
+Unidade óptica:
+Área de transferência compartilhada (copiar/colar)
+Para área de transferência compartilhada e resolução automática, escolha CD/ISO → Inserir adicionais para convidado e execute a instalação do CD.
+Automático
+Automático (idioma do sistema)
+Resolução automática (convidado)
+Iniciar o RetroVM ao entrar na sessão (para agendamentos)
+Saia e entre novamente na sessão.
+Nenhum .ovf encontrado no OVA
+Escala:
+Escala: ajustar
+Dimensionamento:
+Selecione primeiro uma máquina virtual
+Desligue a máquina primeiro.
+Desligue a máquina virtual primeiro
+Ex.: 2222 → 22 (SSH)
+Ex.: dias úteis, iniciar às 09:00 e desligar às 18:00
+Por exemplo, “retrovm liste” mostra as máquinas e “retrovm baslat” inicia uma máquina sem tela.
+Resumo
+Não há eklenti.json no pacote.
+Senha (de novo):
+Senha curta demais
+Senha incorreta
+Senha incorreta.
+Senha:
+As senhas não coincidem
+Se você esquecer a senha, os dados do disco não poderão ser recuperados.
+Pastas compartilhadas
+Pastas compartilhadas só funcionam no modo de rede NAT.
+Compartilhamento
+Compartilhamento e adicionais para convidado
+Dom
+Ajustar à janela
+Fechar janela
+Qui
+Fonte em pixels
+Pixel perfeito 1x
+Pixel perfeito 2x
+Redirecionamento de portas (NAT)
+Protocolo
+Seg
+qcow2 (recomendado, instantâneos)
+O QEMU não pôde iniciar (saída {a}):\n{b}
+QEMU não encontrado
+Saída do QEMU
+Erro do QEMU
+Um gerenciador de máquinas virtuais baseado em QEMU com visual retrô.
+Conexão QMP encerrada
+Não foi possível conectar ao QMP
+QMP não conectado
+Cor
+Imagem…
+A versão mais recente é baixada dos servidores oficiais e salva na pasta Documentos\\RetroVM\\ISO.
+Retrô
+Efeitos sonoros retrô
+Saiu o RetroVM {a}
+O RetroVM {a} está pronto
+Iniciar esta máquina automaticamente ao abrir o RetroVM
+O RetroVM encontrou um erro inesperado.
+Sobre o RetroVM
+Pacote do RetroVM (.retrovm)
+Parece que a pasta do QEMU no pacote do RetroVM está faltando. Tente reinstalar o aplicativo.
+Ajuda do RetroVM
+Hora
+Disco rígido
+Disco rígido
+Ctrl direito
+Ctrl direito: liberar teclado
+Ter
+Somente leitura
+Discos virtuais
+Os discos virtuais também são excluídos.
+Máquina virtual
+Nome da máquina virtual obrigatório. Lista: retrovm liste
+Não foi possível iniciar a máquina virtual
+A máquina virtual parou inesperadamente
+Máquina virtual não encontrada
+Máquina virtual parada
+Importar máquina virtual (.retrovm / .ova)…
+Importando máquina virtual
+A máquina virtual desligou
+Não foi possível criar a máquina virtual
+Pacotes de máquinas virtuais
+Janela da máquina virtual
+Reiniciar a máquina virtual?
+A máquina virtual está criptografada
+Máquinas virtuais
+Pode iniciar, pausar e desligar máquinas virtuais
+Pode ver o nome, o estado e as configurações das máquinas virtuais
+Dê um nome à sua máquina virtual
+O que você quer fazer com a máquina virtual?
+Clonar máquina virtual
+Amarelo
+Página
+Escolher…
+As escolhidas são adicionadas ao RetroVM. Os discos não são copiados; são usados onde estão.
+Janela do console serial
+Som
+O som toca diretamente nos alto-falantes do seu computador.
+Placa de som:
+Reiniciar
+Ajustar
+O assistente pede, em ordem, nome e sistema, memória, disco e mídia de instalação. Os valores recomendados para o sistema escolhido vêm preenchidos.
+remover
+Excluir
+Como ícones
+Navegue entre os ícones com as setas; Enter inicia a máquina. Ctrl+N nova máquina, Ctrl+M monitor de atividade, Ctrl+W fecha a janela.
+Sistema
+SISTEMA
+Sistema:
+Chave SMC (OSK):
+Últimos 90 segundos
+Elas continuam depois de onde pararam (VMs com discos que não são qcow2 são desligadas).
+Relatar um problema
+Relatar um problema…
+Formato padrão; os discos são convertidos para VMDK.
+VGA padrão
+Unidade vazia
+Enviar arquivos arrastando e soltando
+Arquivos enviados arrastando e soltando vão para o compartilhamento “Arquivos recebidos”.
+Versão {a}
+Versão:
+Nenhum arquivo .rvplugin encontrado no release.
+Mostra a versão
+swtpm não encontrado: iniciando sem TPM. Para instalar o Windows 11, o RetroVM sugere o método que ignora a verificação do TPM.
+A criptografia só pode ser usada com discos qcow2.
+Criptografada
+Máquinas criptografadas precisam de senha, por isso não podem ser iniciadas por agendamento.
+Início agendado ignorado porque a máquina está criptografada (é preciso senha).
+Máquinas virtuais criptografadas não podem ser exportadas.
+Máquinas virtuais criptografadas não podem ser clonadas.
+Agora não
+Status atual: {a}
+Não foi possível inserir
+Inserido: {a}
+Tela cheia
+OK
+Clique em OK e reinicie o computador.
+Nenhum dispositivo USB definido
+Mover
+A versão portátil não se atualiza sozinha; você pode obter a nova versão na página de download.
+Tema
+Tema e área de trabalho…
+Temas
+Temas, perfis de sistemas operacionais, idiomas e ferramentas
+Preferências…
+Em Preferências você pode aumentar o texto e ativar o tema de alto contraste e os balões de ajuda.
+Laranja
+Teclas
+Todas as configurações e discos em um só arquivo; abre com clique duplo em outro RetroVM.
+Todos os arquivos
+Excluir com todos os arquivos
+Mostra todas as máquinas virtuais e seus estados
+Tudo
+Selecionar tudo
+Tipos:
+Ubuntu, Debian, Fedora, Alpine, FreeBSD, FreeDOS…
+Não foi possível preparar as variáveis UEFI: {a}
+Firmware UEFI não encontrado ({a}); a BIOS será tentada.
+Configurações USB…
+Dispositivos USB
+Baixar um sistema operacional gratuito
+ID do fabricante
+ID do produto
+Firmware
+Firmware:
+disponível
+Cancelar
+E escolha o sistema operacional que você vai instalar.
+Barramento
+Vídeo
+Memória de vídeo (MB):
+Iniciar gravação de vídeo (WebM)
+VirtIO (Linux, resolução automática)
+Nenhuma máquina virtual do VirtualBox encontrada
+Importar do VirtualBox…
+VM não encontrada
+A VM funciona, mas ficará muito lenta. Para ativar a aceleração:
+A VM não está em execução
+Porta da VM
+Destaque:
+Secure Boot e TPM 2.0 são ativados automaticamente para o Windows 11.
+Tecla Windows
+Para enviar combinações como a tecla Windows ou Alt+Tab, use o menu “Teclas”.
+No Windows, a “Plataforma do Hipervisor do Windows” precisa estar ativada para as máquinas virtuais rodarem rápido.
+No Windows, o redirecionamento USB pode exigir o driver WinUSB para o dispositivo.
+Colar
+Ajuda
+Com Ajuda → Instalar ferramenta de linha de comando você pode usar o comando “retrovm”.
+Pesquisar na ajuda…
+Tamanho do texto:
+Abra uma nova janela do Prompt de Comando / PowerShell e digite “retrovm yardim”.
+Crie um novo disco virtual ou use um disco existente.
+Para uma nova máquina virtual, clique duas vezes no ícone “Nova VM” na área de trabalho ou escolha Arquivo → Nova máquina virtual.
+Criar um novo disco
+Nova pasta
+Nova pasta
+Ao criar uma nova máquina, você pode criptografar o disco com uma senha. A máquina pede a senha sempre que inicia.
+Nova máquina virtual
+Nova máquina virtual…
+Novas tecnologias, GNOME
+Nova VM
+Reiniciar
+Verde
+Fósforo verde
+Iniciar mesmo assim
+indisponível
+Nenhum
+Nenhuma (TCG)
+Chipset:
+Carregando…
+Instalados
+Alto contraste
+Agendamento
+Os agendamentos funcionam enquanto o RetroVM está aberto. Você pode ativar “Iniciar o RetroVM ao entrar na sessão” em Preferências.
+Os agendamentos funcionam enquanto o RetroVM está aberto. Em Preferências você pode fazer o RetroVM iniciar ao entrar na sessão.
+A ação agendada falhou: {a}
+Ações agendadas
+Nenhuma ISO encontrada no zip
