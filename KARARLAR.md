@@ -126,3 +126,4 @@
 - **Q117:** Ara/beta sürüm yok; doğrudan v1.0.
 - **Q118:** Hata raporu şimdiki gibi: yerel günlük + onaylı GitHub sorunu.
 - **Q119:** README 10 dilde: İngilizce (README.md, GitHub'da ilk görünen), Türkçe, sonra diğer 8 dil; GitHub açıklaması İngilizce + Türkçe.
+- **Q120:** v1.0.0 olarak yayınlandı (etiket → GitHub Actions → Releases).
