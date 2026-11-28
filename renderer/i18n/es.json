@@ -750,7 +750,17 @@
  "Sağ Ctrl tuşu, VM’e yakalanan klavye ve fareyi bırakır.": "La tecla Ctrl derecha libera el teclado y el ratón capturados por la VM.",
  "Sanal makineler çalışırken pencereyi kapatırsanız RetroVM saatin yanındaki simgede çalışmaya devam eder.": "Si cierra la ventana mientras hay máquinas virtuales en ejecución, RetroVM sigue funcionando en el icono junto al reloj.",
  "Eklenti Mağazası’ndan yeni temalar, işletim sistemi profilleri ve dil paketleri ekleyebilirsiniz.": "Añada nuevos temas, perfiles de sistema y paquetes de idioma desde la Tienda de complementos.",
+ "Hazır": "Listos",
+ "Arka planlar": "Fondos",
+ "Arka plan": "Fondo",
+ "Eklentilerden:": "De complementos:",
+ "Sanal makineleri seçtiğiniz klasöre yedekleyebilir (dışa aktarma)": "Puede guardar copias de máquinas virtuales en una carpeta que usted elija (exportar)",
+ "Önce bir yedek klasörü seçin.": "Elija primero una carpeta de copia.",
+ "“{a}” çalışıyor; yedeklemeden önce kapatın.": "«{a}» está en ejecución; apáguela antes de hacer la copia.",
+ "Arşivde disk görüntüsü bulunamadı": "No se encontró ninguna imagen de disco en el archivo",
+ "Arşiv açılamadı: {a}": "No se pudo abrir el archivo: {a}",
  "{a} ({b})": "{a} ({b})",
  "⚠︎ {a}": "⚠︎ {a}",
- "✓ {a}": "✓ {a}"
+ "✓ {a}": "✓ {a}",
+ "{a} · {b}": "{a} · {b}"
 }

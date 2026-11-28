@@ -1,0 +1,6 @@
+{
+  "Windows 2000": { "os": "windows", "arch": "i386", "machine": "pc", "ram": 512, "cpus": 1, "disk": 8, "firmware": "bios", "vga": "cirrus", "audio": "sb16", "nic": "rtl8139", "diskBus": "ide", "cpuModel": "pentium3", "not": "Kurulum ISO'sunu kendiniz sağlayın. Sound Blaster 16 ve RTL8139 sürücüleri Windows 2000'in içinde gelir." },
+  "Windows 95": { "os": "windows", "arch": "i386", "machine": "pc", "ram": 64, "cpus": 1, "disk": 1, "firmware": "bios", "vga": "cirrus", "audio": "sb16", "nic": "ne2k_pci", "diskBus": "ide", "cpuModel": "pentium", "floppy": true, "not": "Kurulum CD'sini ve gerekirse önyükleme disketini kendiniz sağlayın. Hızlı işlemcide sorun çıkmaması için Pentium işlemci seçilidir." },
+  "OS/2 Warp 4": { "os": "other", "arch": "i386", "machine": "pc", "ram": 128, "cpus": 1, "disk": 2, "firmware": "bios", "vga": "cirrus", "audio": "sb16", "nic": "pcnet", "diskBus": "ide", "cpuModel": "pentium", "floppy": true, "not": "Kurulum CD'sini ve önyükleme disketlerini kendiniz sağlayın." },
+  "NeXTSTEP 3.3": { "os": "other", "arch": "i386", "machine": "pc", "ram": 64, "cpus": 1, "disk": 2, "firmware": "bios", "vga": "cirrus", "audio": "none", "nic": "ne2k_pci", "diskBus": "ide", "cpuModel": "486", "floppy": true, "not": "Kurulum CD'sini ve önyükleme disketini kendiniz sağlayın. NeXTSTEP yalnızca IDE disk ve 486 işlemciyle sorunsuz kurulur." }
+}

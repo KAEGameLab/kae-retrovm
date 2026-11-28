@@ -1,0 +1,11 @@
+{
+ "Port Listesi": "Port siyahısı",
+ "Tüm sanal makinelerin yönlendirilen portlarını tek tabloda gösterir ve çakışmaları uyarır.": "Bütün virtual maşınların yönləndirilmiş portlarını bir cədvəldə göstərir və toqquşmalar barədə xəbərdarlıq edir.",
+ "Ana port": "Host portu",
+ "VM portu": "VM portu",
+ "Sanal makine": "Virtual maşın",
+ "Çakışma": "Toqquşma",
+ "Açık": "Açıq",
+ "⚠︎ Aynı ana bilgisayar portu birden fazla makinede kullanılıyor; aynı anda yalnızca biri çalışabilir.": "⚠︎ Eyni host portu birdən çox maşında istifadə olunur; eyni anda yalnız biri işləyə bilər.",
+ "Hiçbir makinede port yönlendirme yok. Ayarlar → Ağ bölümünden ekleyebilirsiniz.": "Heç bir maşında port yönləndirmə yoxdur. Onu Parametrlər → Şəbəkə bölməsində əlavə edə bilərsiniz."
+}

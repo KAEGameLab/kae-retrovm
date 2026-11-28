@@ -1,0 +1,13 @@
+{
+ "Toplu Yedekleme": "Batchback-up",
+ "Seçtiğiniz kapalı sanal makineleri tek seferde .retrovm dosyaları olarak bir klasöre yedekler.": "Maakt in één keer een back-up van de gekozen (uitgeschakelde) virtuele machines als .retrovm-bestanden in een map.",
+ "Yedek klasörü:": "Back-upmap:",
+ "Klasör seç…": "Map kiezen…",
+ "Sanal makine": "Virtuele machine",
+ "Sistem": "Systeem",
+ "Şifreli": "Versleuteld",
+ "Önce kapatın": "Eerst afsluiten",
+ "Çalışan ve şifreli makineler yedeklenemez. Her makine ayrı bir .retrovm dosyası olur.": "Actieve en versleutelde machines kunnen niet worden geback-upt. Elke machine wordt een apart .retrovm-bestand.",
+ "Yedekle": "Back-up maken",
+ "Hiçbir makine seçilmedi.": "Geen machine geselecteerd."
+}

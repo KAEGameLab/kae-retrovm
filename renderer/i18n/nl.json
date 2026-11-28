@@ -750,7 +750,17 @@
  "Sağ Ctrl tuşu, VM’e yakalanan klavye ve fareyi bırakır.": "De rechter Ctrl-toets geeft het toetsenbord en de muis vrij die de VM heeft gevangen.",
  "Sanal makineler çalışırken pencereyi kapatırsanız RetroVM saatin yanındaki simgede çalışmaya devam eder.": "Als u het venster sluit terwijl er virtuele machines draaien, blijft RetroVM draaien in het pictogram naast de klok.",
  "Eklenti Mağazası’ndan yeni temalar, işletim sistemi profilleri ve dil paketleri ekleyebilirsiniz.": "Voeg nieuwe thema’s, besturingssysteemprofielen en taalpakketten toe via de Plug-inwinkel.",
+ "Hazır": "Kant-en-klaar",
+ "Arka planlar": "Achtergronden",
+ "Arka plan": "Achtergrond",
+ "Eklentilerden:": "Uit plug-ins:",
+ "Sanal makineleri seçtiğiniz klasöre yedekleyebilir (dışa aktarma)": "Kan virtuele machines back-uppen naar een map die u kiest (exporteren)",
+ "Önce bir yedek klasörü seçin.": "Kies eerst een back-upmap.",
+ "“{a}” çalışıyor; yedeklemeden önce kapatın.": "‘{a}’ draait; sluit hem af voordat u een back-up maakt.",
+ "Arşivde disk görüntüsü bulunamadı": "Geen schijfkopie gevonden in het archief",
+ "Arşiv açılamadı: {a}": "Kon het archief niet openen: {a}",
  "{a} ({b})": "{a} ({b})",
  "⚠︎ {a}": "⚠︎ {a}",
- "✓ {a}": "✓ {a}"
+ "✓ {a}": "✓ {a}",
+ "{a} · {b}": "{a} · {b}"
 }

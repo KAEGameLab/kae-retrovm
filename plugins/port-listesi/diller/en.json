@@ -1,0 +1,11 @@
+{
+ "Port Listesi": "Port List",
+ "Tüm sanal makinelerin yönlendirilen portlarını tek tabloda gösterir ve çakışmaları uyarır.": "Shows the forwarded ports of all virtual machines in one table and warns about conflicts.",
+ "Ana port": "Host port",
+ "VM portu": "VM port",
+ "Sanal makine": "Virtual machine",
+ "Çakışma": "Conflict",
+ "Açık": "On",
+ "⚠︎ Aynı ana bilgisayar portu birden fazla makinede kullanılıyor; aynı anda yalnızca biri çalışabilir.": "⚠︎ The same host port is used by more than one machine; only one of them can run at a time.",
+ "Hiçbir makinede port yönlendirme yok. Ayarlar → Ağ bölümünden ekleyebilirsiniz.": "No machine has port forwarding. You can add it in Settings → Network."
+}

@@ -33,6 +33,47 @@ module.exports = async function shots(app, ctx) {
     await sleep(1200); await shot(main, '45-ilk-acilis-tema.png');
     await js(main, `document.querySelector('.modal-backdrop [data-v=ok]').click(); window.retrovm.setSettings({ theme: 'platinum' }); 0`); await sleep(600);
   }
+  if (plan.includes('hazir')) {
+    const w11 = store.list().find((v) => v.name === 'Windows 11'); const fd = store.list().find((v) => v.name === 'FreeDOS'); const alp2 = store.list().find((v) => v.name === 'Alpine Linux');
+    store.update(w11.id, { net: { mode: 'nat', model: 'e1000e', forwards: [{ proto: 'tcp', host: '3389', guest: '3389' }, { proto: 'tcp', host: '8080', guest: '80' }] } });
+    store.update(alp2.id, { net: { mode: 'nat', model: 'virtio', forwards: [{ proto: 'tcp', host: '2222', guest: '22' }, { proto: 'tcp', host: '8080', guest: '8080' }] } });
+    store.update(fd.id, { net: { mode: 'nat', model: 'ne2k_pci', forwards: [] } });
+    console.log('KURULU', JSON.stringify((await js(main, `window.retrovm.pluginList()`) || []).map((p) => `${p.id}@${p.surum}:${p.source}`)));
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); window.RVPlugins.openStore(); 0`); await sleep(2500);
+    await shot(main, '62-magaza-hazir.png');
+    const runCmd = async (label, file) => {
+      await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); window.retrovm.pluginMenus().then(ms => { const m = ms.find(x => x.label === ${JSON.stringify(label)}); if (m) window.retrovm.pluginCommand(m.pluginId, m.cmdId); }); 0`);
+      await sleep(3000); await shot(main, file);
+    };
+    await runCmd('Disk Alanı Raporu', '63-disk-alani.png');
+    await runCmd('Port Listesi', '64-port-listesi.png');
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openDesktopPrefs(); 0`); await sleep(900);
+    await js(main, `(() => { const r = document.querySelector('input[name=pat][value^="eklenti:"][value$="#1"]'); if (r) { r.checked = true; r.dispatchEvent(new Event('change')); } })(); 0`); await sleep(900);
+    await shot(main, '65-retro-arkaplanlar.png');
+  }
+  if (plan.includes('yenitema')) {
+    const dir = path.join(__dirname, '..', 'dist', 'hazir-eklentiler');
+    for (const [id, file] of [['gece-mavisi', '66-tema-gece-mavisi.png'], ['pastel', '67-tema-pastel.png'], ['kum-bej', '68-tema-kum-bej.png']]) {
+      const pkg = fs.readdirSync(dir).find((f) => f.startsWith(`kaelabs.${id}-`));
+      await js(main, `window.retrovm.pluginInstall(${JSON.stringify(path.join(dir, pkg))}, [], 'hazir').then(() => window.retrovm.setSettings({ theme: 'eklenti-kaelabs-${id}', desktop: { kind: 'pattern', color: '#5f6b9c', pattern: 'dots' } })); 0`);
+      await sleep(1500);
+      await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openManager(); __rv.openWizard(0); 0`); await sleep(1200);
+      await shot(main, file);
+    }
+    await js(main, `window.retrovm.setSettings({ theme: 'platinum' }); 0`); await sleep(500);
+  }
+  if (plan.includes('kolibri')) {
+    const dir = path.join(__dirname, '..', 'dist', 'hazir-eklentiler');
+    const pkg = fs.readdirSync(dir).find((f) => f.startsWith('kaelabs.alternatif-sistemler-'));
+    await js(main, `window.retrovm.pluginInstall(${JSON.stringify(path.join(dir, pkg))}, ['indirme'], 'hazir'); 0`); await sleep(1500);
+    const kv = store.list().find((v) => v.name === 'KolibriOS') || await store.create({ name: 'KolibriOS', version: 'KolibriOS', iso: process.env.RETROVM_KOLIBRI, disk: { size: 1, format: 'qcow2' } });
+    console.log('KOLIBRI', JSON.stringify({ arch: kv.arch, machine: kv.machine, ram: kv.ram, vga: (kv.display || {}).vga, nic: (kv.net || {}).model }));
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openWizard(0); 0`); await sleep(800);
+    await js(main, `(() => { const w = document.querySelector('.window'); const b = [...w.querySelectorAll('.os-pick')].find(x => /Kendi/.test(x.textContent)); if (b) b.click(); setTimeout(() => { const s = [...w.querySelectorAll('select')].find(x => [...x.options].some(o => o.value === 'KolibriOS')); if (s) { s.value = 'KolibriOS'; s.dispatchEvent(new Event('change', { bubbles: true })); } }, 400); })(); 0`);
+    await sleep(1000); await shot(main, '69-sihirbaz-kolibri-not.png');
+    ctx.openVmWindow(kv.id); await sleep(+(process.env.RETROVM_BOOTWAIT || 30000));
+    const vw = ctx.vmWindows.get(kv.id); vw.setSize(860, 640); await sleep(800); await shot(vw, '70-kolibrios.png');
+  }
   if (plan.includes('search')) {
     await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.setIconSize('kucuk').then(() => __rv.openManager()).then(() => { const s = document.querySelector('.vm-search'); s.value = 'win'; s.dispatchEvent(new Event('input')); }); 0`);
     await sleep(1200); await shot(main, '57-arama-kucuk-simge.png');

@@ -1,0 +1,13 @@
+{
+ "Toplu Yedekleme": "نسخ احتياطي جماعي",
+ "Seçtiğiniz kapalı sanal makineleri tek seferde .retrovm dosyaları olarak bir klasöre yedekler.": "ينسخ الأجهزة الافتراضية التي تختارها (المتوقفة) احتياطيًا دفعة واحدة إلى مجلد كملفات .retrovm.",
+ "Yedek klasörü:": "مجلد النسخ الاحتياطي:",
+ "Klasör seç…": "اختيار مجلد…",
+ "Sanal makine": "جهاز افتراضي",
+ "Sistem": "النظام",
+ "Şifreli": "مشفّر",
+ "Önce kapatın": "أوقفه أولًا",
+ "Çalışan ve şifreli makineler yedeklenemez. Her makine ayrı bir .retrovm dosyası olur.": "لا يمكن نسخ الأجهزة العاملة والمشفّرة احتياطيًا. يصبح كل جهاز ملف .retrovm منفصلًا.",
+ "Yedekle": "نسخ احتياطي",
+ "Hiçbir makine seçilmedi.": "لم يُحدَّد أي جهاز."
+}

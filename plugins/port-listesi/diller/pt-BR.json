@@ -1,0 +1,11 @@
+{
+ "Port Listesi": "Lista de portas",
+ "Tüm sanal makinelerin yönlendirilen portlarını tek tabloda gösterir ve çakışmaları uyarır.": "Mostra numa tabela as portas redirecionadas de todas as máquinas virtuais e avisa sobre conflitos.",
+ "Ana port": "Porta do host",
+ "VM portu": "Porta da VM",
+ "Sanal makine": "Máquina virtual",
+ "Çakışma": "Conflito",
+ "Açık": "Ligada",
+ "⚠︎ Aynı ana bilgisayar portu birden fazla makinede kullanılıyor; aynı anda yalnızca biri çalışabilir.": "⚠︎ A mesma porta do host é usada por mais de uma máquina; só uma pode rodar por vez.",
+ "Hiçbir makinede port yönlendirme yok. Ayarlar → Ağ bölümünden ekleyebilirsiniz.": "Nenhuma máquina tem redirecionamento de portas. Você pode adicionar em Configurações → Rede."
+}

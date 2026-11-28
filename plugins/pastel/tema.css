@@ -1,0 +1,12 @@
+/* Pastel — açık lila, nane ve pembe tonları (açık tema: Platinum kuralları geçerli, yalnızca renkler değişir) */
+body.theme-eklenti-kaelabs-pastel {
+  --plat-bg: #efe6f5; --plat-light: #ffffff; --plat-mid: #dccdea; --plat-dark: #a48cbf; --plat-darker: #6d5488; --ink: #3a2a4a;
+  --accent: #b58fd6; --sel: #b58fd6; --accent-hi: #f3e6fb; --desk-1: #bfe8d8; --desk-2: #a9dcc8;
+}
+body.theme-eklenti-kaelabs-pastel #desktop {
+  background: #bfe8d8 radial-gradient(circle at 2px 2px, rgba(255, 182, 213, .55) 2px, transparent 2.5px) !important;
+  background-size: 14px 14px !important;
+}
+body.theme-eklenti-kaelabs-pastel .titlebar { background: linear-gradient(#fbf3ff, #e9dcf3); }
+body.theme-eklenti-kaelabs-pastel .btn.default { outline-color: #8f6fb3; }
+body.theme-eklenti-kaelabs-pastel :is(.vm-icon.selected .label, .desk-icon.selected .label, .wizard .side .step.current) { background: #b58fd6; color: #fff; }

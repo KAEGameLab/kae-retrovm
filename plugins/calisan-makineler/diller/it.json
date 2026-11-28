@@ -1,0 +1,7 @@
+{
+ "Çalışan Makineler": "Macchine in esecuzione",
+ "Eklentiler menüsüne tüm sanal makineleri durumlarıyla gösteren ve tek tıkla başlatıp kapatan küçük bir panel ekler.": "Aggiunge al menu Plugin un piccolo pannello che elenca tutte le macchine virtuali con il loro stato e le avvia o spegne con un clic.",
+ "Sanal makine": "Macchina virtuale",
+ "Durum": "Stato",
+ "{n} makine · {r} çalışıyor": "{n} macchine · {r} in esecuzione"
+}

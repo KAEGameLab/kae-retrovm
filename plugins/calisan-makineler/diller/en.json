@@ -1,1 +1,7 @@
-{ "Çalışan Makineler": "Running Machines", "Sanal makine": "Virtual machine", "Durum": "State", "Başlat": "Start", "Kapat": "Shut down", "Yenile": "Refresh", "Çalışıyor": "Running", "Kapalı": "Off", "Kaydedildi": "Saved", "Henüz sanal makine yok.": "No virtual machines yet.", "{n} makine · {r} çalışıyor": "{n} machines · {r} running" }
+{
+ "Çalışan Makineler": "Running Machines",
+ "Eklentiler menüsüne tüm sanal makineleri durumlarıyla gösteren ve tek tıkla başlatıp kapatan küçük bir panel ekler.": "Adds a small panel to the Plugins menu that lists all virtual machines with their state and starts or shuts them down with one click.",
+ "Sanal makine": "Virtual machine",
+ "Durum": "State",
+ "{n} makine · {r} çalışıyor": "{n} machines · {r} running"
+}

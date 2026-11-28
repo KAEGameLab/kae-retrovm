@@ -73,7 +73,10 @@ class PluginHost {
       if (perm && !manager.has(id, perm)) throw new Error(`Bu işlem için “${perm}” izni gerekli.`);
       return fn(id, ...args);
     });
-    const vmView = (v) => ({ id: v.id, ad: v.name, sistem: v.version, os: v.os, mimari: v.arch, ram: v.ram, cpu: v.cpus, durum: this.ctx.runner.isRunning(v.id) ? 'running' : v.savedState ? 'saved' : 'off' });
+    const vmView = (v) => ({ id: v.id, ad: v.name, sistem: v.version, os: v.os, mimari: v.arch, ram: v.ram, cpu: v.cpus, durum: this.ctx.runner.isRunning(v.id) ? 'running' : v.savedState ? 'saved' : 'off',
+      sifreli: !!v.encrypted, ag: { mod: (v.net && v.net.mode) || 'nat', portlar: ((v.net && v.net.forwards) || []).map((f) => ({ protokol: f.proto, ana: +f.host, misafir: +f.guest })) } });
+    // Yedekleme için kullanıcının seçtiği klasör (eklenti başına; eklenti yolu kendisi veremez)
+    this.backupDirs = this.backupDirs || new Map();
 
     h('eklenti:menu', null, (id, label) => {
       const cmdId = `${id}#${this.menus.filter((m) => m.pluginId === id).length + 1}`;
@@ -83,6 +86,37 @@ class PluginHost {
     });
     h('eklenti:bildirim', 'bildirim', (id, title, text) => { this.ctx.broadcast('app:notice', { title: String(title).slice(0, 80), text: String(text || '').slice(0, 600) }); return true; });
     h('eklenti:vmListe', 'vm-oku', () => this.ctx.store.list().map(vmView));
+    h('eklenti:vmDiskler', 'vm-oku', async () => {
+      const fs = require('fs'); const path = require('path');
+      const dirSize = (d) => { let t = 0; try { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); t += e.isDirectory() ? dirSize(p) : fs.statSync(p).size; } } catch { /* yoksay */ } return t; };
+      const out = [];
+      for (const v of this.ctx.store.list()) {
+        const diskler = [];
+        for (const d of v.disks || []) {
+          let sanal = 0; let gercek = 0;
+          try { const i = await this.ctx.store.diskInfo(d.path, d.format); sanal = i.virtual; gercek = i.actual; } catch { try { gercek = fs.statSync(d.path).size; } catch { /* yok */ } }
+          diskler.push({ ad: path.basename(d.path), bicim: d.format, sanal, gercek });
+        }
+        out.push({ id: v.id, ad: v.name, diskler, klasor: dirSize(this.ctx.store.dirOf(v.id)) });
+      }
+      return out;
+    });
+    h('eklenti:klasorSec', 'yedek', async (id) => {
+      const { dialog } = require('electron');
+      const r = await dialog.showOpenDialog({ title: 'Yedek klasörü', properties: ['openDirectory', 'createDirectory'] });
+      if (r.canceled || !r.filePaths[0]) return null;
+      this.backupDirs.set(id, r.filePaths[0]); return r.filePaths[0];
+    });
+    h('eklenti:vmYedekle', 'yedek', async (id, vmId) => {
+      const dir = this.backupDirs.get(id); if (!dir) throw new Error('Önce bir yedek klasörü seçin.');
+      const vm = this.ctx.store.get(vmId); if (!vm) throw new Error('Sanal makine bulunamadı');
+      if (this.ctx.runner.isRunning(vmId)) throw new Error(`“${vm.name}” çalışıyor; yedeklemeden önce kapatın.`);
+      const path = require('path');
+      const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+      const file = path.join(dir, `${vm.name.replace(/[<>:"/\\|?*\x00-\x1f]/g, '_')}-${stamp}.retrovm`);
+      await require('./portability').exportRetroVM(this.ctx.store, vmId, file, () => {});
+      return path.basename(file);
+    });
     h('eklenti:vm', 'vm-kontrol', async (id, action, vmId) => {
       const vm = this.ctx.store.get(vmId); if (!vm) throw new Error('Sanal makine bulunamadı');
       const r = this.ctx.runner;

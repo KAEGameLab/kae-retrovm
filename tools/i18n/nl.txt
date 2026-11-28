@@ -748,3 +748,12 @@ Klik op het CD- of USB-lampje in de statusbalk om dat menu snel te openen.
 De rechter Ctrl-toets geeft het toetsenbord en de muis vrij die de VM heeft gevangen.
 Als u het venster sluit terwijl er virtuele machines draaien, blijft RetroVM draaien in het pictogram naast de klok.
 Voeg nieuwe thema’s, besturingssysteemprofielen en taalpakketten toe via de Plug-inwinkel.
+Kant-en-klaar
+Achtergronden
+Achtergrond
+Uit plug-ins:
+Kan virtuele machines back-uppen naar een map die u kiest (exporteren)
+Kies eerst een back-upmap.
+‘{a}’ draait; sluit hem af voordat u een back-up maakt.
+Geen schijfkopie gevonden in het archief
+Kon het archief niet openen: {a}

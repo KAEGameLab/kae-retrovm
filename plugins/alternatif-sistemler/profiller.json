@@ -1,0 +1,6 @@
+{
+  "ReactOS": { "os": "other", "arch": "i386", "machine": "pc", "ram": 1024, "cpus": 1, "disk": 8, "firmware": "bios", "vga": "std", "audio": "ac97", "nic": "rtl8139", "diskBus": "ide", "not": "ReactOS, Windows programlarıyla uyumlu olmayı hedefleyen açık kaynak bir sistemdir. “Ücretsiz OS indir” listesinden indirilebilir." },
+  "Haiku": { "os": "other", "arch": "x86_64", "machine": "pc", "ram": 2048, "cpus": 2, "disk": 16, "firmware": "bios", "vga": "std", "audio": "hda", "nic": "e1000", "diskBus": "ide", "not": "Haiku, BeOS'tan esinlenen açık kaynak bir masaüstü sistemidir. “Ücretsiz OS indir” listesinden indirilebilir." },
+  "KolibriOS": { "os": "other", "arch": "i386", "machine": "pc", "ram": 256, "cpus": 1, "disk": 1, "firmware": "bios", "vga": "std", "audio": "none", "nic": "rtl8139", "diskBus": "ide", "not": "KolibriOS, tamamı assembly ile yazılmış minik bir sistemdir; saniyeler içinde açılır. “Ücretsiz OS indir” listesinden indirilebilir." },
+  "MenuetOS": { "os": "other", "arch": "x86_64", "machine": "pc", "ram": 512, "cpus": 1, "disk": 1, "firmware": "bios", "vga": "std", "audio": "none", "nic": "e1000", "diskBus": "ide", "floppy": true, "not": "MenuetOS disketten açılır. Disket görüntüsünü menuetos.net adresinden indirip Ayarlar → Depolama → Disket alanına seçin." }
+}

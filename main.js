@@ -70,6 +70,8 @@ async function initBackend() {
   runner.on('state', (s) => broadcast('vm:state', s));
   // Eklentiler
   plugins = new PluginManager(app.getPath('userData'));
+  if (!settings) settings = loadSettings();
+  installBundledPlugins();
   setExtraProfiles(plugins.profiles());
   pluginHost = new PluginHost({ manager: plugins, store, runner, openVmWindow: (id) => openVmWindow(id), broadcast, settingsDir: path.join(app.getPath('userData'), 'eklenti-ayarlari'), log: logger.write });
   // Komut satırı aracı VM klasörünü ve QEMU'yu buradan bulur
@@ -379,6 +381,31 @@ handle('media:save', async (e, id, ext, buf) => {
 handle('media:show', (e, file) => { shell.showItemInFolder(file); return true; });
 
 // --- Eklentiler ve mağaza ---
+// ---- Hazır eklentiler (Q122–Q125): uygulamayla gelir; 5 tanesi ilk açılışta kurulur, hepsi mağazanın "Hazır" bölümünde ----
+function bundledDir() { return app.isPackaged ? path.join(process.resourcesPath, 'hazir-eklentiler') : path.join(__dirname, 'dist', 'hazir-eklentiler'); }
+function bundledList() {
+  try { return JSON.parse(fs.readFileSync(path.join(bundledDir(), 'index.json'), 'utf8')).map((x) => ({ ...x, path: path.join(bundledDir(), path.basename(x.file)) })).filter((x) => fs.existsSync(x.path)); } catch { return []; }
+}
+const newer = (a, b) => { const p = (v) => String(v || '0').split('.').map((n) => parseInt(n, 10) || 0); const x = p(a); const y = p(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+function installBundledPlugins() {
+  const list = bundledList(); if (!list.length) return;
+  const first = !settings.hazirKuruldu;
+  for (const b of list) {
+    try {
+      const cur = plugins.get(b.id);
+      if (first && b.kurulu && !cur) { const { manifest } = plugins.inspect(b.path); plugins.install(b.path, manifest.izinler || [], 'hazir'); }
+      else if (cur && plugins.state[b.id] && plugins.state[b.id].source === 'hazir' && newer(b.surum, cur.surum)) { // hazır eklenti güncellemesi: izinler korunur
+        const keep = plugins.state[b.id].perms || []; const on = plugins.state[b.id].enabled;
+        plugins.install(b.path, keep, 'hazir'); plugins.setEnabled(b.id, on);
+      }
+    } catch (e) { logger.write('uyari', `Hazır eklenti kurulamadı (${b.id}): ${e.message}`); }
+  }
+  if (first) saveSettings({ hazirKuruldu: true });
+}
+handle('plugins:bundled', () => bundledList().map((b) => {
+  try { const { manifest } = plugins.inspect(b.path); return { path: b.path, kurulu: b.kurulu, manifest, installed: !!plugins.get(b.id) }; } catch { return null; }
+}).filter(Boolean));
+
 function pluginsChanged(id) {
   setExtraProfiles(plugins.profiles());
   if (id) pluginHost.restart(id);

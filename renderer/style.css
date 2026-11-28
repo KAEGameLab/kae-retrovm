@@ -492,3 +492,10 @@ body.vmwin.pip:hover #pipBar { opacity: 1; }
 .vm-grid[data-size=buyuk] .vm-icon .thumbwrap img { left: 18px; top: 15px; width: 60px; height: 42px; }
 .vm-grid[data-size=buyuk] .vm-icon .label { font-size: 12px; }
 .window .infobar .vm-search { width: 150px; height: 16px; padding: 0 4px; font-size: 10px; margin: 0 8px; }
+
+/* ---------- Eklenti arka planları ---------- */
+.bg-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; margin-top: 4px; }
+.bg-swatch { display: flex; flex-direction: column; align-items: center; gap: 2px; font-family: var(--font-small); font-size: 10px; padding: 3px; border: 1px solid transparent; cursor: pointer; }
+.bg-swatch input { position: absolute; opacity: 0; pointer-events: none; }
+.bg-swatch .sw { width: 80px; height: 44px; border: 1px solid #000; box-shadow: 1px 1px 0 #000; }
+.bg-swatch.on, .bg-swatch:focus-within { border-color: var(--ink); background: var(--accent-hi); }

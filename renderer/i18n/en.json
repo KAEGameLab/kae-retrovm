@@ -750,7 +750,17 @@
  "Sağ Ctrl tuşu, VM’e yakalanan klavye ve fareyi bırakır.": "The Right Ctrl key releases the keyboard and mouse captured by the VM.",
  "Sanal makineler çalışırken pencereyi kapatırsanız RetroVM saatin yanındaki simgede çalışmaya devam eder.": "If you close the window while virtual machines are running, RetroVM keeps running in the icon next to the clock.",
  "Eklenti Mağazası’ndan yeni temalar, işletim sistemi profilleri ve dil paketleri ekleyebilirsiniz.": "Add new themes, operating system profiles and language packs from the Plugin Store.",
+ "Hazır": "Ready-made",
+ "Arka planlar": "Backgrounds",
+ "Arka plan": "Background",
+ "Eklentilerden:": "From plugins:",
+ "Sanal makineleri seçtiğiniz klasöre yedekleyebilir (dışa aktarma)": "Can back up virtual machines to a folder you choose (export)",
+ "Önce bir yedek klasörü seçin.": "Choose a backup folder first.",
+ "“{a}” çalışıyor; yedeklemeden önce kapatın.": "“{a}” is running; shut it down before backing up.",
+ "Arşivde disk görüntüsü bulunamadı": "No disk image found in the archive",
+ "Arşiv açılamadı: {a}": "Could not open the archive: {a}",
  "{a} ({b})": "{a} ({b})",
  "⚠︎ {a}": "⚠︎ {a}",
- "✓ {a}": "✓ {a}"
+ "✓ {a}": "✓ {a}",
+ "{a} · {b}": "{a} · {b}"
 }

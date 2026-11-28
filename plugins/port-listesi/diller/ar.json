@@ -1,0 +1,11 @@
+{
+ "Port Listesi": "قائمة المنافذ",
+ "Tüm sanal makinelerin yönlendirilen portlarını tek tabloda gösterir ve çakışmaları uyarır.": "يعرض المنافذ المُعاد توجيهها لكل الأجهزة الافتراضية في جدول واحد وينبّه إلى التعارضات.",
+ "Ana port": "منفذ المضيف",
+ "VM portu": "منفذ الجهاز",
+ "Sanal makine": "جهاز افتراضي",
+ "Çakışma": "تعارض",
+ "Açık": "يعمل",
+ "⚠︎ Aynı ana bilgisayar portu birden fazla makinede kullanılıyor; aynı anda yalnızca biri çalışabilir.": "⚠︎ يستخدم أكثر من جهاز منفذ المضيف نفسه؛ يمكن تشغيل جهاز واحد منها فقط في كل مرة.",
+ "Hiçbir makinede port yönlendirme yok. Ayarlar → Ağ bölümünden ekleyebilirsiniz.": "لا يوجد إعادة توجيه منافذ في أي جهاز. يمكنك إضافتها من الإعدادات ← الشبكة."
+}

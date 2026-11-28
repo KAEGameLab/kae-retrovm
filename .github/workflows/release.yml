@@ -48,6 +48,8 @@ jobs:
       - name: QEMU indir ve çıkar
         shell: pwsh
         run: ./tools/fetch-qemu-win.ps1
+      - name: Hazır eklentileri paketle
+        run: npm run eklenti:hazir
       - name: Kurulum ve taşınabilir sürümü derle
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

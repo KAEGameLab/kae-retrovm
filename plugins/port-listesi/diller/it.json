@@ -1,0 +1,11 @@
+{
+ "Port Listesi": "Elenco porte",
+ "Tüm sanal makinelerin yönlendirilen portlarını tek tabloda gösterir ve çakışmaları uyarır.": "Mostra in un’unica tabella le porte inoltrate di tutte le macchine virtuali e avvisa dei conflitti.",
+ "Ana port": "Porta host",
+ "VM portu": "Porta VM",
+ "Sanal makine": "Macchina virtuale",
+ "Çakışma": "Conflitto",
+ "Açık": "Accesa",
+ "⚠︎ Aynı ana bilgisayar portu birden fazla makinede kullanılıyor; aynı anda yalnızca biri çalışabilir.": "⚠︎ La stessa porta host è usata da più macchine; solo una alla volta può essere in esecuzione.",
+ "Hiçbir makinede port yönlendirme yok. Ayarlar → Ağ bölümünden ekleyebilirsiniz.": "Nessuna macchina ha inoltro porte. Puoi aggiungerlo in Impostazioni → Rete."
+}

@@ -1,0 +1,10 @@
+[
+  { "ad": "Gece gökyüzü", "renk": "#0b1030", "desen": "radial-gradient(1px 1px at 20px 30px, #ffffff, transparent), radial-gradient(1px 1px at 90px 120px, #ffffff, transparent), radial-gradient(2px 2px at 160px 60px, #fff6c8, transparent), radial-gradient(1px 1px at 210px 170px, #cfe0ff, transparent)", "boyut": "240px 200px, 240px 200px, 240px 200px, 240px 200px" },
+  { "ad": "Mavi çizim", "renk": "#1f4f8f", "desen": "linear-gradient(rgba(255,255,255,.25) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.25) 1px, transparent 1px), linear-gradient(rgba(255,255,255,.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.1) 1px, transparent 1px)", "boyut": "50px 50px, 50px 50px, 10px 10px, 10px 10px" },
+  { "ad": "Gün batımı", "renk": "#23074d", "desen": "linear-gradient(180deg, #23074d 0%, #7b2d6b 45%, #cc5333 75%, #f7b267 100%)", "boyut": "cover" },
+  { "ad": "Elmas", "renk": "#6b3f6b", "desen": "conic-gradient(from 45deg, rgba(255,255,255,.14) 25%, transparent 0 50%, rgba(255,255,255,.14) 0 75%, transparent 0)", "boyut": "16px 16px" },
+  { "ad": "Takım elbise", "renk": "#2f3542", "desen": "repeating-linear-gradient(90deg, rgba(255,255,255,.1) 0 1px, transparent 1px 8px)", "boyut": "auto" },
+  { "ad": "Dalgalar", "renk": "#1d6f74", "desen": "radial-gradient(circle at 50% 100%, transparent 14px, rgba(255,255,255,.14) 15px 17px, transparent 18px)", "boyut": "36px 18px" },
+  { "ad": "Atari halısı", "renk": "#241a3a", "desen": "repeating-linear-gradient(45deg, rgba(255,0,128,.25) 0 6px, transparent 6px 18px), repeating-linear-gradient(-45deg, rgba(0,200,255,.25) 0 6px, transparent 6px 18px)", "boyut": "auto, auto" },
+  { "ad": "Terminal", "renk": "#021a0c", "desen": "repeating-linear-gradient(rgba(0,255,120,.07) 0 1px, transparent 1px 3px)", "boyut": "auto" }
+]

@@ -1,0 +1,13 @@
+{
+ "Toplu Yedekleme": "Batch Backup",
+ "Seçtiğiniz kapalı sanal makineleri tek seferde .retrovm dosyaları olarak bir klasöre yedekler.": "Backs up the virtual machines you choose (switched off) to a folder as .retrovm files in one go.",
+ "Yedek klasörü:": "Backup folder:",
+ "Klasör seç…": "Choose folder…",
+ "Sanal makine": "Virtual machine",
+ "Sistem": "System",
+ "Şifreli": "Encrypted",
+ "Önce kapatın": "Shut down first",
+ "Çalışan ve şifreli makineler yedeklenemez. Her makine ayrı bir .retrovm dosyası olur.": "Running and encrypted machines cannot be backed up. Each machine becomes a separate .retrovm file.",
+ "Yedekle": "Back up",
+ "Hiçbir makine seçilmedi.": "No machine selected."
+}

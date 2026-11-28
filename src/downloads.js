@@ -61,16 +61,49 @@ async function resolve(entry) {
  * İndir (devam ettirilebilir değil; yarım kalan .part dosyası silinir).
  * @returns yerel ISO yolu
  */
+/** 7-Zip yürütülebilir dosyası (paketlenmiş uygulamada asar dışında) */
+function sevenZip() {
+  const p = require('7zip-bin').path7za;
+  return p.replace(`app.asar${path.sep}`, `app.asar.unpacked${path.sep}`);
+}
+/** Arşivden kalıba uyan ilk dosyayı çıkar (zip: adm-zip, 7z: 7za) */
+async function extractFirst(archive, kind, re, outFile) {
+  if (kind === 'zip') {
+    const AdmZip = require('adm-zip');
+    const e = new AdmZip(archive).getEntries().find((x) => !x.isDirectory && re.test(x.entryName));
+    if (!e) return false;
+    fs.writeFileSync(outFile, e.getData()); return true;
+  }
+  const { execFile } = require('child_process');
+  const tmp = fs.mkdtempSync(path.join(path.dirname(outFile), '.cikar-'));
+  try {
+    try { fs.chmodSync(sevenZip(), 0o755); } catch { /* Windows */ }
+    await new Promise((res, rej) => execFile(sevenZip(), ['x', '-y', `-o${tmp}`, archive], { windowsHide: true, maxBuffer: 1 << 20 }, (err) => (err ? rej(new Error('Arşiv açılamadı: ' + err.message)) : res())));
+    const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((x) => (x.isDirectory() ? walk(path.join(d, x.name)) : [path.join(d, x.name)]));
+    const hit = walk(tmp).find((f) => re.test(path.basename(f)));
+    if (!hit) return false;
+    fs.renameSync(hit, outFile); return true;
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+}
+
 async function download(entry, isoDir, onProgress, signal) {
   fs.mkdirSync(isoDir, { recursive: true });
   const url = await resolve(entry);
-  const fileName = decodeURIComponent(url.split('/').pop());
-  const target = path.join(isoDir, fileName);
-  const finalIso = entry.zipIso ? target.replace(/\.zip$/i, '.iso') : target;
-  if (fs.existsSync(finalIso)) return { file: finalIso, url, cached: true };
-  const part = target + '.part';
+  const guessName = (u) => decodeURIComponent(new URL(u).pathname.split('/').filter((x) => x && x !== 'download').pop() || 'indirilen');
+  const arsiv = entry.arsiv || (entry.zipIso ? 'zip' : null); // zip | 7z | null
+  const icerik = entry.icerik || entry.zipIso || /\.iso$/i;
+  const outExt = String(icerik).includes('img') ? '.img' : '.iso';
+  // Önbellek: aynı adresten önceden çıkarılmış dosya
+  const cachedName = entry.id ? `${String(entry.id).replace(/[^\w.-]+/g, '_')}${arsiv ? outExt : ''}` : null;
+  if (cachedName && arsiv && fs.existsSync(path.join(isoDir, cachedName))) return { file: path.join(isoDir, cachedName), url, cached: true };
   const r = await fetch(url, { redirect: 'follow', signal });
   if (!r.ok || !r.body) throw new Error(`İndirme başarısız: HTTP ${r.status}`);
+  const cd = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(r.headers.get('content-disposition') || '');
+  const fileName = path.basename((cd && decodeURIComponent(cd[1])) || guessName(r.url || url)).replace(/[<>:"|?*]/g, '_');
+  const target = path.join(isoDir, fileName);
+  const finalIso = arsiv ? path.join(isoDir, cachedName || fileName.replace(/\.(zip|7z)$/i, '') + outExt) : target;
+  if (fs.existsSync(finalIso)) { try { r.body.cancel(); } catch { /* yoksay */ } return { file: finalIso, url, cached: true }; }
+  const part = target + '.part';
   const total = Number(r.headers.get('content-length')) || entry.sizeGB * 1073741824;
   let got = 0; let last = 0;
   const body = Readable.fromWeb(r.body);
@@ -82,15 +115,12 @@ async function download(entry, isoDir, onProgress, signal) {
   try { await pipeline(body, fs.createWriteStream(part)); } catch (e) { fs.rmSync(part, { force: true }); throw e; }
   fs.renameSync(part, target);
   onProgress && onProgress({ got: total, total, url, done: true });
-  if (entry.zipIso) {
-    const AdmZip = require('adm-zip');
-    const zip = new AdmZip(target);
-    const iso = zip.getEntries().find((e) => entry.zipIso.test(e.entryName));
-    if (!iso) throw new Error('Zip içinde ISO bulunamadı');
-    fs.writeFileSync(finalIso, iso.getData());
+  if (arsiv) {
+    const ok = await extractFirst(target, arsiv, icerik, finalIso);
     fs.rmSync(target, { force: true });
+    if (!ok) throw new Error(arsiv === 'zip' ? 'Zip içinde ISO bulunamadı' : 'Arşivde disk görüntüsü bulunamadı');
   }
   return { file: finalIso, url, cached: false };
 }
 
-module.exports = { CATALOG, resolve, download };
+module.exports = { CATALOG, resolve, download, extractFirst };

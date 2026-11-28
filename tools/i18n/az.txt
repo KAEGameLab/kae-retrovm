@@ -748,3 +748,12 @@ Menyunu tez açmaq üçün status zolağındakı CD və ya USB işığına klikl
 Sağ Ctrl düyməsi VM-in tutduğu klaviatura və siçanı buraxır.
 Virtual maşınlar işləyərkən pəncərəni bağlasanız, RetroVM saatın yanındakı ikonda işləməyə davam edir.
 Plagin mağazasından yeni mövzular, əməliyyat sistemi profilləri və dil paketləri əlavə edin.
+Hazır
+Fonlar
+Fon
+Plaginlərdən:
+Virtual maşınları seçdiyiniz qovluğa yedəkləyə bilər (ixrac)
+Əvvəlcə ehtiyat qovluğu seçin.
+“{a}” işləyir; yedəkləmədən əvvəl söndürün.
+Arxivdə disk təsviri tapılmadı
+Arxiv açıla bilmədi: {a}

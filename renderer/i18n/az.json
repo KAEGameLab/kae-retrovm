@@ -750,7 +750,17 @@
  "Sağ Ctrl tuşu, VM’e yakalanan klavye ve fareyi bırakır.": "Sağ Ctrl düyməsi VM-in tutduğu klaviatura və siçanı buraxır.",
  "Sanal makineler çalışırken pencereyi kapatırsanız RetroVM saatin yanındaki simgede çalışmaya devam eder.": "Virtual maşınlar işləyərkən pəncərəni bağlasanız, RetroVM saatın yanındakı ikonda işləməyə davam edir.",
  "Eklenti Mağazası’ndan yeni temalar, işletim sistemi profilleri ve dil paketleri ekleyebilirsiniz.": "Plagin mağazasından yeni mövzular, əməliyyat sistemi profilləri və dil paketləri əlavə edin.",
+ "Hazır": "Hazır",
+ "Arka planlar": "Fonlar",
+ "Arka plan": "Fon",
+ "Eklentilerden:": "Plaginlərdən:",
+ "Sanal makineleri seçtiğiniz klasöre yedekleyebilir (dışa aktarma)": "Virtual maşınları seçdiyiniz qovluğa yedəkləyə bilər (ixrac)",
+ "Önce bir yedek klasörü seçin.": "Əvvəlcə ehtiyat qovluğu seçin.",
+ "“{a}” çalışıyor; yedeklemeden önce kapatın.": "“{a}” işləyir; yedəkləmədən əvvəl söndürün.",
+ "Arşivde disk görüntüsü bulunamadı": "Arxivdə disk təsviri tapılmadı",
+ "Arşiv açılamadı: {a}": "Arxiv açıla bilmədi: {a}",
  "{a} ({b})": "{a} ({b})",
  "⚠︎ {a}": "⚠︎ {a}",
- "✓ {a}": "✓ {a}"
+ "✓ {a}": "✓ {a}",
+ "{a} · {b}": "{a} · {b}"
 }

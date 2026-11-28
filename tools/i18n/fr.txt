@@ -748,3 +748,12 @@ Cliquez sur le voyant CD ou USB de la barre d'état pour ouvrir rapidement le me
 La touche Ctrl droite libère le clavier et la souris capturés par la VM.
 Si vous fermez la fenêtre pendant que des machines virtuelles tournent, RetroVM continue dans l'icône près de l'horloge.
 Ajoutez de nouveaux thèmes, profils de système et packs de langue depuis la Boutique d'extensions.
+Prêtes à l’emploi
+Fonds
+Fond
+Des extensions :
+Peut sauvegarder des machines virtuelles dans un dossier de votre choix (export)
+Choisissez d’abord un dossier de sauvegarde.
+« {a} » est en marche ; éteignez-la avant de la sauvegarder.
+Aucune image disque trouvée dans l’archive
+Impossible d’ouvrir l’archive : {a}

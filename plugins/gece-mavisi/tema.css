@@ -1,0 +1,15 @@
+/* Gece Mavisi — koyu lacivert, mavi vurgu */
+body.theme-eklenti-kaelabs-gece-mavisi {
+  --plat-bg: #121c36; --plat-light: #24365f; --plat-mid: #1a2747; --plat-dark: #3b5a9a; --plat-darker: #9db8ff; --ink: #dfe8ff; --accent: #3d6bd8; --sel: #3d6bd8; --accent-hi: #22345f;
+  --t-panel: #121c36; --t-content: #0b1226; --t-ink: #dfe8ff; --t-dim: #8fa6d6; --t-line: #3b5a9a; --t-field: #0b1226;
+  --t-btn: linear-gradient(#24365f, #141f3c); --t-bar: linear-gradient(#1b2a50, #111b35); --t-hi: #2a3f72;
+  --t-stripes: repeating-linear-gradient(#3b5a9a 0 1px, transparent 1px 3px); --t-side: #0d152b; --t-glow: none;
+}
+body.theme-eklenti-kaelabs-gece-mavisi #desktop {
+  background-color: #0a1024 !important;
+  background-image: radial-gradient(1px 1px at 40px 60px, #cfe0ff, transparent), radial-gradient(1px 1px at 160px 20px, #fff, transparent),
+    radial-gradient(2px 2px at 260px 140px, #b9cdff, transparent), radial-gradient(1px 1px at 90px 190px, #fff, transparent) !important;
+  background-size: 300px 220px !important;
+}
+body.theme-eklenti-kaelabs-gece-mavisi .desk-icon .label { color: #dfe8ff; }
+body.theme-eklenti-kaelabs-gece-mavisi :is(.vm-icon.selected .label, .desk-icon.selected .label, .wizard .side .step.current) { background: #3d6bd8; color: #fff; }

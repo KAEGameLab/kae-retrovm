@@ -748,3 +748,12 @@ Haga clic en la luz de CD o USB de la barra de estado para abrir ese menú rápi
 La tecla Ctrl derecha libera el teclado y el ratón capturados por la VM.
 Si cierra la ventana mientras hay máquinas virtuales en ejecución, RetroVM sigue funcionando en el icono junto al reloj.
 Añada nuevos temas, perfiles de sistema y paquetes de idioma desde la Tienda de complementos.
+Listos
+Fondos
+Fondo
+De complementos:
+Puede guardar copias de máquinas virtuales en una carpeta que usted elija (exportar)
+Elija primero una carpeta de copia.
+«{a}» está en ejecución; apáguela antes de hacer la copia.
+No se encontró ninguna imagen de disco en el archivo
+No se pudo abrir el archivo: {a}

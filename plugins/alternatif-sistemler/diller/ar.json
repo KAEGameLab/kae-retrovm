@@ -1,0 +1,11 @@
+{
+ "Alternatif Sistemler": "أنظمة بديلة",
+ "ReactOS, Haiku, KolibriOS ve MenuetOS için hazır ayarlar; ilk üçü tek tıkla indirilir.": "إعدادات جاهزة لـReactOS وHaiku وKolibriOS وMenuetOS؛ تُنزَّل الثلاثة الأولى بنقرة واحدة.",
+ "ReactOS, Windows programlarıyla uyumlu olmayı hedefleyen açık kaynak bir sistemdir. “Ücretsiz OS indir” listesinden indirilebilir.": "ReactOS نظام مفتوح المصدر يهدف إلى التوافق مع برامج Windows. يمكن تنزيله من قائمة «تنزيل نظام تشغيل مجاني».",
+ "Haiku, BeOS'tan esinlenen açık kaynak bir masaüstü sistemidir. “Ücretsiz OS indir” listesinden indirilebilir.": "Haiku نظام سطح مكتب مفتوح المصدر مستوحى من BeOS. يمكن تنزيله من قائمة «تنزيل نظام تشغيل مجاني».",
+ "KolibriOS, tamamı assembly ile yazılmış minik bir sistemdir; saniyeler içinde açılır. “Ücretsiz OS indir” listesinden indirilebilir.": "KolibriOS نظام صغير جدًا مكتوب بالكامل بلغة التجميع؛ يقلع خلال ثوانٍ. يمكن تنزيله من قائمة «تنزيل نظام تشغيل مجاني».",
+ "MenuetOS disketten açılır. Disket görüntüsünü menuetos.net adresinden indirip Ayarlar → Depolama → Disket alanına seçin.": "يقلع MenuetOS من قرص مرن. نزّل صورة القرص المرن من menuetos.net واخترها من الإعدادات ← التخزين ← القرص المرن.",
+ "Windows uyumlu, açık kaynak": "متوافق مع Windows، مفتوح المصدر",
+ "BeOS'tan esinlenen masaüstü": "سطح مكتب مستوحى من BeOS",
+ "Minik, assembly ile yazılmış sistem": "نظام صغير مكتوب بلغة التجميع"
+}

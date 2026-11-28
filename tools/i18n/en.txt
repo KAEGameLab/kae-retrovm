@@ -748,3 +748,12 @@ Click the CD or USB light in the status bar to open that menu quickly.
 The Right Ctrl key releases the keyboard and mouse captured by the VM.
 If you close the window while virtual machines are running, RetroVM keeps running in the icon next to the clock.
 Add new themes, operating system profiles and language packs from the Plugin Store.
+Ready-made
+Backgrounds
+Background
+From plugins:
+Can back up virtual machines to a folder you choose (export)
+Choose a backup folder first.
+“{a}” is running; shut it down before backing up.
+No disk image found in the archive
+Could not open the archive: {a}

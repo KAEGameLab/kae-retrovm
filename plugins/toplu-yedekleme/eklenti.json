@@ -1,0 +1,28 @@
+{
+  "id": "kaelabs.toplu-yedekleme",
+  "ad": "Toplu Yedekleme",
+  "surum": "1.0.0",
+  "yazar": "KAE Labs",
+  "aciklama": "Seçtiğiniz kapalı sanal makineleri tek seferde .retrovm dosyaları olarak bir klasöre yedekler.",
+  "turler": [
+    "arac"
+  ],
+  "izinler": [
+    "vm-oku",
+    "yedek",
+    "bildirim"
+  ],
+  "kod": "main.js",
+  "diller": {
+    "en": "diller/en.json",
+    "de": "diller/de.json",
+    "fr": "diller/fr.json",
+    "es": "diller/es.json",
+    "pt-BR": "diller/pt-BR.json",
+    "it": "diller/it.json",
+    "nl": "diller/nl.json",
+    "az": "diller/az.json",
+    "ar": "diller/ar.json"
+  },
+  "kurulu": false
+}

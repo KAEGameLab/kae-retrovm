@@ -750,7 +750,17 @@
  "Sağ Ctrl tuşu, VM’e yakalanan klavye ve fareyi bırakır.": "مفتاح Ctrl الأيمن يحرّر لوحة المفاتيح والفأرة المحتجزتين في الجهاز الافتراضي.",
  "Sanal makineler çalışırken pencereyi kapatırsanız RetroVM saatin yanındaki simgede çalışmaya devam eder.": "إذا أغلقت النافذة أثناء تشغيل الأجهزة الافتراضية، يستمر RetroVM في العمل في الأيقونة بجوار الساعة.",
  "Eklenti Mağazası’ndan yeni temalar, işletim sistemi profilleri ve dil paketleri ekleyebilirsiniz.": "أضف سمات جديدة وملفات تعريف لأنظمة التشغيل وحزم لغات من متجر الإضافات.",
+ "Hazır": "جاهزة",
+ "Arka planlar": "الخلفيات",
+ "Arka plan": "خلفية",
+ "Eklentilerden:": "من الإضافات:",
+ "Sanal makineleri seçtiğiniz klasöre yedekleyebilir (dışa aktarma)": "يمكنه نسخ الأجهزة الافتراضية احتياطيًا إلى مجلد تختاره (تصدير)",
+ "Önce bir yedek klasörü seçin.": "اختر مجلد النسخ الاحتياطي أولًا.",
+ "“{a}” çalışıyor; yedeklemeden önce kapatın.": "«{a}» قيد التشغيل؛ أوقفه قبل النسخ الاحتياطي.",
+ "Arşivde disk görüntüsü bulunamadı": "لم يُعثر على صورة قرص في الأرشيف",
+ "Arşiv açılamadı: {a}": "تعذّر فتح الأرشيف: {a}",
  "{a} ({b})": "{a} ({b})",
  "⚠︎ {a}": "⚠︎ {a}",
- "✓ {a}": "✓ {a}"
+ "✓ {a}": "✓ {a}",
+ "{a} · {b}": "{a} · {b}"
 }

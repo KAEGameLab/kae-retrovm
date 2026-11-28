@@ -1,0 +1,13 @@
+{
+ "Toplu Yedekleme": "Backup em lote",
+ "Seçtiğiniz kapalı sanal makineleri tek seferde .retrovm dosyaları olarak bir klasöre yedekler.": "Faz de uma só vez o backup das máquinas virtuais escolhidas (desligadas) numa pasta, como arquivos .retrovm.",
+ "Yedek klasörü:": "Pasta de backup:",
+ "Klasör seç…": "Escolher pasta…",
+ "Sanal makine": "Máquina virtual",
+ "Sistem": "Sistema",
+ "Şifreli": "Criptografada",
+ "Önce kapatın": "Desligue primeiro",
+ "Çalışan ve şifreli makineler yedeklenemez. Her makine ayrı bir .retrovm dosyası olur.": "Máquinas em execução e criptografadas não podem ter backup. Cada máquina vira um arquivo .retrovm separado.",
+ "Yedekle": "Fazer backup",
+ "Hiçbir makine seçilmedi.": "Nenhuma máquina selecionada."
+}

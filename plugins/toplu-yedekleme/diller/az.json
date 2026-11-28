@@ -1,0 +1,13 @@
+{
+ "Toplu Yedekleme": "Toplu ehtiyat nüsxə",
+ "Seçtiğiniz kapalı sanal makineleri tek seferde .retrovm dosyaları olarak bir klasöre yedekler.": "Seçdiyiniz sönülü virtual maşınları bir dəfəyə .retrovm faylları kimi qovluğa yedəkləyir.",
+ "Yedek klasörü:": "Ehtiyat qovluğu:",
+ "Klasör seç…": "Qovluq seç…",
+ "Sanal makine": "Virtual maşın",
+ "Sistem": "Sistem",
+ "Şifreli": "Şifrələnib",
+ "Önce kapatın": "Əvvəlcə söndürün",
+ "Çalışan ve şifreli makineler yedeklenemez. Her makine ayrı bir .retrovm dosyası olur.": "İşləyən və şifrələnmiş maşınlar yedəklənə bilməz. Hər maşın ayrıca .retrovm faylı olur.",
+ "Yedekle": "Yedəklə",
+ "Hiçbir makine seçilmedi.": "Heç bir maşın seçilməyib."
+}

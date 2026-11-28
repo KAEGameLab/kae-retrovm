@@ -1,0 +1,10 @@
+{
+ "Disk Alanı Raporu": "Disk sahəsi hesabatı",
+ "Hangi sanal makinenin diskte ne kadar yer kapladığını grafikle gösterir (anlık görüntüler dahil).": "Hər virtual maşının diskdə nə qədər yer tutduğunu qrafiklə göstərir (snapşotlar daxil).",
+ "Hesaplanıyor…": "Hesablanır…",
+ "Toplam:": "Cəmi:",
+ "sanal makine": "virtual maşın",
+ "Sanal makine": "Virtual maşın",
+ "Kapladığı yer": "Tutduğu yer",
+ "Disk satırları: dosyada kaplanan / sanal boyut.": "Disk sətirləri: faylda tutulan yer / virtual ölçü."
+}

@@ -11,7 +11,7 @@ const lines = (f) => fs.readFileSync(f, 'utf8').replace(/\r/g, '').split('\n').f
 const src = lines(path.join(dir, 'kaynak.txt')).map(unesc);
 const ph = (s) => (s.match(/\{[a-z]\}/g) || []).sort().join(',');
 // Her dilde aynı kalan yardımcı kalıplar (alt parçaları çevirir)
-const IDENTITY = ['{a} ({b})', '⚠︎ {a}', '✓ {a}'];
+const IDENTITY = ['{a} ({b})', '⚠︎ {a}', '✓ {a}', '{a} · {b}'];
 fs.mkdirSync(out, { recursive: true });
 let ok = 0; let bad = 0;
 for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.txt') && x !== 'kaynak.txt')) {

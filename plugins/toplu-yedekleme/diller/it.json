@@ -1,0 +1,13 @@
+{
+ "Toplu Yedekleme": "Backup in blocco",
+ "Seçtiğiniz kapalı sanal makineleri tek seferde .retrovm dosyaları olarak bir klasöre yedekler.": "Esegue in un colpo solo il backup delle macchine virtuali scelte (spente) in una cartella come file .retrovm.",
+ "Yedek klasörü:": "Cartella di backup:",
+ "Klasör seç…": "Scegli cartella…",
+ "Sanal makine": "Macchina virtuale",
+ "Sistem": "Sistema",
+ "Şifreli": "Crittografata",
+ "Önce kapatın": "Spegnila prima",
+ "Çalışan ve şifreli makineler yedeklenemez. Her makine ayrı bir .retrovm dosyası olur.": "Le macchine in esecuzione e quelle crittografate non possono essere salvate. Ogni macchina diventa un file .retrovm separato.",
+ "Yedekle": "Esegui backup",
+ "Hiçbir makine seçilmedi.": "Nessuna macchina selezionata."
+}

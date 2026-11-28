@@ -1,0 +1,26 @@
+{
+  "id": "kaelabs.port-listesi",
+  "ad": "Port Listesi",
+  "surum": "1.0.0",
+  "yazar": "KAE Labs",
+  "aciklama": "Tüm sanal makinelerin yönlendirilen portlarını tek tabloda gösterir ve çakışmaları uyarır.",
+  "turler": [
+    "arac"
+  ],
+  "izinler": [
+    "vm-oku"
+  ],
+  "kod": "main.js",
+  "diller": {
+    "en": "diller/en.json",
+    "de": "diller/de.json",
+    "fr": "diller/fr.json",
+    "es": "diller/es.json",
+    "pt-BR": "diller/pt-BR.json",
+    "it": "diller/it.json",
+    "nl": "diller/nl.json",
+    "az": "diller/az.json",
+    "ar": "diller/ar.json"
+  },
+  "kurulu": true
+}

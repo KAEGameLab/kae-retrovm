@@ -1,0 +1,10 @@
+/* Kum / Bej — 90'ların ofis bilgisayarı kasası gibi bej, deniz mavisi masaüstü */
+body.theme-eklenti-kaelabs-kum-bej {
+  --plat-bg: #e6dac0; --plat-light: #fbf5e6; --plat-mid: #d3c3a0; --plat-dark: #a48f66; --plat-darker: #6b5a3a; --ink: #2d2516;
+  --accent: #8a6d3b; --sel: #8a6d3b; --accent-hi: #f1e5c7; --desk-1: #2f7676; --desk-2: #286868;
+}
+body.theme-eklenti-kaelabs-kum-bej #desktop {
+  background: #2f7676 repeating-linear-gradient(0deg, rgba(0, 0, 0, .06) 0 1px, transparent 1px 4px) !important;
+}
+body.theme-eklenti-kaelabs-kum-bej .titlebar { background: linear-gradient(#f6eed9, #ddcfae); }
+body.theme-eklenti-kaelabs-kum-bej :is(.vm-icon.selected .label, .desk-icon.selected .label, .wizard .side .step.current) { background: #8a6d3b; color: #fff; }

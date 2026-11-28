@@ -1,0 +1,11 @@
+{
+ "Port Listesi": "Poortlijst",
+ "Tüm sanal makinelerin yönlendirilen portlarını tek tabloda gösterir ve çakışmaları uyarır.": "Toont de doorgestuurde poorten van alle virtuele machines in één tabel en waarschuwt bij conflicten.",
+ "Ana port": "Hostpoort",
+ "VM portu": "VM-poort",
+ "Sanal makine": "Virtuele machine",
+ "Çakışma": "Conflict",
+ "Açık": "Aan",
+ "⚠︎ Aynı ana bilgisayar portu birden fazla makinede kullanılıyor; aynı anda yalnızca biri çalışabilir.": "⚠︎ Dezelfde hostpoort wordt door meer dan één machine gebruikt; er kan er maar één tegelijk draaien.",
+ "Hiçbir makinede port yönlendirme yok. Ayarlar → Ağ bölümünden ekleyebilirsiniz.": "Geen enkele machine heeft poortdoorsturing. U kunt die toevoegen in Instellingen → Netwerk."
+}

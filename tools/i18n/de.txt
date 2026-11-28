@@ -748,3 +748,12 @@ Klicken Sie auf die CD- oder USB-Leuchte in der Statusleiste, um das Menü schne
 Die rechte Strg-Taste gibt Tastatur und Maus frei, die von der VM eingefangen wurden.
 Wenn Sie das Fenster schließen, während virtuelle Maschinen laufen, läuft RetroVM im Symbol neben der Uhr weiter.
 Im Plugin-Store finden Sie neue Designs, Betriebssystemprofile und Sprachpakete.
+Fertig
+Hintergründe
+Hintergrund
+Aus Plugins:
+Kann virtuelle Maschinen in einen von Ihnen gewählten Ordner sichern (Export)
+Wählen Sie zuerst einen Sicherungsordner.
+„{a}“ läuft; fahren Sie die Maschine vor der Sicherung herunter.
+Kein Datenträgerabbild im Archiv gefunden
+Archiv konnte nicht geöffnet werden: {a}

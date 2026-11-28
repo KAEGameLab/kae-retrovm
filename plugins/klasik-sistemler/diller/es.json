@@ -1,0 +1,8 @@
+{
+ "Klasik Sistemler": "Sistemas clásicos",
+ "Windows 2000, Windows 95, OS/2 Warp 4 ve NeXTSTEP 3.3 için uygun donanım ayarları. Kurulum medyasını siz sağlarsınız.": "Ajustes de hardware adecuados para Windows 2000, Windows 95, OS/2 Warp 4 y NeXTSTEP 3.3. Usted aporta el medio de instalación.",
+ "Kurulum ISO'sunu kendiniz sağlayın. Sound Blaster 16 ve RTL8139 sürücüleri Windows 2000'in içinde gelir.": "Aporte usted la ISO de instalación. Los controladores de Sound Blaster 16 y RTL8139 vienen con Windows 2000.",
+ "Kurulum CD'sini ve gerekirse önyükleme disketini kendiniz sağlayın. Hızlı işlemcide sorun çıkmaması için Pentium işlemci seçilidir.": "Aporte usted el CD de instalación y, si hace falta, el disquete de arranque. Se elige un Pentium para evitar problemas con procesadores rápidos.",
+ "Kurulum CD'sini ve önyükleme disketlerini kendiniz sağlayın.": "Aporte usted el CD de instalación y los disquetes de arranque.",
+ "Kurulum CD'sini ve önyükleme disketini kendiniz sağlayın. NeXTSTEP yalnızca IDE disk ve 486 işlemciyle sorunsuz kurulur.": "Aporte usted el CD de instalación y el disquete de arranque. NeXTSTEP solo se instala bien con disco IDE y procesador 486."
+}

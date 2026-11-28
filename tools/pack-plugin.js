@@ -9,7 +9,7 @@ const { validateManifest } = require('../src/plugins');
 const dir = path.resolve(process.argv[2] || '.');
 const outDir = path.resolve(process.argv[3] || path.join(__dirname, '..', 'dist', 'eklentiler'));
 const m = validateManifest(JSON.parse(fs.readFileSync(path.join(dir, 'eklenti.json'), 'utf8')));
-for (const f of [m.tema, m.profiller, m.indirmeler, m.kod, ...Object.values(m.diller || {})].filter(Boolean)) {
+for (const f of [m.tema, m.profiller, m.indirmeler, m.kod, m.arkaplanlar, ...Object.values(m.diller || {})].filter(Boolean)) {
   if (!fs.existsSync(path.join(dir, f))) { console.error(`Hata: eklenti.json içinde belirtilen dosya yok: ${f}`); process.exit(1); }
 }
 const zip = new AdmZip();

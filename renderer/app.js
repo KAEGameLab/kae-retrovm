@@ -90,10 +90,13 @@
       sky: [`radial-gradient(ellipse 120px 40px at 20% 30%, rgba(255,255,255,.55), transparent 70%), radial-gradient(ellipse 160px 50px at 70% 20%, rgba(255,255,255,.45), transparent 70%), radial-gradient(ellipse 140px 45px at 50% 70%, rgba(255,255,255,.4), transparent 70%), linear-gradient(#6fa0e8, #b8d4f5)`, '100% 100%'],
       none: ['none', 'auto'],
     };
-    if (d.kind === 'image' && d.image) {
+    const pb = d.kind === 'eklenti' && (window.RVUI.applyTheme.pluginBackgrounds || []).find((b) => b.key === d.key);
+    if (pb) { // eklenti arka planı (Q123): renk + gradyan deseni
+      desk.style.backgroundColor = pb.renk; desk.style.backgroundImage = pb.desen || 'none'; desk.style.backgroundSize = pb.boyut || 'auto';
+    } else if (d.kind === 'image' && d.image) {
       desk.style.backgroundImage = `url("${d.image.replace(/"/g, '%22')}")`; desk.style.backgroundSize = 'cover'; desk.style.backgroundColor = base;
     } else {
-      const [img, size] = patterns[d.pattern || 'dots'];
+      const [img, size] = patterns[d.pattern] || patterns.dots;
       desk.style.backgroundColor = base;
       desk.style.backgroundImage = d.pattern === 'sky' ? img : `${img === 'none' ? '' : img + ', '}linear-gradient(135deg, ${base}, ${shade(base, -12)})`;
       desk.style.backgroundSize = d.pattern === 'sky' ? '100% 100%' : `${size}, 100% 100%`;
@@ -424,7 +427,8 @@
         <div class="row" style="flex-wrap:wrap"><span class="hint" style="width:70px">Vurgu:</span>${ACCENTS.map(([c, n]) => `<span data-acc="${c}" title="${n}" style="width:22px;height:18px;background:${c || '#000'};border:${(settings.accent || '') === c ? '3px solid var(--ink)' : '1px solid #000'};display:inline-block"></span>`).join('')}
         <input type="color" value="${esc(settings.accent || '#3355aa')}" id="acc"></div></div>
       <div class="group"><span class="legend">Desen</span><div class="row" style="flex-wrap:wrap">${PATS.map(([k, n]) => `<label class="choice"><input type="radio" name="pat" value="${k}" ${d.kind !== 'image' && (d.pattern || 'dots') === k ? 'checked' : ''}> ${n}</label>`).join('')}
-        <label class="choice"><input type="radio" name="pat" value="image" ${d.kind === 'image' ? 'checked' : ''}> Resim…</label></div></div>
+        <label class="choice"><input type="radio" name="pat" value="image" ${d.kind === 'image' ? 'checked' : ''}> Resim…</label></div>
+        ${(window.RVUI.applyTheme.pluginBackgrounds || []).length ? `<div class="hint" style="margin-top:6px">Eklentilerden:</div><div class="bg-swatches">${window.RVUI.applyTheme.pluginBackgrounds.map((b) => `<label class="bg-swatch ${d.kind === 'eklenti' && d.key === b.key ? 'on' : ''}" title="${esc(b.ad)}"><input type="radio" name="pat" value="eklenti:${esc(b.key)}" ${d.kind === 'eklenti' && d.key === b.key ? 'checked' : ''}><span class="sw" style="background-color:${esc(b.renk)};background-image:${esc(b.desen || 'none')};background-size:${esc(b.boyut)}"></span><span>${esc(b.ad)}</span></label>`).join('')}</div>` : ''}</div>
       <div class="group"><span class="legend">Renk</span><div class="row">${COLORS.map((c) => `<span data-c="${c}" style="width:26px;height:20px;background:${c};border:${c === d.color ? '3px solid #000' : '1px solid #000'};display:inline-block"></span>`).join('')}
         <input type="color" value="${esc(d.color || '#5f6b9c')}" id="pc"></div></div>
       <div class="group"><span class="legend">Diğer</span>
@@ -451,7 +455,8 @@
     $('#acc', win).addEventListener('input', (e) => { accent = e.target.value; save(); });
     $$('input[name=pat]', win).forEach((r) => r.addEventListener('change', async () => {
       if (r.value === 'image') { const f = await api.pickFile('any'); if (f) { d.kind = 'image'; d.image = 'file:///' + f.replace(/\\/g, '/').replace(/^\/+/, ''); } }
-      else { d.kind = 'pattern'; d.pattern = r.value; }
+      else if (r.value.startsWith('eklenti:')) { const b = (window.RVUI.applyTheme.pluginBackgrounds || []).find((x) => x.key === r.value.slice(8)); if (b) { d.kind = 'eklenti'; d.key = b.key; d.color = b.renk; } $$('.bg-swatch', win).forEach((x) => x.classList.toggle('on', x.contains(r))); }
+      else { d.kind = 'pattern'; d.pattern = r.value; $$('.bg-swatch', win).forEach((x) => x.classList.remove('on')); }
       save();
     }));
     $$('[data-c]', win).forEach((s) => s.addEventListener('click', () => { d.color = s.dataset.c; $$('[data-c]', win).forEach((x) => (x.style.border = x === s ? '3px solid #000' : '1px solid #000')); save(); }));
@@ -535,7 +540,8 @@
         <div class="row"><label>Sürüm:</label><select class="field" id="wVer">${versionsOf(cfg.os).map((v) => `<option ${v === cfg.version ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>
         <div class="hint">Mimari: <b>${esc(cfg.arch)}</b>${cfg.arch !== 'x86_64' && cfg.arch !== 'i386' ? ' (yazılım emülasyonu)' : ''}</div>
         ${cfg.os === 'macos' ? '<div class="hint" style="margin-top:6px">⚠︎ macOS için OpenCore önyükleyici imajı ve SMC anahtarı gerekir (Ayarlar → Sistem). Apple lisansı macOS sanal makinelerine yalnızca Apple donanımında izin verir.</div>' : ''}
-        ${cfg.os === 'classicmac' && cfg.arch === 'm68k' ? '<div class="hint" style="margin-top:6px">⚠︎ 68k Macintosh için kendi Quadra 800 ROM dosyanız gerekir (Ayarlar → Sistem).</div>' : ''}`,
+        ${cfg.os === 'classicmac' && cfg.arch === 'm68k' ? '<div class="hint" style="margin-top:6px">⚠︎ 68k Macintosh için kendi Quadra 800 ROM dosyanız gerekir (Ayarlar → Sistem).</div>' : ''}
+        ${(prof.profiles[cfg.version] || {}).not ? `<div class="hint" style="margin-top:6px" data-notr>ⓘ ${esc(window.t(prof.profiles[cfg.version].not))}</div>` : ''}`,
       () => `<h2>Bellek ve işlemci</h2><div class="hint">Ana makinede ${fmtRam(host.ram || 0)} bellek ve ${host.cpus || '?'} çekirdek var. Önerilen değerler seçili.</div>
         <div class="group"><span class="legend">Bellek (RAM)</span>
           <div class="row"><input type="range" class="ram-zones" id="wRam" min="16" max="${ramMax}" step="16" value="${cfg.ram}" style="flex:1;${ramZones(ramMax)}" aria-label="Bellek (MB):">
@@ -1014,6 +1020,7 @@
   // ================= Başlangıç =================
   async function init() {
     buildAppTitle(); buildMenus(); tickClock(); setInterval(tickClock, 15000);
+    document.addEventListener('rv-plugins-applied', async () => { if (settings) applySettings(); try { prof = await api.profiles(); } catch { /* yoksay */ } }); // eklenti profilleri yeniden başlatmadan gelir
     [host, prof, settings] = await Promise.all([api.hostInfo(), api.profiles(), api.getSettings()]);
     window.RVUI.applyTheme.locale = host.locale;
     applySettings();

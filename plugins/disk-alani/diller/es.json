@@ -1,0 +1,10 @@
+{
+ "Disk Alanı Raporu": "Informe de espacio en disco",
+ "Hangi sanal makinenin diskte ne kadar yer kapladığını grafikle gösterir (anlık görüntüler dahil).": "Muestra con un gráfico cuánto espacio ocupa cada máquina virtual (instantáneas incluidas).",
+ "Hesaplanıyor…": "Calculando…",
+ "Toplam:": "Total:",
+ "sanal makine": "máquinas virtuales",
+ "Sanal makine": "Máquina virtual",
+ "Kapladığı yer": "Espacio ocupado",
+ "Disk satırları: dosyada kaplanan / sanal boyut.": "Líneas de disco: espacio ocupado en el archivo / tamaño virtual."
+}

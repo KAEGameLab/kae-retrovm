@@ -1,0 +1,7 @@
+{
+ "Çalışan Makineler": "Machines en marche",
+ "Eklentiler menüsüne tüm sanal makineleri durumlarıyla gösteren ve tek tıkla başlatıp kapatan küçük bir panel ekler.": "Ajoute au menu Extensions un petit panneau qui liste les machines virtuelles avec leur état et les démarre ou les éteint en un clic.",
+ "Sanal makine": "Machine virtuelle",
+ "Durum": "État",
+ "{n} makine · {r} çalışıyor": "{n} machines · {r} en marche"
+}

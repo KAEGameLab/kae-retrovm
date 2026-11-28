@@ -1,0 +1,10 @@
+{
+ "Disk Alanı Raporu": "تقرير مساحة القرص",
+ "Hangi sanal makinenin diskte ne kadar yer kapladığını grafikle gösterir (anlık görüntüler dahil).": "يعرض برسم بياني المساحة التي يشغلها كل جهاز افتراضي على القرص (بما فيها اللقطات).",
+ "Hesaplanıyor…": "جارٍ الحساب…",
+ "Toplam:": "الإجمالي:",
+ "sanal makine": "أجهزة افتراضية",
+ "Sanal makine": "جهاز افتراضي",
+ "Kapladığı yer": "المساحة المستخدمة",
+ "Disk satırları: dosyada kaplanan / sanal boyut.": "أسطر الأقراص: المساحة المستخدمة في الملف / الحجم الافتراضي."
+}

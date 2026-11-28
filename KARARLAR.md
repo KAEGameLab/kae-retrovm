@@ -127,3 +127,11 @@
 - **Q118:** Hata raporu şimdiki gibi: yerel günlük + onaylı GitHub sorunu.
 - **Q119:** README 10 dilde: İngilizce (README.md, GitHub'da ilk görünen), Türkçe, sonra diğer 8 dil; GitHub açıklaması İngilizce + Türkçe.
 - **Q120:** v1.0.0 olarak yayınlandı (etiket → GitHub Actions → Releases).
+
+## v1.0.0R (Q121–)
+- **Q121:** Görünen sürüm adı **v1.0.0R**, iç sürüm numarası 1.0.1 (otomatik güncelleme 1.0.0 kullananlara gider).
+- **Q122–Q125:** 11 hazır eklenti uygulamayla gelir (internet gerekmez); 5 minik olanı ilk açılışta kurulu gelir (Amber fosfor, Çalışan makineler, Disk alanı raporu, Port listesi, Retro arka planlar), diğer 6'sı mağazanın **Hazır** bölümünde tek tıkla kurulur (Gece mavisi, Pastel, Kum/Bej, Alternatif sistemler, Klasik sistemler, Toplu yedekleme). Hepsinin dil paketi 9 dilde.
+- Alternatif sistemler: ReactOS, Haiku, KolibriOS (tek tıkla indirme; KolibriOS için .7z desteği eklendi), MenuetOS (yalnızca profil; lisansı yeniden dağıtıma izin vermediği için indirme resmî siteden).
+- Klasik sistemler: Windows 2000, Windows 95, OS/2 Warp 4, NeXTSTEP 3.3 (yalnızca donanım ayarları; kurulum medyası kullanıcıdan).
+- Eklenti API'si genişledi: disk bilgisi (vmDiskler), port bilgisi (vmListe → ag.portlar), yeni "yedek" izni (klasorSec, vmYedekle), yeni tür "arkaplan" (yalnızca renk + CSS gradyan; dış resim yok).
+- Düzeltmeler: eklentiyle gelen OS profilleri artık yeniden başlatmadan sihirbazda; SourceForge gibi /download ile biten adreslerde dosya adı doğru.

@@ -748,3 +748,12 @@ Durum çubuğundaki CD veya USB ışığına tıklayarak ilgili menüyü hızlı
 Sağ Ctrl tuşu, VM’e yakalanan klavye ve fareyi bırakır.
 Sanal makineler çalışırken pencereyi kapatırsanız RetroVM saatin yanındaki simgede çalışmaya devam eder.
 Eklenti Mağazası’ndan yeni temalar, işletim sistemi profilleri ve dil paketleri ekleyebilirsiniz.
+Hazır
+Arka planlar
+Arka plan
+Eklentilerden:
+Sanal makineleri seçtiğiniz klasöre yedekleyebilir (dışa aktarma)
+Önce bir yedek klasörü seçin.
+“{a}” çalışıyor; yedeklemeden önce kapatın.
+Arşivde disk görüntüsü bulunamadı
+Arşiv açılamadı: {a}

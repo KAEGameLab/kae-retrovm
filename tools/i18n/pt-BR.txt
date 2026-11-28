@@ -748,3 +748,12 @@ Clique na luz de CD ou USB na barra de status para abrir esse menu rapidamente.
 A tecla Ctrl direita libera o teclado e o mouse capturados pela VM.
 Se fechar a janela com máquinas virtuais em execução, o RetroVM continua no ícone ao lado do relógio.
 Adicione novos temas, perfis de sistema e pacotes de idioma pela Loja de plugins.
+Prontos
+Planos de fundo
+Plano de fundo
+De plugins:
+Pode fazer backup de máquinas virtuais numa pasta que você escolher (exportar)
+Escolha primeiro uma pasta de backup.
+“{a}” está em execução; desligue-a antes do backup.
+Nenhuma imagem de disco encontrada no arquivo
+Não foi possível abrir o arquivo: {a}

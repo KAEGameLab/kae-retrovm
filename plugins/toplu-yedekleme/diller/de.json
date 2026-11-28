@@ -1,0 +1,13 @@
+{
+ "Toplu Yedekleme": "Sammelsicherung",
+ "Seçtiğiniz kapalı sanal makineleri tek seferde .retrovm dosyaları olarak bir klasöre yedekler.": "Sichert die ausgewählten (ausgeschalteten) virtuellen Maschinen in einem Durchgang als .retrovm-Dateien in einen Ordner.",
+ "Yedek klasörü:": "Sicherungsordner:",
+ "Klasör seç…": "Ordner wählen…",
+ "Sanal makine": "Virtuelle Maschine",
+ "Sistem": "System",
+ "Şifreli": "Verschlüsselt",
+ "Önce kapatın": "Zuerst herunterfahren",
+ "Çalışan ve şifreli makineler yedeklenemez. Her makine ayrı bir .retrovm dosyası olur.": "Laufende und verschlüsselte Maschinen können nicht gesichert werden. Jede Maschine wird eine eigene .retrovm-Datei.",
+ "Yedekle": "Sichern",
+ "Hiçbir makine seçilmedi.": "Keine Maschine ausgewählt."
+}

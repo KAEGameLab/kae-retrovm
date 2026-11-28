@@ -16,7 +16,9 @@
     }
     for (const { code, dict } of c.langs) window.RVI18N.addPack(code, dict);
     window.RVUI.applyTheme.pluginThemes = c.themes || [];
+    window.RVUI.applyTheme.pluginBackgrounds = c.backgrounds || [];
     if (window.retrovm && window.retrovm.getSettings) window.RVUI.applyTheme(await window.retrovm.getSettings());
+    document.dispatchEvent(new Event('rv-plugins-applied'));
   }
   if (api && api.onPluginsChanged) api.onPluginsChanged(applyContributions);
   document.addEventListener('DOMContentLoaded', applyContributions);
@@ -92,8 +94,8 @@
   }
 
   // ---------- Eklenti Mağazası (retro katalog) ----------
-  const CATS = [['', 'Tümü'], ['tema', 'Temalar'], ['profil', 'İşletim sistemleri'], ['arac', 'Araçlar'], ['dil', 'Diller'], ['duzeltme', 'Düzeltmeler'], ['yuklu', 'Yüklü']];
-  const TYPE_NAMES = { tema: 'Tema', profil: 'İşletim sistemi', arac: 'Araç', dil: 'Dil', duzeltme: 'Düzeltme' };
+  const CATS = [['', 'Tümü'], ['hazir', 'Hazır'], ['tema', 'Temalar'], ['profil', 'İşletim sistemleri'], ['arac', 'Araçlar'], ['dil', 'Diller'], ['duzeltme', 'Düzeltmeler'], ['arkaplan', 'Arka planlar'], ['yuklu', 'Yüklü']];
+  const TYPE_NAMES = { tema: 'Tema', profil: 'İşletim sistemi', arac: 'Araç', dil: 'Dil', duzeltme: 'Düzeltme', arkaplan: 'Arka plan' };
   async function openStore() {
     const { h, makeWindow, $, $$, esc, dialog } = ui();
     const body = h(`<div style="display:flex;flex-direction:column;flex:1;min-height:0">
@@ -106,7 +108,7 @@
         <button class="btn" data-a="file">Dosyadan kur…</button><button class="btn" data-a="refresh">Yenile</button><span class="grow" style="flex:1"></span>
         <button class="btn" data-a="dev">Eklenti nasıl yapılır?</button></div></div>`);
     const win = makeWindow({ id: 'store', title: 'Eklenti Mağazası', x: 120, y: 50, w: 760, hgt: 480, body });
-    let cat = ''; let items = []; let installed = [];
+    let cat = 'hazir'; let items = []; let installed = []; let bundled = [];
     const list = $('.st-list', win);
     const render = () => {
       $$('.st-cats .help-item', win).forEach((c) => c.classList.toggle('selected', c.dataset.cat === cat));
@@ -115,14 +117,19 @@
       let rows;
       if (cat === 'yuklu') {
         rows = installed.map((p) => ({ installed: p, ad: p.ad, yazar: p.yazar, aciklama: p.aciklama, tur: (p.turler || [])[0] || 'arac', yildiz: null }));
-      } else rows = items.filter((it) => !cat || it.tur === cat).map((it) => ({ ...it, installed: isInst(it) }));
+      } else {
+        // Hazır eklentiler (uygulamayla gelir, internet gerekmez) + GitHub mağazası
+        const hz = bundled.map((b) => ({ hazir: b.path, ad: b.manifest.ad, yazar: b.manifest.yazar, aciklama: b.manifest.aciklama, tur: (b.manifest.turler || [])[0] || 'arac', yildiz: null, installed: installed.find((p) => p.id === b.manifest.id) }));
+        const gh = items.filter((it) => !bundled.some((b) => it.repo && it.repo.toLowerCase().endsWith('/' + b.manifest.id.split('.').pop()))).map((it) => ({ ...it, installed: isInst(it) }));
+        rows = cat === 'hazir' ? hz : [...hz, ...gh].filter((it) => !cat || it.tur === cat);
+      }
       rows = rows.filter((r) => !q || `${r.ad} ${r.yazar} ${r.aciklama}`.toLocaleLowerCase().includes(q));
       list.innerHTML = '';
       if (!rows.length) list.appendChild(h(`<div class="hint" style="padding:20px;text-align:center">${cat === 'yuklu' ? 'Henüz eklenti kurulmadı.' : 'Bu bölümde eklenti yok. Kendi eklentinizi yayınlamak için “Eklenti nasıl yapılır?” düğmesine bakın.'}</div>`));
       for (const r of rows) {
         const el = h(`<div class="os-row" style="align-items:flex-start;padding:8px">
           <span class="os-ic">${I().folderIcon(r.tur === 'tema' ? '#f2b55a' : r.tur === 'dil' ? '#6fdc8c' : r.tur === 'profil' ? '#9ab6ff' : r.tur === 'duzeltme' ? '#e98aa5' : '#c8c8c8')}</span>
-          <span class="os-tx"><b>${esc(r.ad)}</b><span class="hint"><span>${esc(TYPE_NAMES[r.tur] || '')}</span> · <span data-notr>${esc(r.yazar || '')}</span>${r.yildiz !== null && r.yildiz !== undefined ? ` · ★ ${r.yildiz}` : ''}${r.installed ? ` · <span>${esc(r.installed.enabled ? 'Kurulu' : 'Kapalı')}</span>` : ''}</span>
+          <span class="os-tx"><b>${esc(r.ad)}</b><span class="hint"><span>${esc(TYPE_NAMES[r.tur] || '')}</span> · <span data-notr>${esc(r.yazar || '')}</span>${r.yildiz !== null && r.yildiz !== undefined ? ` · ★ ${r.yildiz}` : ''}${r.hazir ? ' · <span>Hazır</span>' : ''}${r.installed ? ` · <span>${esc(r.installed.enabled ? 'Kurulu' : 'Kapalı')}</span>` : ''}</span>
             <span class="hint" style="margin-top:3px">${esc(r.aciklama || '')}</span></span>
           <span style="display:flex;flex-direction:column;gap:4px"></span></div>`);
         const btns = el.lastElementChild;
@@ -133,6 +140,8 @@
             const c = await dialog({ title: `“${r.installed.ad}” kaldırılsın mı?`, buttons: [{ label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Kaldır', value: 'yes', default: true }] });
             if (c.button === 'yes') { await api.pluginUninstall(r.installed.id); await refresh(false); }
           });
+        } else if (r.hazir) {
+          add('Kur', async () => { await installFile(r.hazir, 'hazir'); await refresh(false); });
         } else if (r.repo) {
           add('Kur', async (e) => {
             e.target.disabled = true; e.target.textContent = 'İndiriliyor…';
@@ -146,6 +155,7 @@
     };
     async function refresh(force) {
       installed = await api.pluginList();
+      try { bundled = api.pluginBundled ? await api.pluginBundled() : []; } catch { bundled = []; }
       try { if (force || !items.length) items = await api.storeList(force); $('.st-status', win).textContent = `${items.length} eklenti · GitHub “retrovm-eklenti”`; }
       catch (e) { $('.st-status', win).textContent = e.message; }
       render();

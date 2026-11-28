@@ -1,0 +1,10 @@
+{
+ "Disk Alanı Raporu": "Schijfruimterapport",
+ "Hangi sanal makinenin diskte ne kadar yer kapladığını grafikle gösterir (anlık görüntüler dahil).": "Toont met een grafiek hoeveel schijfruimte elke virtuele machine inneemt (momentopnamen inbegrepen).",
+ "Hesaplanıyor…": "Berekenen…",
+ "Toplam:": "Totaal:",
+ "sanal makine": "virtuele machines",
+ "Sanal makine": "Virtuele machine",
+ "Kapladığı yer": "Gebruikte ruimte",
+ "Disk satırları: dosyada kaplanan / sanal boyut.": "Schijfregels: gebruikte ruimte in het bestand / virtuele grootte."
+}

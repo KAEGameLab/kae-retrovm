@@ -1,0 +1,10 @@
+{
+ "Disk Alanı Raporu": "Disk Space Report",
+ "Hangi sanal makinenin diskte ne kadar yer kapladığını grafikle gösterir (anlık görüntüler dahil).": "Shows with a chart how much disk space each virtual machine takes (snapshots included).",
+ "Hesaplanıyor…": "Calculating…",
+ "Toplam:": "Total:",
+ "sanal makine": "virtual machines",
+ "Sanal makine": "Virtual machine",
+ "Kapladığı yer": "Space used",
+ "Disk satırları: dosyada kaplanan / sanal boyut.": "Disk lines: space used in the file / virtual size."
+}

@@ -23,8 +23,9 @@ const PERMS = {
   ag: 'İnternete bağlanabilir',
   indirme: 'İşletim sistemi indirme kataloğuna yeni adresler ekleyebilir',
   bildirim: 'Bildirim penceresi gösterebilir',
+  yedek: 'Sanal makineleri seçtiğiniz klasöre yedekleyebilir (dışa aktarma)',
 };
-const TYPES = ['tema', 'profil', 'arac', 'dil', 'duzeltme'];
+const TYPES = ['tema', 'profil', 'arac', 'dil', 'duzeltme', 'arkaplan'];
 const ARCHES = ['x86_64', 'i386', 'aarch64', 'riscv64', 'ppc', 'm68k'];
 const MAX_PKG = 50 * 1024 * 1024;
 
@@ -101,9 +102,10 @@ class PluginManager {
 
   /** Arayüze verilen katkılar: CSS, dil paketleri */
   contributions() {
-    const out = { css: [], langs: [], themes: [] };
+    const out = { css: [], langs: [], themes: [], backgrounds: [] };
     for (const p of this.enabled()) {
       try { if (p.tema) out.css.push({ id: p.id, css: this.read(p, p.tema) }); } catch { /* bozuk dosya: yoksay */ }
+      if (p.arkaplanlar) { try { (JSON.parse(this.read(p, p.arkaplanlar)) || []).slice(0, 40).forEach((b, i) => { const v = sanitizeBackground(b); if (v) out.backgrounds.push({ key: `${p.id}#${i}`, ...v }); }); } catch { /* yoksay */ } }
       if (p.temaAdi) out.themes.push({ id: `eklenti-${p.id.replace(/[^a-z0-9-]/g, '-')}`, name: p.temaAdi, koyu: !!p.temaKoyu });
       for (const [code, rel] of Object.entries(p.diller || {})) {
         try { const d = JSON.parse(this.read(p, rel)); if (d && typeof d === 'object') out.langs.push({ id: p.id, code, dict: sanitizeDict(d) }); } catch { /* yoksay */ }
@@ -131,7 +133,7 @@ class PluginManager {
       try {
         for (const e of JSON.parse(this.read(p, p.indirmeler)) || []) {
           if (!e || typeof e.url !== 'string' || !/^https:\/\//.test(e.url)) continue;
-          out.push({ id: `${p.id}:${String(e.id || e.name).slice(0, 40)}`, name: String(e.name || '').slice(0, 60), desc: `${String(e.desc || '').slice(0, 80)} · ${p.ad}`, profile: String(e.profile || 'Diğer / Bilinmeyen'), sizeGB: +e.sizeGB || 1, steps: [], url: e.url, zipIso: e.zipIso ? /\.iso$/i : undefined, eklenti: p.id });
+          out.push({ id: `${p.id}:${String(e.id || e.name).slice(0, 40)}`, name: String(e.name || '').slice(0, 60), desc: `${String(e.desc || '').slice(0, 80)} · ${p.ad}`, profile: String(e.profile || 'Diğer / Bilinmeyen'), sizeGB: +e.sizeGB || 1, steps: [], url: e.url, zipIso: e.zipIso ? /\.iso$/i : undefined, arsiv: ['zip', '7z'].includes(e.arsiv) ? e.arsiv : (e.zipIso ? 'zip' : null), icerik: e.icerik === 'img' ? /\.img$/i : /\.iso$/i, eklenti: p.id });
         }
       } catch { /* yoksay */ }
     }
@@ -148,10 +150,19 @@ function validateManifest(m) {
     aciklama: String(m.aciklama || '').slice(0, 300), turler: (Array.isArray(m.turler) ? m.turler : []).filter((t) => TYPES.includes(t)),
     izinler: (Array.isArray(m.izinler) ? m.izinler : []).filter((p) => PERMS[p]), site: typeof m.site === 'string' && /^https:\/\//.test(m.site) ? m.site : null,
   };
-  for (const k of ['tema', 'profiller', 'indirmeler', 'kod']) if (typeof m[k] === 'string') clean[k] = m[k];
+  for (const k of ['tema', 'profiller', 'indirmeler', 'kod', 'arkaplanlar']) if (typeof m[k] === 'string') clean[k] = m[k];
   if (typeof m.temaAdi === 'string') { clean.temaAdi = m.temaAdi.slice(0, 40); clean.temaKoyu = !!m.temaKoyu; }
   if (m.diller && typeof m.diller === 'object') clean.diller = Object.fromEntries(Object.entries(m.diller).filter(([c, f]) => /^[a-z]{2}(-[A-Z]{2})?$/.test(c) && typeof f === 'string'));
   return clean;
+}
+/** Arka plan: yalnızca renk + CSS gradyan deseni (url() yok; dışarıdan resim yüklenemez) */
+function sanitizeBackground(b) {
+  if (!b || typeof b !== 'object' || typeof b.ad !== 'string') return null;
+  const renk = /^#[0-9a-f]{6}$/i.test(b.renk || '') ? b.renk : '#5f6b9c';
+  const desen = typeof b.desen === 'string' && b.desen.length < 1500 && !/url\s*\(|expression|[;{}<>@\\]/i.test(b.desen)
+    && /^\s*(repeating-)?(linear|radial|conic)-gradient\(/.test(b.desen) ? b.desen : '';
+  const boyut = typeof b.boyut === 'string' && /^(\d{1,3}px\s+\d{1,3}px|auto|cover)(\s*,\s*(\d{1,3}px\s+\d{1,3}px|auto|cover)){0,5}$/.test(b.boyut.trim()) ? b.boyut.trim() : 'auto';
+  return { ad: b.ad.slice(0, 40), renk, desen, boyut };
 }
 function sanitizeDict(d) { return Object.fromEntries(Object.entries(d).filter(([k, v]) => typeof k === 'string' && typeof v === 'string' && k.length < 2000 && v.length < 4000)); }
 function sanitizeProfile(p) {
@@ -166,6 +177,9 @@ function sanitizeProfile(p) {
     audio: ['none', 'hda', 'ac97', 'sb16'].includes(p.audio) ? p.audio : 'none',
     nic: ['virtio', 'e1000', 'e1000e', 'rtl8139', 'ne2k_pci', 'pcnet', 'vmxnet3', 'none'].includes(p.nic) ? p.nic : 'e1000',
     diskBus: ['ide', 'sata', 'virtio', 'nvme', 'scsi'].includes(p.diskBus) ? p.diskBus : 'sata',
+    ...(['486', 'pentium', 'pentium2', 'pentium3', 'qemu32', 'qemu64', 'max', 'Penryn', 'cortex-a72'].includes(p.cpuModel) ? { cpuModel: p.cpuModel } : {}),
+    ...(p.floppy === true ? { floppy: true } : {}),
+    ...(typeof p.not === 'string' ? { not: p.not.slice(0, 300) } : {}),
   };
 }
 
@@ -176,7 +190,7 @@ async function storeList(force = false) {
   const r = await fetch('https://api.github.com/search/repositories?q=topic:retrovm-eklenti&sort=stars&order=desc&per_page=60', { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'RetroVM' } });
   if (!r.ok) throw new Error(r.status === 403 ? 'GitHub istek sınırına ulaşıldı; birkaç dakika sonra tekrar deneyin.' : `Mağaza yüklenemedi (HTTP ${r.status}).`);
   const data = await r.json();
-  const typeOf = (topics) => { const t = topics.find((x) => /^retrovm-(tema|profil|arac|dil|duzeltme)$/.test(x)); return t ? t.slice(8) : 'arac'; };
+  const typeOf = (topics) => { const t = topics.find((x) => /^retrovm-(tema|profil|arac|dil|duzeltme|arkaplan)$/.test(x)); return t ? t.slice(8) : 'arac'; };
   const items = (data.items || []).map((it) => ({
     repo: it.full_name, ad: it.name, yazar: it.owner && it.owner.login, aciklama: it.description || '', yildiz: it.stargazers_count || 0,
     tur: typeOf(it.topics || []), site: it.html_url, guncelleme: it.pushed_at,
@@ -201,4 +215,4 @@ async function storeDownload(repo, destDir) {
   return file;
 }
 
-module.exports = { PluginManager, PERMS, TYPES, validateManifest, sanitizeProfile, storeList, storeDownload };
+module.exports = { PluginManager, PERMS, TYPES, validateManifest, sanitizeProfile, sanitizeBackground, storeList, storeDownload };
