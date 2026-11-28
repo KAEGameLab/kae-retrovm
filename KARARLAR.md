@@ -54,3 +54,7 @@
 | 50 | Paylaşım | RetroVM WebDAV sunucusu (misafirde \\10.0.2.100\DavWWWRoot) |
 | 51 | Misafir eklentileri | Eklenti ISO'su (VirtIO + SPICE + kurulum betikleri) |
 | 52 | OS indirme | Evet, ücretsiz OS'lar (Ubuntu, Debian, Fedora, Alpine, FreeBSD, Tiny Core, FreeDOS) |
+| 53 | Repo | github.com/KAEGameLab/kae-retrovm açıldı |
+| 54 | İlk açılış | Hiç VM yoksa sihirbaz doğrudan açılsın |
+| 55 | Güncelleme | Otomatik, GitHub Releases üzerinden |
+| 56 | Kısayollar | Menülerde Ctrl gösterilsin |

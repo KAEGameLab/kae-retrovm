@@ -9,8 +9,8 @@
     "test": "node --test test/*.test.js",
     "dist": "electron-builder --win"
   },
-  "author": "",
-  "license": "MIT",
+  "author": "KAE Labs",
+  "license": "GPL-2.0-only",
   "dependencies": {
     "@novnc/novnc": "^1.5.0",
     "adm-zip": "^0.5.16"
