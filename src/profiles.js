@@ -55,6 +55,14 @@ const PROFILES = {
   'Diğer / Bilinmeyen': { os: 'other', arch: 'x86_64', machine: 'pc', ram: 256, cpus: 1, disk: 1, firmware: 'bios', vga: 'std', audio: 'none', nic: 'e1000', diskBus: 'ide', serial: true },
 };
 
+// Eklentilerden gelen ek profiller (eklenti kaldırılınca temizlenir)
+let extraKeys = [];
+function setExtraProfiles(extra) {
+  for (const k of extraKeys) delete PROFILES[k];
+  extraKeys = Object.keys(extra).filter((k) => !(k in PROFILES));
+  for (const k of extraKeys) PROFILES[k] = extra[k];
+}
+
 function versionsFor(os) {
   return Object.entries(PROFILES).filter(([, p]) => p.os === os).map(([name]) => name);
 }
@@ -73,4 +81,4 @@ function defaultsFor(version) {
   };
 }
 
-module.exports = { OS_FAMILIES, PROFILES, versionsFor, defaultsFor };
+module.exports = { OS_FAMILIES, PROFILES, versionsFor, defaultsFor, setExtraProfiles };

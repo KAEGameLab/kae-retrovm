@@ -1,0 +1,12 @@
+{
+  "id": "kaelabs.amber-fosfor",
+  "ad": "Amber Fosfor Teması",
+  "surum": "1.0.0",
+  "yazar": "KAE Labs",
+  "aciklama": "1980'lerin amber renkli monitörleri gibi turuncu-siyah bir tema. Örnek tema eklentisi.",
+  "turler": ["tema"],
+  "izinler": [],
+  "tema": "tema.css",
+  "temaAdi": "Amber fosfor",
+  "temaKoyu": true
+}

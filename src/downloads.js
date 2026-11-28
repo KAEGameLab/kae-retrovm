@@ -36,6 +36,7 @@ const matches = (html, re) => uniq([...html.matchAll(new RegExp(re.source, 'g'))
 
 /** Katalog öğesi için gerçek indirme adresini bul */
 async function resolve(entry) {
+  if (entry.url) return entry.url; // eklentilerden gelen doğrudan adresler
   for (const st of entry.steps) {
     const { html, base } = await listing(st.dir);
     if (!st.sub) {

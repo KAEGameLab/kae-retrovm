@@ -29,6 +29,7 @@
   function makeWindow({ id, title, x, y, w, hgt, body, onClose, parent }) {
     const existing = id && document.getElementById(id);
     if (existing) { focusWin(existing); return existing; }
+    if (document.documentElement.dir === 'rtl') x = Math.max(8, (($('#desktop') || document.body).clientWidth || innerWidth) - x - w); // sağdan sola düzende aynala
     const win = h(`<div class="window" ${id ? `id="${id}"` : ''} style="left:${x}px;top:${y}px;width:${w}px;${hgt ? `height:${hgt}px;` : ''}">${titlebarHtml(title)}</div>`);
     win.appendChild(body);
     (parent || $('#desktop')).appendChild(win);
@@ -98,15 +99,26 @@
     return { show };
   }
 
+  // Arayüzdeki beklenmedik hatalar yerel günlüğe yazılır
+  addEventListener('error', (e) => { if (window.retrovm && window.retrovm.logError) window.retrovm.logError(String(e.message), e.error && e.error.stack); });
+  addEventListener('unhandledrejection', (e) => { if (window.retrovm && window.retrovm.logError) window.retrovm.logError(String(e.reason && e.reason.message || e.reason), e.reason && e.reason.stack); });
+
   /** Tema, vurgu rengi, yazı tipi ve sesler — ana pencere ve VM pencereleri ortak kullanır */
-  const THEMES = ['platinum', 'dark', 'phosphor'];
+  const THEMES = ['platinum', 'dark', 'phosphor', 'contrast'];
   function applyTheme(s = {}) {
     const b = document.body;
-    THEMES.forEach((t) => b.classList.toggle('theme-' + t, (s.theme || 'platinum') === t));
+    [...b.classList].filter((c) => c.startsWith('theme-')).forEach((c) => b.classList.remove(c));
+    b.classList.add('theme-' + (s.theme || 'platinum'));
+    const pt = (applyTheme.pluginThemes || []).find((x) => x.id === s.theme);
+    if (pt && pt.koyu) b.classList.add('theme-vars');
     b.classList.toggle('font-system', s.font === 'system');
     if (s.accent) { b.style.setProperty('--accent', s.accent); b.style.setProperty('--sel', s.accent); }
     else { b.style.removeProperty('--accent'); b.style.removeProperty('--sel'); }
     if (window.RVSound) RVSound.setEnabled(s.sounds !== false);
+    if (window.retrovm && window.retrovm.setZoom) window.retrovm.setZoom(s.uiScale || 1);
+    b.classList.toggle('balloons-on', !!s.balloons);
+    b.classList.toggle('kbd-focus', true);
+    if (window.RVI18N && (s.lang || 'auto') !== applyTheme._lang) { applyTheme._lang = s.lang || 'auto'; RVI18N.setLang(s.lang || 'auto', applyTheme.locale); }
   }
 
   window.RVUI = { $, $$, h, esc, fmtRam, titlebarHtml, makeWindow, focusWin, dragBy, dialog, tabs, applyTheme, THEMES };

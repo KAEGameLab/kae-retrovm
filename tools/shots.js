@@ -105,6 +105,28 @@ module.exports = async function shots(app, ctx) {
     await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openWizard(2).then(w => { const c = w.querySelector('#wEnc'); c.checked = true; c.dispatchEvent(new Event('change',{bubbles:true})); w.querySelector('#wPw').value='parola123'; w.querySelector('#wPw2').value='parola123'; }); 0`);
     await sleep(1000); await shot(main, '30-sihirbaz-sifreleme.png');
   }
+  if (plan.includes('plugins')) {
+    main.focus();
+    const dist = path.join(__dirname, '..', 'dist', 'eklentiler');
+    const okDialog = `(document.querySelector('.modal-backdrop [data-v=ok]')||{click(){}}).click(); 0`;
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openManager(); window.RVPlugins.installFile(${JSON.stringify(path.join(dist, 'kaelabs.calisan-makineler-1.0.0.rvplugin'))}); 0`);
+    await sleep(1200); await shot(main, '31-eklenti-izin.png');
+    await js(main, okDialog); await sleep(1500); await js(main, okDialog); await sleep(300);
+    await js(main, `window.RVPlugins.installFile(${JSON.stringify(path.join(dist, 'kaelabs.amber-fosfor-1.0.0.rvplugin'))}); 0`);
+    await sleep(800); await js(main, okDialog); await sleep(1500); await js(main, okDialog); await sleep(300);
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openStore(); 0`); await sleep(4000);
+    await shot(main, '33-magaza.png');
+    await js(main, `document.querySelector('#store [data-cat=yuklu]').click(); 0`); await sleep(800);
+    await shot(main, '32-magaza-yuklu.png');
+    await sleep(2500); // eklenti korumalı alanda başlasın
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openManager(); window.retrovm.pluginMenus().then(ms => { const m = ms.find(x => x.pluginId === 'kaelabs.calisan-makineler'); if (m) window.retrovm.pluginCommand(m.pluginId, m.cmdId); }); 0`);
+    await sleep(2500); await shot(main, '34-eklenti-paneli.png');
+    await js(main, `document.querySelector('[data-menu=eklentiler]').dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); 0`); await sleep(500);
+    await shot(main, '34b-eklentiler-menusu.png');
+    await js(main, `document.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); window.retrovm.setSettings({ theme: 'eklenti-kaelabs-amber-fosfor' }).then(() => { document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openManager(); __rv.openWizard(0); }); 0`);
+    await sleep(1800); await shot(main, '35-amber-tema.png');
+    await js(main, `window.retrovm.setSettings({ theme: 'platinum' }); 0`); await sleep(300);
+  }
   if (plan.includes('themes')) {
     main.focus();
     for (const [theme, accent, file] of [['dark', '', '21-tema-karanlik.png'], ['phosphor', '', '22-tema-fosfor.png'], ['platinum', '#7a3fb0', '23-tema-vurgu-mor.png']]) {

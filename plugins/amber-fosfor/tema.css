@@ -1,0 +1,11 @@
+/* Amber Fosfor — yalnızca değişkenleri tanımlamak yeterli; RetroVM koyu tema kurallarını uygular */
+body.theme-eklenti-kaelabs-amber-fosfor {
+  --plat-bg: #120a00; --plat-light: #2a1800; --plat-mid: #1c1000; --plat-dark: #a35c00; --plat-darker: #ffb000; --ink: #ffb000; --accent: #a35c00; --sel: #a35c00; --accent-hi: #3a2200;
+  --t-panel: #120a00; --t-content: #070400; --t-ink: #ffb000; --t-dim: #c98a00; --t-line: #d48a00; --t-field: #070400;
+  --t-btn: linear-gradient(#2a1800, #120a00); --t-bar: linear-gradient(#211300, #120a00); --t-hi: #3a2200;
+  --t-stripes: repeating-linear-gradient(#d48a00 0 1px, transparent 1px 3px); --t-side: #0c0700; --t-glow: 0 0 3px rgba(255, 176, 0, .55);
+}
+body.theme-eklenti-kaelabs-amber-fosfor #desktop { background: #000 repeating-linear-gradient(rgba(255,176,0,.05) 0 1px, transparent 1px 3px) !important; }
+body.theme-eklenti-kaelabs-amber-fosfor :is(.vm-icon svg, .desk-icon svg, .os-pick svg) { filter: grayscale(1) sepia(1) saturate(5) brightness(.95); }
+body.theme-eklenti-kaelabs-amber-fosfor .desk-icon .label { color: #ffb000; text-shadow: 0 0 3px rgba(255,176,0,.6); }
+body.theme-eklenti-kaelabs-amber-fosfor :is(.vm-icon.selected .label, .desk-icon.selected .label, .wizard .side .step.current) { background: #ffb000; color: #120a00; text-shadow: none; }

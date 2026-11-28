@@ -1,0 +1,11 @@
+{
+  "id": "kaelabs.calisan-makineler",
+  "ad": "Çalışan Makineler",
+  "surum": "1.0.0",
+  "yazar": "KAE Labs",
+  "aciklama": "Eklentiler menüsüne tüm sanal makineleri durumlarıyla gösteren ve tek tıkla başlatıp kapatan bir panel ekler. Örnek araç eklentisi.",
+  "turler": ["arac"],
+  "izinler": ["vm-oku", "vm-kontrol", "bildirim"],
+  "kod": "main.js",
+  "diller": { "en": "diller/en.json" }
+}

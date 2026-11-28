@@ -1,0 +1,111 @@
+// Kod içeren eklentileri korumalı alanda çalıştırır.
+// Her eklenti: görünmez, sandbox'lı, Node erişimsiz bir BrowserWindow + kendi oturumu (çerez/depolama paylaşmaz).
+// Ağ erişimi yalnızca "ag" izni varsa açılır; dosya erişimi yalnızca eklentinin kendi klasörüyle sınırlıdır.
+'use strict';
+const { BrowserWindow, session, ipcMain, app } = require('electron');
+const fs = require('fs');
+const path = require('path');
+const { pathToFileURL, fileURLToPath } = require('url');
+
+class PluginHost {
+  /** ctx: { manager, store, runner, openVmWindow, broadcast, settingsDir } */
+  constructor(ctx) {
+    this.ctx = ctx;
+    this.wins = new Map(); // pluginId → BrowserWindow
+    this.byWc = new Map(); // webContents.id → pluginId
+    this.menus = []; // { pluginId, cmdId, label }
+    this.panels = new Map(); // panelId → pluginId
+    this._ipc();
+  }
+
+  startAll() { for (const p of this.ctx.manager.enabled()) if (p.kod) this.start(p); }
+  restart(id) { this.stop(id); const p = this.ctx.manager.get(id); if (p && p.enabled && p.kod) this.start(p); this._menusChanged(); }
+  stopAll() { for (const id of [...this.wins.keys()]) this.stop(id); }
+  stop(id) {
+    const w = this.wins.get(id);
+    if (w && !w.isDestroyed()) { this.byWc.delete(w.webContents.id); w.destroy(); }
+    this.wins.delete(id);
+    this.menus = this.menus.filter((m) => m.pluginId !== id);
+    for (const [pid, owner] of this.panels) if (owner === id) this.panels.delete(pid);
+  }
+
+  start(p) {
+    const { manager } = this.ctx;
+    const ses = session.fromPartition(`eklenti:${p.id}`); // bellek içi, diğer eklentilerden ve uygulamadan ayrı
+    const dir = p.dir + path.sep;
+    ses.setPermissionRequestHandler((wc, perm, cb) => cb(false)); // kamera, mikrofon, konum… hepsi kapalı
+    ses.webRequest.onBeforeRequest((d, cb) => {
+      const u = d.url;
+      if (u.startsWith('file:')) { try { return cb({ cancel: !fileURLToPath(u).startsWith(dir) }); } catch { return cb({ cancel: true }); } }
+      if (/^https?:/.test(u)) return cb({ cancel: !manager.has(p.id, 'ag') });
+      if (u.startsWith('data:') || u.startsWith('devtools:')) return cb({});
+      cb({ cancel: true });
+    });
+    // Eklentinin kodunu yükleyen küçük sayfa (eklenti klasörüne yazılır)
+    const html = path.join(p.dir, '_retrovm.html');
+    const connect = manager.has(p.id, 'ag') ? 'https:' : "'none'";
+    fs.writeFileSync(html, `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src file:; connect-src ${connect}; img-src data:"><script src="${encodeURI(p.kod)}"></script>`);
+    const w = new BrowserWindow({
+      show: false, width: 200, height: 100,
+      webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, webSecurity: true, session: ses, preload: path.join(__dirname, 'plugin-preload.js'), devTools: !app.isPackaged, spellcheck: false },
+    });
+    w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+    w.webContents.on('will-navigate', (e) => e.preventDefault());
+    this.byWc.set(w.webContents.id, p.id);
+    this.wins.set(p.id, w);
+    w.webContents.on('console-message', (e, level, msg) => { if (level >= 2 && this.ctx.log) this.ctx.log('eklenti', `${p.id}: ${msg}`); });
+    w.loadURL(pathToFileURL(html).href);
+  }
+
+  /** Arayüzden: menü komutuna tıklandı */
+  command(pluginId, cmdId) { this._send(pluginId, 'komut', { id: cmdId }); }
+  /** Arayüzden: panelde [data-komut] öğesine tıklandı */
+  panelEvent(panelId, data) { const id = this.panels.get(panelId); if (id) this._send(id, 'panel', { panel: panelId, ...data }); }
+  _send(pluginId, type, payload) { const w = this.wins.get(pluginId); if (w && !w.isDestroyed()) w.webContents.send('eklenti:olay', type, payload); }
+  _menusChanged() { this.ctx.broadcast('plugins:menus', this.menus.map(({ pluginId, cmdId, label }) => ({ pluginId, cmdId, label }))); }
+
+  _ipc() {
+    const { manager } = this.ctx;
+    // Eklentiden gelen her çağrı: gönderen pencereden eklenti kimliği bulunur, izin kontrol edilir
+    const h = (ch, perm, fn) => ipcMain.handle(ch, async (e, ...args) => {
+      const id = this.byWc.get(e.sender.id);
+      if (!id) throw new Error('Bilinmeyen eklenti');
+      if (perm && !manager.has(id, perm)) throw new Error(`Bu işlem için “${perm}” izni gerekli.`);
+      return fn(id, ...args);
+    });
+    const vmView = (v) => ({ id: v.id, ad: v.name, sistem: v.version, os: v.os, mimari: v.arch, ram: v.ram, cpu: v.cpus, durum: this.ctx.runner.isRunning(v.id) ? 'running' : v.savedState ? 'saved' : 'off' });
+
+    h('eklenti:menu', null, (id, label) => {
+      const cmdId = `${id}#${this.menus.filter((m) => m.pluginId === id).length + 1}`;
+      this.menus.push({ pluginId: id, cmdId, label: String(label).slice(0, 60) });
+      this._menusChanged();
+      return cmdId;
+    });
+    h('eklenti:bildirim', 'bildirim', (id, title, text) => { this.ctx.broadcast('app:notice', { title: String(title).slice(0, 80), text: String(text || '').slice(0, 600) }); return true; });
+    h('eklenti:vmListe', 'vm-oku', () => this.ctx.store.list().map(vmView));
+    h('eklenti:vm', 'vm-kontrol', async (id, action, vmId) => {
+      const vm = this.ctx.store.get(vmId); if (!vm) throw new Error('Sanal makine bulunamadı');
+      const r = this.ctx.runner;
+      if (action === 'baslat') return this.ctx.openVmWindow(vmId);
+      if (action === 'kapat') return r.acpiShutdown(vmId);
+      if (action === 'duraklat') return r.pause(vmId);
+      if (action === 'devam') return r.resume(vmId);
+      throw new Error('Bilinmeyen işlem');
+    });
+    h('eklenti:panel', null, (id, panelId, html, opts) => {
+      const pid = `${id}:${String(panelId).slice(0, 40)}`;
+      this.panels.set(pid, id);
+      const p = manager.get(id);
+      this.ctx.broadcast('plugins:panel', { panelId: pid, pluginId: id, pluginName: p ? p.ad : id, html: String(html).slice(0, 200000), baslik: String((opts && opts.baslik) || (p && p.ad) || id).slice(0, 60), genislik: +(opts && opts.genislik) || 380, yukseklik: +(opts && opts.yukseklik) || 0 });
+      return pid;
+    });
+    const settingsFile = (id) => path.join(this.ctx.settingsDir, `${id}.json`);
+    h('eklenti:ayarOku', null, (id) => { try { return JSON.parse(fs.readFileSync(settingsFile(id), 'utf8')); } catch { return {}; } });
+    h('eklenti:ayarYaz', null, (id, obj) => {
+      const s = JSON.stringify(obj || {}); if (s.length > 256 * 1024) throw new Error('Ayarlar çok büyük (en fazla 256 KB).');
+      fs.mkdirSync(this.ctx.settingsDir, { recursive: true }); fs.writeFileSync(settingsFile(id), s); return true;
+    });
+  }
+}
+
+module.exports = { PluginHost };

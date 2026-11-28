@@ -1,6 +1,6 @@
 // Renderer'a güvenli API köprüsü (contextIsolation açık)
 'use strict';
-const { contextBridge, ipcRenderer } = require('electron');
+const { contextBridge, ipcRenderer, webFrame } = require('electron');
 
 async function call(ch, ...args) {
   const r = await ipcRenderer.invoke(ch, ...args);
@@ -59,9 +59,29 @@ contextBridge.exposeInMainWorld('retrovm', {
   pickFile: (kind) => call('dialog:open', kind),
   openHelp: (topic) => call('shell:help', topic),
   win: (action) => ipcRenderer.send('win', action),
+  setZoom: (f) => webFrame.setZoomFactor(Math.min(2, Math.max(0.75, +f || 1))),
   quit: (mode) => call('app:quit', mode),
   onConfirmQuit: on('app:confirmQuit'),
   onRequestClose: on('vm:requestClose'),
+  pluginList: () => call('plugins:list'),
+  pluginContrib: () => call('plugins:contrib'),
+  pluginMenus: () => call('plugins:menus'),
+  pluginInspect: (file) => call('plugins:inspect', file),
+  pluginInstall: (file, approved, source) => call('plugins:install', file, approved, source),
+  pluginUninstall: (id) => call('plugins:uninstall', id),
+  pluginToggle: (id, on) => call('plugins:toggle', id, on),
+  pluginCommand: (pluginId, cmdId) => call('plugins:command', pluginId, cmdId),
+  pluginPanelEvent: (panelId, data) => call('plugins:panelEvent', panelId, data),
+  storeList: (force) => call('store:list', force),
+  storeDownload: (repo) => call('store:download', repo),
+  openExternal: (url) => call('shell:open', url),
+  onPluginsChanged: on('plugins:changed'),
+  onPluginMenus: on('plugins:menus'),
+  onPluginPanel: on('plugins:panel'),
+  logError: (msg, stack) => ipcRenderer.send('log:renderer', msg, stack),
+  logInfo: () => call('log:info'),
+  reportIssue: (title) => call('log:report', title),
+  showLog: () => call('log:show'),
   onState: on('vm:state'),
   onChanged: on('vm:changed'),
   onThumb: on('vm:thumb'),

@@ -335,27 +335,27 @@ body.theme-phosphor {
 body.theme-phosphor { --sel: #1d7a35; }
 body.theme-phosphor #desktop { background-color: #000 !important; background-image: repeating-linear-gradient(rgba(61,255,110,.05) 0 1px, transparent 1px 3px) !important; background-size: auto !important; }
 
-:is(body.theme-dark, body.theme-phosphor) { color: var(--t-ink); text-shadow: var(--t-glow); }
-:is(body.theme-dark, body.theme-phosphor) :is(#menubar, .vm-toolbar, .vm-status, .window .infobar) { background: var(--t-bar); color: var(--t-ink); border-color: var(--t-line); }
-:is(body.theme-dark, body.theme-phosphor) :is(.window, .dialog, .dropdown, .titlebar, .titlebar .title, .group > .legend, .tabpanel, .tab.active, .modal-backdrop .dialog .inner) { background: var(--t-panel); color: var(--t-ink); border-color: var(--t-line); }
-:is(body.theme-dark, body.theme-phosphor) .titlebar .stripes { background: var(--t-stripes); }
-:is(body.theme-dark, body.theme-phosphor) .window .content { background: var(--t-content); color: var(--t-ink); box-shadow: inset 1px 1px 0 var(--t-line); }
-:is(body.theme-dark, body.theme-phosphor) .window .content.gray { background: var(--t-panel); }
-:is(body.theme-dark, body.theme-phosphor) :is(.btn, .tbtn, .tab:not(.active), .wbtn) { background: var(--t-btn); color: var(--t-ink); border-color: var(--t-line); box-shadow: none; }
-:is(body.theme-dark, body.theme-phosphor) .btn.default { outline-color: var(--t-ink); }
-:is(body.theme-dark, body.theme-phosphor) :is(.field, select.field, .mini-table, .os-list, .os-pick, .cmd-box, .progress, textarea) { background: var(--t-field); color: var(--t-ink); border-color: var(--t-line); }
-:is(body.theme-dark, body.theme-phosphor) .mini-table th { background: var(--t-bar); color: var(--t-ink); border-color: var(--t-line); }
-:is(body.theme-dark, body.theme-phosphor) .mini-table td, :is(body.theme-dark, body.theme-phosphor) .os-row { border-color: var(--plat-mid); }
-:is(body.theme-dark, body.theme-phosphor) :is(.hint, .vm-icon .state, .info-table td:first-child, .wizard .side .step) { color: var(--t-dim); }
-:is(body.theme-dark, body.theme-phosphor) :is(.choice:hover, .os-row:hover) { background: var(--t-hi); }
-:is(body.theme-dark, body.theme-phosphor) .os-pick.selected { background: var(--t-hi); }
-:is(body.theme-dark, body.theme-phosphor) .wizard .side { background: var(--t-side); border-color: var(--t-line); }
-:is(body.theme-dark, body.theme-phosphor) :is(.group, .wizard .footer, .footer) { border-color: var(--t-line) !important; box-shadow: none; }
-:is(body.theme-dark, body.theme-phosphor) .vm-icon svg, :is(body.theme-dark, body.theme-phosphor) .info-head svg { filter: none; }
+:is(body.theme-dark, body.theme-phosphor, body.theme-vars) { color: var(--t-ink); text-shadow: var(--t-glow); }
+:is(body.theme-dark, body.theme-phosphor, body.theme-vars) :is(#menubar, .vm-toolbar, .vm-status, .window .infobar) { background: var(--t-bar); color: var(--t-ink); border-color: var(--t-line); }
+:is(body.theme-dark, body.theme-phosphor, body.theme-vars) :is(.window, .dialog, .dropdown, .titlebar, .titlebar .title, .group > .legend, .tabpanel, .tab.active, .modal-backdrop .dialog .inner) { background: var(--t-panel); color: var(--t-ink); border-color: var(--t-line); }
+:is(body.theme-dark, body.theme-phosphor, body.theme-vars) .titlebar .stripes { background: var(--t-stripes); }
+:is(body.theme-dark, body.theme-phosphor, body.theme-vars) .window .content { background: var(--t-content); color: var(--t-ink); box-shadow: inset 1px 1px 0 var(--t-line); }
+:is(body.theme-dark, body.theme-phosphor, body.theme-vars) .window .content.gray { background: var(--t-panel); }
+:is(body.theme-dark, body.theme-phosphor, body.theme-vars) :is(.btn, .tbtn, .tab:not(.active), .wbtn) { background: var(--t-btn); color: var(--t-ink); border-color: var(--t-line); box-shadow: none; }
+:is(body.theme-dark, body.theme-phosphor, body.theme-vars) .btn.default { outline-color: var(--t-ink); }
+:is(body.theme-dark, body.theme-phosphor, body.theme-vars) :is(.field, select.field, .mini-table, .os-list, .os-pick, .cmd-box, .progress, textarea) { background: var(--t-field); color: var(--t-ink); border-color: var(--t-line); }
+:is(body.theme-dark, body.theme-phosphor, body.theme-vars) .mini-table th { background: var(--t-bar); color: var(--t-ink); border-color: var(--t-line); }
+:is(body.theme-dark, body.theme-phosphor, body.theme-vars) .mini-table td, :is(body.theme-dark, body.theme-phosphor, body.theme-vars) .os-row { border-color: var(--plat-mid); }
+:is(body.theme-dark, body.theme-phosphor, body.theme-vars) :is(.hint, .vm-icon .state, .info-table td:first-child, .wizard .side .step) { color: var(--t-dim); }
+:is(body.theme-dark, body.theme-phosphor, body.theme-vars) :is(.choice:hover, .os-row:hover) { background: var(--t-hi); }
+:is(body.theme-dark, body.theme-phosphor, body.theme-vars) .os-pick.selected { background: var(--t-hi); }
+:is(body.theme-dark, body.theme-phosphor, body.theme-vars) .wizard .side { background: var(--t-side); border-color: var(--t-line); }
+:is(body.theme-dark, body.theme-phosphor, body.theme-vars) :is(.group, .wizard .footer, .footer) { border-color: var(--t-line) !important; box-shadow: none; }
+:is(body.theme-dark, body.theme-phosphor, body.theme-vars) .vm-icon svg, :is(body.theme-dark, body.theme-phosphor, body.theme-vars) .info-head svg { filter: none; }
 body.theme-phosphor .vm-icon svg, body.theme-phosphor .desk-icon svg, body.theme-phosphor .os-pick svg, body.theme-phosphor .os-ic svg { filter: grayscale(1) sepia(1) hue-rotate(60deg) saturate(4) brightness(.9); }
 body.theme-phosphor .desk-icon .label { color: var(--t-ink); text-shadow: var(--t-glow); }
 body.theme-phosphor .wbtn::after { border-color: var(--t-ink) !important; }
-:is(body.theme-dark, body.theme-phosphor) .dropdown .item:hover:not(.disabled) { background: var(--accent); color: #fff; }
+:is(body.theme-dark, body.theme-phosphor, body.theme-vars) .dropdown .item:hover:not(.disabled) { background: var(--accent); color: #fff; }
 
 /* ---------- Performans: mini göstergeler ve Etkinlik Monitörü ---------- */
 .perf { display: inline-flex; gap: 6px; align-items: center; }
@@ -367,7 +367,7 @@ body.theme-phosphor .wbtn::after { border-color: var(--t-ink) !important; }
 .actmon td canvas { display: block; image-rendering: pixelated; border: 1px solid #555; background: #0b1236; }
 .actmon td { vertical-align: middle; }
 body.theme-phosphor :is(.vm-icon.selected .label, .desk-icon.selected .label, .wizard .side .step.current) { background: var(--t-ink); color: #021; text-shadow: none; }
-:is(body.theme-dark, body.theme-phosphor) select.field {
+:is(body.theme-dark, body.theme-phosphor, body.theme-vars) select.field {
   background-image: linear-gradient(45deg, transparent 50%, var(--t-ink) 50%), linear-gradient(135deg, var(--t-ink) 50%, transparent 50%);
   background-position: calc(100% - 11px) 50%, calc(100% - 7px) 50%; background-size: 4px 4px, 4px 4px; background-repeat: no-repeat; }
 
@@ -377,5 +377,50 @@ body.theme-phosphor :is(.vm-icon.selected .label, .desk-icon.selected .label, .w
 .daychip input { position: absolute; opacity: 0; pointer-events: none; }
 .daychip span { display: inline-block; padding: 1px 5px; border: 1px solid #555; border-radius: 3px; background: #fff; font-size: 10px; cursor: default; }
 .daychip input:checked + span { background: var(--sel, #000); color: #fff; border-color: var(--sel, #000); }
-:is(body.theme-dark, body.theme-phosphor) .daychip span { background: var(--t-field); color: var(--t-ink); border-color: var(--t-line); }
-:is(body.theme-dark, body.theme-phosphor) .daychip input:checked + span { background: var(--t-ink); color: var(--t-panel); }
+:is(body.theme-dark, body.theme-phosphor, body.theme-vars) .daychip span { background: var(--t-field); color: var(--t-ink); border-color: var(--t-line); }
+:is(body.theme-dark, body.theme-phosphor, body.theme-vars) .daychip input:checked + span { background: var(--t-ink); color: var(--t-panel); }
+
+/* =====================================================================
+   SAĞDAN SOLA (Arapça, Farsça): tam ayna düzen
+   ===================================================================== */
+.row label, .info-table td:first-child { text-align: end; }
+[dir=rtl] .titlebar .stripes { left: 46px; right: 24px; }
+[dir=rtl] .wbtn.close { margin-right: 0; margin-left: auto; }
+[dir=rtl] .wbtn-right { margin-left: 0; margin-right: auto; }
+[dir=rtl] .wbtn.collapse { margin-left: 0; margin-right: 4px; }
+[dir=rtl] .desk-icons { right: auto; left: 14px; }
+[dir=rtl] .wizard .side { border-right: none; border-left: 1px solid var(--plat-dark); }
+[dir=rtl] .group > .legend { left: auto; right: 8px; }
+[dir=rtl] .mini-table th { text-align: right; }
+[dir=rtl] .wbtn.zoom::after { left: auto; right: 2px; }
+[dir=rtl] .tab { margin-right: 0; margin-left: -1px; }
+[dir=rtl] .cmd-box { direction: ltr; text-align: left; }
+[dir=rtl] .balloon::after { left: auto; right: 14px; }
+/* Piksel yazı tipinde olmayan alfabeler için sistem yazı tipleri */
+:root { --font: "RetroPixel", "Charcoal", "Chicago", "Geneva", "Tahoma", "Segoe UI", "Noto Sans", "Microsoft YaHei", "Yu Gothic UI", "Malgun Gothic", "Leelawadee UI", "Nirmala UI", sans-serif;
+  --font-small: "RetroPixel", "Geneva", "Tahoma", "Segoe UI", "Noto Sans", "Microsoft YaHei", "Yu Gothic UI", "Malgun Gothic", "Leelawadee UI", "Nirmala UI", sans-serif; }
+
+/* =====================================================================
+   ERİŞİLEBİLİRLİK: yüksek kontrast tema, klavye odağı, balon yardım
+   ===================================================================== */
+body.theme-contrast { --accent: #ffff00; --sel: #ffff00; --ink: #fff; color: #fff; }
+body.theme-contrast :is(#menubar, .vm-toolbar, .vm-status, .window .infobar, .window, .dialog, .dropdown, .titlebar, .titlebar .title, .group > .legend, .tabpanel, .tab, .modal-backdrop .dialog .inner, .window .content, .btn, .tbtn, .wbtn, .field, select.field, .mini-table, .mini-table th, .os-list, .os-pick, .cmd-box, .progress, textarea, .wizard .side, .daychip span) { background: #000 !important; color: #fff !important; border-color: #fff !important; box-shadow: none !important; text-shadow: none !important; }
+body.theme-contrast .titlebar .stripes { background: repeating-linear-gradient(#fff 0 1px, #000 1px 3px); }
+body.theme-contrast :is(.hint, .vm-icon .state, .info-table td:first-child, .wizard .side .step, .vm-icon .label) { color: #fff !important; }
+body.theme-contrast :is(.vm-icon.selected .label, .desk-icon.selected .label, .wizard .side .step.current, .dropdown .item:hover, .dropdown .item.kbd, .os-pick.selected, .os-row:hover, .choice:hover, .daychip input:checked + span) { background: #ffff00 !important; color: #000 !important; }
+body.theme-contrast #desktop { background: #000 !important; }
+body.theme-contrast .desk-icon .label { color: #fff; text-shadow: none; }
+body.theme-contrast .btn.default { outline: 3px solid #ffff00 !important; }
+body.theme-contrast select.field { background-image: linear-gradient(45deg, transparent 50%, #fff 50%), linear-gradient(135deg, #fff 50%, transparent 50%) !important; background-position: calc(100% - 11px) 50%, calc(100% - 7px) 50% !important; background-size: 4px 4px !important; background-repeat: no-repeat !important; }
+:focus-visible { outline: 2px dashed var(--accent, #3355aa); outline-offset: 2px; }
+body.theme-contrast :focus-visible { outline: 3px solid #ffff00; }
+.dropdown .item.kbd { background: var(--accent); color: #fff; }
+.balloon { position: fixed; z-index: 9000; max-width: 260px; background: #ffffe8; color: #000; border: 1px solid #000; border-radius: 10px; padding: 7px 10px;
+  font-family: var(--font-small); font-size: 11px; box-shadow: 2px 2px 0 rgba(0,0,0,.35); pointer-events: none; text-shadow: none; }
+.balloon::after { content: ""; position: absolute; left: 14px; top: -9px; border: 9px solid transparent; border-top: 0; border-bottom-color: #000; }
+
+/* Yardım görüntüleyici */
+.help-item { padding: 4px 8px; font-family: var(--font-small); font-size: 11px; cursor: default; border-radius: 2px; }
+.help-item:hover { background: var(--accent-hi); }
+.help-item.selected { background: var(--sel, #000); color: #fff; }
+body.theme-contrast .help-item.selected { background: #ffff00; color: #000; }

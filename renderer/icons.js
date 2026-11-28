@@ -103,6 +103,15 @@ function newVmIcon() {
   </svg>`;
 }
 
+function storeIcon() {
+  return `<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+    <path d="M6 16 L24 8 L42 16 L42 38 L24 46 L6 38 Z" fill="#e8c27a" stroke="#000"/>
+    <path d="M6 16 L24 24 L42 16 M24 24 V46" fill="none" stroke="#000"/>
+    <path d="M6 16 L24 24 L24 46 L6 38 Z" fill="#d1a85c"/>
+    <path d="M15 12 L33 20 V27 L29 25 V21 L11 13 Z" fill="#fff6" stroke="#000"/>
+    <rect x="28" y="30" width="10" height="7" fill="#3355aa" stroke="#000"/><path d="M30 33 h6" stroke="#ffd23f"/>
+  </svg>`;
+}
 function trashIcon() {
   return `<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
     <rect x="10" y="10" width="28" height="5" fill="#ccc" stroke="#000"/>
@@ -161,4 +170,4 @@ function stopIcon() {
   </svg>`;
 }
 
-window.RVIcons = { logoMark, brandBlock, folderIcon, warnIcon, stopIcon, LABEL_COLORS, LABEL_NAMES, computerIcon, logoIcon, discIcon, newVmIcon, trashIcon, snapshotIcon, toolIcon, OS_BADGES };
+window.RVIcons = { storeIcon, logoMark, brandBlock, folderIcon, warnIcon, stopIcon, LABEL_COLORS, LABEL_NAMES, computerIcon, logoIcon, discIcon, newVmIcon, trashIcon, snapshotIcon, toolIcon, OS_BADGES };

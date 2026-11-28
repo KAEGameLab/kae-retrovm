@@ -330,8 +330,10 @@
     [vm, host] = await Promise.all([api.getVM(id), api.hostInfo()]);
     if (!vm) { document.body.textContent = 'VM bulunamadı'; return; }
     const settings = await api.getSettings();
+    window.RVUI.applyTheme.locale = host.locale;
     window.RVUI.applyTheme(settings);
     api.onSettings((s) => window.RVUI.applyTheme(s));
+    window.RVPlugins.applyContributions();
     if (api.onStats) api.onStats(onStats);
     scale = (vm.display && vm.display.scale) || 'fit';
     if (vm.display && vm.display.crt) $('#screen').classList.add('crt');

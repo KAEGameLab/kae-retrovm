@@ -10,7 +10,8 @@
     "make:icons": "node tools/make-icons.js",
     "build:guest-iso": "./tools/build-guest-iso.sh",
     "cli": "node cli/retrovm.js",
-    "build:vendor": "esbuild src/rfb-entry.js --bundle --format=iife --minify --outfile=renderer/vendor/novnc.js && esbuild src/gif-entry.js --bundle --format=iife --minify --outfile=renderer/vendor/gifenc.js"
+    "build:vendor": "esbuild src/rfb-entry.js --bundle --format=iife --minify --outfile=renderer/vendor/novnc.js && esbuild src/gif-entry.js --bundle --format=iife --minify --outfile=renderer/vendor/gifenc.js",
+    "eklenti:paketle": "node tools/pack-plugin.js"
   },
   "author": "KAE Labs",
   "license": "GPL-2.0-only",
@@ -73,6 +74,12 @@
         "ext": "ova",
         "name": "RetroVM.OVA",
         "description": "Sanal makine (OVA)",
+        "role": "Viewer"
+      },
+      {
+        "ext": "rvplugin",
+        "name": "RetroVM.Eklenti",
+        "description": "RetroVM eklentisi",
         "role": "Viewer"
       }
     ],

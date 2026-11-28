@@ -74,3 +74,54 @@ test('Zamanlama kuralları doğru anda tetiklenir', () => {
   assert.deepStrictEqual(dueRules(vms, mon18).map((j) => j.action), ['acpi']);
   assert.strictEqual(dueRules(vms, new Date(2026, 10, 30, 9, 1)).length, 0);
 });
+
+test('Eklenti: kurulum, katkılar ve izinler', () => {
+  const AdmZip = require('adm-zip');
+  const { PluginManager } = require('../src/plugins');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'eklenti-'));
+  const mgr = new PluginManager(root);
+  const pkg = path.join(root, 'ornek.rvplugin');
+  const z = new AdmZip();
+  z.addFile('eklenti.json', Buffer.from(JSON.stringify({ id: 'test.ornek', ad: 'Örnek', izinler: ['vm-oku', 'ag', 'uydurma'], tema: 't.css', temaAdi: 'Deneme', diller: { en: 'en.json' }, profiller: 'p.json' })));
+  z.addFile('t.css', Buffer.from('body{}'));
+  z.addFile('en.json', Buffer.from('{"Merhaba":"Hello"}'));
+  z.addFile('p.json', Buffer.from(JSON.stringify({ 'Deneme OS': { arch: 'x86_64', os: 'linux', ram: 999999, machine: 'q35;rm -rf' }, 'Kötü': { arch: 'sparc' } })));
+  z.writeZip(pkg);
+  const info = mgr.inspect(pkg);
+  assert.deepStrictEqual(info.manifest.izinler, ['vm-oku', 'ag']); // bilinmeyen izin atılır
+  const p = mgr.install(pkg, ['vm-oku']); // kullanıcı yalnızca vm-oku'ya izin verdi
+  assert.ok(mgr.has(p.id, 'vm-oku'));
+  assert.ok(!mgr.has(p.id, 'ag'));
+  const c = mgr.contributions();
+  assert.strictEqual(c.css.length, 1);
+  assert.deepStrictEqual(c.langs[0].dict, { Merhaba: 'Hello' });
+  assert.strictEqual(c.themes[0].name, 'Deneme');
+  const prof = mgr.profiles();
+  assert.ok(prof['Deneme OS']);
+  assert.strictEqual(prof['Deneme OS'].ram, 65536); // sınırlandı
+  assert.notStrictEqual(prof['Deneme OS'].machine, 'q35;rm -rf'); // tehlikeli değer temizlendi
+  assert.ok(!prof['Kötü']); // desteklenmeyen mimari reddedildi
+  mgr.setEnabled(p.id, false);
+  assert.ok(!mgr.has(p.id, 'vm-oku'));
+  mgr.uninstall(p.id);
+  assert.strictEqual(mgr.list().length, 0);
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
+test('Eklenti: zip ile dizin dışına yazma ve geçersiz kimlik reddedilir', () => {
+  const AdmZip = require('adm-zip');
+  const { PluginManager, validateManifest } = require('../src/plugins');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'eklenti-'));
+  const mgr = new PluginManager(root);
+  const pkg = path.join(root, 'kotu.rvplugin');
+  const z = new AdmZip();
+  z.addFile('eklenti.json', Buffer.from(JSON.stringify({ id: 'kotu.eklenti', ad: 'Kötü' })));
+  z.addFile('x.txt', Buffer.from('x'));
+  z.getEntries()[1].entryName = '../../kacak.txt';
+  z.writeZip(pkg);
+  assert.throws(() => mgr.install(pkg, []), /Güvensiz dosya yolu/);
+  assert.ok(!fs.existsSync(path.join(root, '..', 'kacak.txt')));
+  assert.throws(() => validateManifest({ id: '../etc', ad: 'x' }), /kimliği geçersiz/);
+  assert.throws(() => validateManifest({ id: 'iyi.kimlik' }), /adı/);
+  fs.rmSync(root, { recursive: true, force: true });
+});

@@ -73,3 +73,19 @@
 | 69 | Zamanlama | Evet: kurallar (gün + saat + işlem), açılışta otomatik başlatma, oturum açılınca RetroVM |
 | 70 | Kayıt | Ekran görüntüsü (PNG), video (WebM), GIF |
 | 71 | Şifreleme | qcow2 + LUKS, başlatırken parola |
+| 72 | Yardım | Uygulama içi yardım penceresi + balon ipuçları |
+| 73 | Hata raporu | Yerel günlük + "GitHub'da sorun bildir" (otomatik gönderim yok) |
+| 74 | Diller | Her alanda 30 dil |
+| 75 | Erişilebilirlik | Yazı boyutu, tam klavye, yüksek kontrast, ekran okuyucu etiketleri |
+| 76 | Dil listesi | TR, EN, DE, FR, ES, PT-BR, IT, NL, PL, RU, UK, CS, RO, HU, EL, SV, NB, DA, FI, AR, FA, HI, ID, VI, TH, JA, KO, ZH-CN, ZH-TW + Azerbaycanca (İbranice yok) |
+| 77 | Sağdan sola | Arapça/Farsça'da tam ayna düzen |
+| 78 | Çeviri | Claude çevirir |
+| 79 | Kapsam | Sistem diline göre otomatik; kurulum, komut satırı, misafir eklentileri dahil; eklenti desteği + mağaza |
+| 80 | Eklenti türleri | Tema, OS profili/indirme, menü komutları/araçlar, dil paketleri, arayüz/erişilebilirlik düzeltmeleri |
+| 81 | Mağaza kaynağı | GitHub |
+| 82 | Güvenlik | Korumalı alan + izinler |
+| 83 | 30. dil | Azerbaycanca |
+| 84 | Mağaza kuralı | Herkes kendisi ekler (GitHub `retrovm-eklenti` etiketi, onay yok) |
+| 85 | Paket | Tek dosya .rvplugin |
+| 86 | Mağaza görünümü | Retro katalog |
+| 87 | Puan | GitHub yıldızları |

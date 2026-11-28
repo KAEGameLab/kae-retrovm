@@ -7,9 +7,12 @@ const host = require('./src/host');
 const { VmStore } = require('./src/vm-store');
 const { QemuRunner } = require('./src/qemu-runner');
 const { buildQemuCommand, toShellString } = require('./src/qemu-args');
-const { OS_FAMILIES, PROFILES } = require('./src/profiles');
+const { OS_FAMILIES, PROFILES, setExtraProfiles } = require('./src/profiles');
+const { PluginManager, PERMS, storeList, storeDownload } = require('./src/plugins');
+const { PluginHost } = require('./src/plugin-host');
 const downloads = require('./src/downloads');
 const portability = require('./src/portability');
+const logger = require('./src/logger');
 
 /** Misafir Eklentileri ISO'su: paketlenmiş uygulamada resources/, geliştirmede vendor/ */
 function guestIsoPath() {
@@ -21,16 +24,36 @@ const DEV_SHOTS = process.env.RETROVM_SHOTS; // ekran görüntüsü otomasyonu i
 if (process.env.RETROVM_DATA) app.setPath('userData', process.env.RETROVM_DATA);
 // Arkada kalan ana pencere de canlı VM simgelerini güncellemeye devam etsin
 app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
-app.commandLine.appendSwitch('lang', 'tr'); // saat alanları vb. her zaman Türkçe (24 saat)
+// Chromium dili (saat alanları vb.) kullanıcının seçtiği arayüz diliyle aynı olsun
+try {
+  const st = JSON.parse(fs.readFileSync(path.join(app.getPath('userData'), 'ayarlar.json'), 'utf8'));
+  if (st.lang && st.lang !== 'auto') app.commandLine.appendSwitch('lang', st.lang);
+} catch { /* ilk açılış: sistem dili */ }
 
 let mainWin = null;
 const vmWindows = new Map(); // vmId -> BrowserWindow
-let env = null; let store = null; let runner = null; let settings = null;
+let env = null; let store = null; let runner = null; let settings = null; let plugins = null; let pluginHost = null;
 
 const settingsFile = () => path.join(app.getPath('userData'), 'ayarlar.json');
-const DEFAULT_SETTINGS = { desktop: { kind: 'pattern', color: '#5f6b9c', pattern: 'dots', image: '' }, sounds: true, font: 'pixel', groups: [], view: 'icons' };
+const DEFAULT_SETTINGS = { lang: 'auto', desktop: { kind: 'pattern', color: '#5f6b9c', pattern: 'dots', image: '' }, sounds: true, font: 'pixel', groups: [], view: 'icons' };
 function loadSettings() { try { return { ...DEFAULT_SETTINGS, ...JSON.parse(fs.readFileSync(settingsFile(), 'utf8')) }; } catch { return { ...DEFAULT_SETTINGS }; } }
 function saveSettings(s) { settings = { ...settings, ...s }; fs.writeFileSync(settingsFile(), JSON.stringify(settings, null, 2)); return settings; }
+
+// ---- Hata günlüğü: hiçbir şey otomatik gönderilmez ----
+logger.init(path.join(app.getPath('userData'), 'gunluk'));
+let crashDialogOpen = false;
+function onFatal(kind, err) {
+  logger.write('hata', `${kind}: ${err && err.message ? err.message : err}`, err && err.stack);
+  if (!app.isReady() || crashDialogOpen || DEV_SHOTS) return;
+  crashDialogOpen = true;
+  dialog.showMessageBox(mainWin || undefined, {
+    type: 'error', title: 'RetroVM', message: 'RetroVM beklenmedik bir hatayla karşılaştı.',
+    detail: 'Ayrıntılar günlüğe yazıldı. İsterseniz GitHub’da sorun bildirebilirsiniz; hiçbir bilgi siz onaylamadan gönderilmez.',
+    buttons: ['Devam', 'Sorun bildir…'], defaultId: 0, cancelId: 0,
+  }).then((r) => { crashDialogOpen = false; if (r.response === 1) shell.openExternal(logger.issueUrl({ version: app.getVersion(), title: `Hata: ${String(err && err.message || err).slice(0, 80)}` })); });
+}
+process.on('uncaughtException', (e) => onFatal('uncaughtException', e));
+process.on('unhandledRejection', (e) => onFatal('unhandledRejection', e));
 
 async function initBackend() {
   const qemuDir = host.findQemuDir(__dirname, process.resourcesPath);
@@ -43,6 +66,10 @@ async function initBackend() {
   env.store = store;
   runner = new QemuRunner(env);
   runner.on('state', (s) => broadcast('vm:state', s));
+  // Eklentiler
+  plugins = new PluginManager(app.getPath('userData'));
+  setExtraProfiles(plugins.profiles());
+  pluginHost = new PluginHost({ manager: plugins, store, runner, openVmWindow: (id) => openVmWindow(id), broadcast, settingsDir: path.join(app.getPath('userData'), 'eklenti-ayarlari'), log: logger.write });
   // Komut satırı aracı VM klasörünü ve QEMU'yu buradan bulur
   try { fs.writeFileSync(path.join(app.getPath('userData'), 'konum.json'), JSON.stringify({ vmRoot, qemuDir, version: app.getVersion() }, null, 2)); } catch { /* yoksay */ }
   // Komut satırından başlatılan (dış) VM'lerin açılıp kapanmasını izle
@@ -148,7 +175,7 @@ const handle = (ch, fn) => ipcMain.handle(ch, async (e, ...args) => {
 });
 
 handle('host:info', async () => ({
-  ...host.hostSummary(), accel: env.accelLabel, accelHint: env.accelHint || null, qemu: !!env.qemuDir,
+  ...host.hostSummary(), locale: (app.getPreferredSystemLanguages && app.getPreferredSystemLanguages()[0]) || app.getSystemLocale(), accel: env.accelLabel, accelHint: env.accelHint || null, qemu: !!env.qemuDir,
   freeDisk: await host.freeDiskGB(app.getPath('userData')), swtpm: !!env.swtpm,
 }));
 handle('profiles', () => ({ families: OS_FAMILIES, profiles: PROFILES }));
@@ -194,9 +221,10 @@ handle('vm:thumb', (e, id, dataUrl) => {
 
 // --- Ücretsiz OS kataloğu ve indirme ---
 const activeDownloads = new Map();
-handle('os:catalog', () => downloads.CATALOG.map(({ id, name, desc, profile, sizeGB }) => ({ id, name, desc, profile, sizeGB })));
+const fullCatalog = () => [...downloads.CATALOG, ...plugins.downloads()];
+handle('os:catalog', () => fullCatalog().map(({ id, name, desc, profile, sizeGB, eklenti }) => ({ id, name, desc, profile, sizeGB, eklenti })));
 handle('os:download', async (e, id) => {
-  const entry = downloads.CATALOG.find((c) => c.id === id); if (!entry) throw new Error('Bilinmeyen işletim sistemi');
+  const entry = fullCatalog().find((c) => c.id === id); if (!entry) throw new Error('Bilinmeyen işletim sistemi');
   const ctrl = new AbortController(); activeDownloads.set(id, ctrl);
   const isoDir = path.join(path.dirname(store.root), 'ISO');
   try {
@@ -274,24 +302,50 @@ handle('media:save', async (e, id, ext, buf) => {
 });
 handle('media:show', (e, file) => { shell.showItemInFolder(file); return true; });
 
+// --- Eklentiler ve mağaza ---
+function pluginsChanged(id) {
+  setExtraProfiles(plugins.profiles());
+  if (id) pluginHost.restart(id);
+  broadcast('plugins:changed', {});
+}
+handle('plugins:list', () => plugins.list().map(({ dir, ...p }) => p));
+handle('plugins:contrib', () => plugins.contributions());
+handle('plugins:menus', () => pluginHost.menus.map(({ pluginId, cmdId, label }) => ({ pluginId, cmdId, label })));
+handle('plugins:inspect', (e, file) => { const { manifest } = plugins.inspect(file); return { manifest, perms: Object.fromEntries((manifest.izinler || []).map((p) => [p, PERMS[p]])), installed: plugins.get(manifest.id) }; });
+handle('plugins:install', (e, file, approved, source) => { const p = plugins.install(file, approved, source); pluginsChanged(p.id); const { dir, ...rest } = p; return rest; });
+handle('plugins:uninstall', (e, id) => { pluginHost.stop(id); plugins.uninstall(id); pluginsChanged(); return true; });
+handle('plugins:toggle', (e, id, on) => { plugins.setEnabled(id, on); pluginsChanged(id); return true; });
+handle('plugins:command', (e, pluginId, cmdId) => { pluginHost.command(pluginId, cmdId); return true; });
+handle('plugins:panelEvent', (e, panelId, data) => { pluginHost.panelEvent(panelId, data); return true; });
+handle('store:list', (e, force) => storeList(force));
+handle('store:download', (e, repo) => storeDownload(repo, path.join(app.getPath('temp'), 'retrovm-eklenti')));
+
 handle('dialog:open', async (e, kind) => {
   const filters = {
     iso: [{ name: 'Disk görüntüleri', extensions: ['iso', 'img', 'dmg', 'cdr'] }],
     disk: [{ name: 'Sanal diskler', extensions: ['qcow2', 'vdi', 'vmdk', 'vhd', 'vhdx', 'img', 'raw'] }],
     floppy: [{ name: 'Disket', extensions: ['img', 'ima', 'flp', 'vfd'] }],
     vmpkg: [{ name: 'Sanal makine paketleri', extensions: ['retrovm', 'ova', 'ovf'] }],
+    plugin: [{ name: 'RetroVM eklentisi', extensions: ['rvplugin'] }],
     any: [{ name: 'Tüm dosyalar', extensions: ['*'] }],
   }[kind] || [{ name: 'Tüm dosyalar', extensions: ['*'] }];
   const win = BrowserWindow.fromWebContents(e.sender);
   const r = await dialog.showOpenDialog(win, { properties: kind === 'folder' ? ['openDirectory'] : ['openFile'], filters: kind === 'folder' ? undefined : filters });
   return r.canceled ? null : r.filePaths[0];
 });
+handle('shell:open', (e, url) => { if (!/^https:\/\/github\.com\//.test(String(url))) throw new Error('Yalnızca GitHub sayfaları açılabilir'); return shell.openExternal(url); });
 handle('shell:help', (e, topic) => {
   const urls = { whpx: 'https://learn.microsoft.com/virtualization/hyper-v-on-windows/quick-start/enable-hyper-v' };
   return shell.openExternal(urls[topic] || 'https://www.qemu.org/docs/master/');
 });
 
 handle('app:quit', (e, mode) => { quitWith(mode || 'off'); return true; });
+
+// --- Günlük ve sorun bildirme ---
+ipcMain.on('log:renderer', (e, msg, stack) => logger.write('arayüz', msg, stack));
+handle('log:info', () => ({ file: logger.file, tail: logger.tail(25), version: app.getVersion() }));
+handle('log:report', (e, title) => shell.openExternal(logger.issueUrl({ version: app.getVersion(), title })));
+handle('log:show', () => { shell.showItemInFolder(logger.file); return true; });
 
 // Komut satırı aracını kullanıcı PATH'ine ekle (Windows). Diğer sistemlerde nasıl yapılacağını döndürür.
 handle('cli:install', async () => {
@@ -345,7 +399,7 @@ handle('app:loginItem', (e, enable) => {
 
 // ---------------- Uygulama yaşam döngüsü ----------------
 // Tek örnek: .retrovm / .ova dosyasına çift tıklanınca açık olan RetroVM'e iletilir
-const pkgArg = (argv) => argv.find((a) => /\.(retrovm|ova)$/i.test(a));
+const pkgArg = (argv) => argv.find((a) => /\.(retrovm|ova|rvplugin)$/i.test(a));
 if (!DEV_SHOTS && !app.requestSingleInstanceLock()) app.quit();
 app.on('second-instance', (e, argv) => {
   if (!mainWin) return;
@@ -360,6 +414,7 @@ app.whenReady().then(async () => {
   if (first) mainWin.webContents.once('did-finish-load', () => setTimeout(() => mainWin && mainWin.webContents.send('app:openFile', first), 1500));
   if (!DEV_SHOTS) require('./src/updater').init(mainWin, broadcast);
   if (!DEV_SHOTS) startScheduler();
+  mainWin.webContents.once('did-finish-load', () => pluginHost.startAll());
   if (process.argv.includes('--gizli')) mainWin.once('ready-to-show', () => mainWin.minimize()); // oturum açılışında simge durumunda
   if (DEV_SHOTS) require('./tools/shots')(app, { mainWin: () => mainWin, openVmWindow, vmWindows, store, runner });
 });
