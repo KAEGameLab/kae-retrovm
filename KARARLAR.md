@@ -122,3 +122,7 @@
 - **Q111:** Günün ipucu seçilebilir: Tercihler → "Açılışta günün ipucunu göster" (varsayılan kapalı), Yardım → Günün İpucu… her zaman açar.
 - **Q112:** Görünüm menüsünde Küçük / Orta / Büyük simgeler.
 - **Q113:** Yönetici penceresinde arama kutusu (ad, sistem, etiket, klasör, notlar; Ctrl+F). Ayrıca Google / Microsoft / Apple / e-posta ile giriş istendi → ayrı soru (Q114+).
+- **Q116:** Hesap/giriş özelliği istenmedi ("boşver, olmasın") → tamamen kaldırıldı (Supabase kodu, eşitleme, mağaza puanları). Arama kutusu kaldı.
+- **Q117:** Ara/beta sürüm yok; doğrudan v1.0.
+- **Q118:** Hata raporu şimdiki gibi: yerel günlük + onaylı GitHub sorunu.
+- **Q119:** README 10 dilde: İngilizce (README.md, GitHub'da ilk görünen), Türkçe, sonra diğer 8 dil; GitHub açıklaması İngilizce + Türkçe.
