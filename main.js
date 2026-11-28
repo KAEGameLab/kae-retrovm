@@ -27,7 +27,7 @@ app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
 // Chromium dili (saat alanları vb.) kullanıcının seçtiği arayüz diliyle aynı olsun
 try {
   const st = JSON.parse(fs.readFileSync(path.join(app.getPath('userData'), 'ayarlar.json'), 'utf8'));
-  if (st.lang && st.lang !== 'auto') app.commandLine.appendSwitch('lang', st.lang);
+  if (st.lang && st.lang !== 'auto' && !/^(he|iw)\b/i.test(st.lang)) app.commandLine.appendSwitch('lang', st.lang);
 } catch { /* ilk açılış: sistem dili */ }
 
 let mainWin = null;

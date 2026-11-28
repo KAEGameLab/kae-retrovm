@@ -113,10 +113,20 @@
       "createStartMenuShortcut": true,
       "shortcutName": "RetroVM",
       "installerLanguages": [
-        "tr_TR"
+        "tr_TR",
+        "en_US",
+        "de_DE",
+        "fr_FR",
+        "es_ES",
+        "pt_BR",
+        "it_IT",
+        "nl_NL",
+        "ar_SA"
       ],
       "language": "1055",
-      "artifactName": "RetroVM-Kurulum-${version}.${ext}"
+      "artifactName": "RetroVM-Kurulum-${version}.${ext}",
+      "multiLanguageInstaller": true,
+      "displayLanguageSelector": false
     },
     "portable": {
       "artifactName": "RetroVM-Tasinabilir-${version}.${ext}"

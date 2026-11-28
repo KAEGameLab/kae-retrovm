@@ -329,7 +329,7 @@
     const PATS = [['dots', 'Noktalı'], ['grid', 'Izgara'], ['checker', 'Dama'], ['sky', 'Gökyüzü'], ['none', 'Düz']];
     const ACCENTS = [['', 'Klasik'], ['#3355aa', 'Lacivert'], ['#7a3fb0', 'Mor'], ['#c2410c', 'Turuncu'], ['#15803d', 'Yeşil'], ['#be123c', 'Kırmızı'], ['#0e7490', 'Camgöbeği']];
     const THEME_NAMES = [['platinum', 'Platinum'], ['dark', 'Karanlık Platinum'], ['phosphor', 'Yeşil fosfor'], ['contrast', 'Yüksek kontrast'], ...(window.RVUI.applyTheme.pluginThemes || []).map((x) => [x.id, x.name])];
-    const L = window.RVI18N.LANGS;
+    const L = [...window.RVI18N.allLangs(), window.RVI18N.HEBREW]; // 11. seçenek İbranice: Free Palestine ekranı
     const body = h(`<div class="content gray" style="box-shadow:none;padding:12px">
       <div class="group"><span class="legend">Dil ve erişilebilirlik</span>
         <div class="row"><label style="width:110px">Dil:</label><select class="field" id="lng" style="width:220px"><option value="auto">Otomatik (sistem dili)</option>${L.map(([c, n]) => `<option value="${c}" data-notr>${n}</option>`).join('')}</select></div>
@@ -804,6 +804,11 @@
     [host, prof, settings] = await Promise.all([api.hostInfo(), api.profiles(), api.getSettings()]);
     window.RVUI.applyTheme.locale = host.locale;
     applySettings(); buildDesk();
+    // Sistem dili İbranice ise (dil: otomatik) ilk açılışta bir kez kapatılabilir "Free Palestine" mesajı; arayüz İngilizce açılır
+    if ((settings.lang || 'auto') === 'auto' && window.RVI18N.isHebrew(host.locale) && !settings.fpGosterildi) {
+      await window.RVUI.freePalestine('bir-kez');
+      settings = await api.setSettings({ fpGosterildi: true });
+    }
     await refresh();
     await openManager();
     const demoMode = !!new URLSearchParams(location.search).get('demo');

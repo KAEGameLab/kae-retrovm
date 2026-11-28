@@ -114,6 +114,15 @@ module.exports = async function shots(app, ctx) {
     }
     await js(main, `window.retrovm.setSettings({ lang: 'tr' }); 0`);
   }
+  if (plan.includes('fp')) {
+    main.focus();
+    await js(main, `window.retrovm.setSettings({ lang: 'he' }); 0`); await sleep(1500);
+    await shot(main, '41-ibranice-free-palestine.png');
+    await js(main, `const s = document.querySelector('#free-palestine select'); s.value = 'tr'; s.dispatchEvent(new Event('change')); 0`); await sleep(1500);
+    await js(main, `window.RVUI.freePalestine('bir-kez'); 0`); await sleep(800);
+    await shot(main, '42-sistem-ibranice-bir-kez.png');
+    await js(main, `document.querySelector('#free-palestine button').click(); 0`); await sleep(300);
+  }
   if (plan.includes('collect')) await require('./collect-strings')(ctx, { main, js, alp, gizli });
   if (plan.includes('plugins')) {
     main.focus();

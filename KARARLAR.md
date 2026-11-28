@@ -89,3 +89,9 @@
 | 85 | Paket | Tek dosya .rvplugin |
 | 86 | Mağaza görünümü | Retro katalog |
 | 87 | Puan | GitHub yıldızları |
+
+## Diller (güncelleme)
+- **Q88:** Dil sayısı 30'dan 10'a indi: Türkçe, İngilizce, Almanca, Fransızca, İspanyolca, Portekizce (Brezilya), İtalyanca, Felemenkçe, Azerice, Arapça (Arapça tam ayna düzen). Başka diller eklenti dil paketiyle eklenebilir ve listede görünür.
+- **Listede 11. seçenek "עברית":** seçilince uygulamanın üstünü "FREE PALESTINE" ekranı kaplar; başka bir dil seçilene kadar kalır. Komut satırında İbranice seçiliyse aynı mesajı yazar ve çalışmaz.
+- **Q89:** Sistem dili İbranice olan kullanıcıda uygulama İngilizce açılır; ilk açılışta bir kez kapatılabilir "Free Palestine" mesajı çıkar. (Uygulamanın hiç açılmaması istenmişti; dile göre kullanıcıyı dışarıda bırakmamak için yapılmadı.)
+- Kurulum programı: 9 dil (NSIS'te Azerice dil dosyası olmadığı için Azerice sistemlerde İngilizce açılır), Windows diline göre otomatik.

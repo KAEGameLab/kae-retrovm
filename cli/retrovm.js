@@ -15,13 +15,17 @@ const VERSION = (() => { try { return require('../package.json').version; } catc
 
 // ---- Çeviri: arayüzle aynı dil dosyaları (renderer/i18n/<dil>.json), kaynak dil Türkçe ----
 let DICT = new Map(); let PATTERNS = [];
+const HEBREW = /^(he|iw)\b/i;
 function loadLang() {
   let code = process.env.RETROVM_DIL;
   if (!code) { try { const st = JSON.parse(fs.readFileSync(path.join(userDataDir(), 'ayarlar.json'), 'utf8')); if (st.lang && st.lang !== 'auto') code = st.lang; } catch { /* yok */ } }
+  if (code && HEBREW.test(code)) { // dil olarak İbranice seçildi (Q89): başka dil seçilene kadar çalışmaz
+    console.log('\n  FREE PALESTINE\n\n  Choose a language other than Hebrew to use RetroVM:\n  Preferences → Language in the app, or set RETROVM_DIL (e.g. RETROVM_DIL=en).\n');
+    process.exit(1);
+  }
   if (!code) {
     const loc = (process.env.LC_ALL || process.env.LC_MESSAGES || process.env.LANG || Intl.DateTimeFormat().resolvedOptions().locale || 'tr').replace('_', '-').split('.')[0];
-    const map = { 'zh-TW': 'zh-TW', 'zh-HK': 'zh-TW', 'pt-BR': 'pt-BR', 'pt-PT': 'pt-BR', nn: 'nb', no: 'nb' };
-    code = map[loc] || map[loc.split('-')[0]] || (/^zh/.test(loc) ? 'zh-CN' : loc.split('-')[0]);
+    code = HEBREW.test(loc) ? 'en' : /^pt/i.test(loc) ? 'pt-BR' : loc.split('-')[0]; // çevirisi olmayan dil → İngilizce
   }
   if (code === 'tr') return;
   let dict = {};

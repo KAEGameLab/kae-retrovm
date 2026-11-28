@@ -119,7 +119,54 @@
     b.classList.toggle('balloons-on', !!s.balloons);
     b.classList.toggle('kbd-focus', true);
     if (window.RVI18N && (s.lang || 'auto') !== applyTheme._lang) { applyTheme._lang = s.lang || 'auto'; RVI18N.setLang(s.lang || 'auto', applyTheme.locale); }
+    if (window.RVI18N && RVI18N.isHebrew(s.lang)) freePalestine('dil');
+    else if (fpState && fpState.mode === 'dil') closeFreePalestine();
   }
 
-  window.RVUI = { $, $$, h, esc, fmtRam, titlebarHtml, makeWindow, focusWin, dragBy, dialog, tabs, applyTheme, THEMES };
+  // ---- "Free Palestine" ekranı (Q88–Q89) ----
+  // 'dil': listeden İbranice seçildi; başka bir dil seçilene kadar uygulamanın üstünde kalır.
+  // 'bir-kez': sistem dili İbranice olan kullanıcıya ilk açılışta bir kez gösterilir, kapatılabilir.
+  let fpState = null;
+  function onFpKey(e) {
+    if (!fpState || document.querySelector('.modal-backdrop')) return; // üstteki diyaloglar klavyeyi kullanabilsin
+    e.stopPropagation(); // uygulamanın kısayolları (Ctrl+N, F10…) arkada çalışmasın
+    if (e.key === 'Tab') { e.preventDefault(); fpState.focus.focus(); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey || /^F\d+$/.test(e.key)) { e.preventDefault(); return; }
+    if (fpState.mode === 'bir-kez' && e.key === 'Escape') { e.preventDefault(); closeFreePalestine(); }
+  }
+  function freePalestine(mode) {
+    if (fpState && fpState.mode === mode) return fpState.promise;
+    if (fpState) closeFreePalestine();
+    const langs = window.RVI18N ? RVI18N.allLangs() : [];
+    const el = h(`<div id="free-palestine" data-notr dir="ltr" role="alertdialog" aria-modal="true" aria-labelledby="fp-title">
+      <div class="fp-box"><div class="fp-inner">
+        <div class="fp-flag" role="img" aria-label="Palestine flag"><i></i><i></i><i></i><b></b></div>
+        <h1 id="fp-title">FREE PALESTINE</h1>
+        ${mode === 'dil'
+          ? `<p>Choose another language to continue.</p>
+             <select class="field" aria-label="Language"><option value="" selected disabled>Language…</option>${langs.map(([c, n]) => `<option value="${esc(c)}" lang="${esc(c)}">${esc(n)}</option>`).join('')}</select>`
+          : '<div class="buttons"><button class="btn default">OK</button></div>'}
+      </div></div></div>`);
+    document.body.appendChild(el);
+    document.body.classList.add('fp-on');
+    let done; const promise = new Promise((r) => { done = r; });
+    const focus = el.querySelector('select, button');
+    fpState = { mode, el, focus, promise, done };
+    if (mode === 'dil') {
+      focus.addEventListener('change', () => { const c = focus.value; if (c && window.retrovm && window.retrovm.setSettings) window.retrovm.setSettings({ lang: c }); });
+    } else focus.addEventListener('click', () => closeFreePalestine());
+    window.addEventListener('keydown', onFpKey, true);
+    setTimeout(() => focus.focus(), 0);
+    return promise;
+  }
+  function closeFreePalestine() {
+    if (!fpState) return;
+    const { el, done } = fpState; fpState = null;
+    el.parentNode && el.parentNode.removeChild(el);
+    document.body.classList.remove('fp-on');
+    window.removeEventListener('keydown', onFpKey, true);
+    done();
+  }
+
+  window.RVUI = { $, $$, h, esc, fmtRam, titlebarHtml, makeWindow, focusWin, dragBy, dialog, tabs, applyTheme, THEMES, freePalestine };
 })();

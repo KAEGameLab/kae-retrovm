@@ -3,14 +3,14 @@
 // Değişkenli cümleler "{ad}" yer tutucularıyla yazılır: "“{ad}” kapatılsın mı?" → "Shut down “{ad}”?"
 // DOM'a eklenen her metin (pencere, diyalog, menü) MutationObserver ile otomatik çevrilir.
 (() => {
+  // 10 dil (Q88). İbranice çeviri yok: listedeki 11. seçenek "Free Palestine" ekranını açar (Q89).
   const LANGS = [
-    ['tr', 'Türkçe'], ['en', 'English'], ['de', 'Deutsch'], ['fr', 'Français'], ['es', 'Español'], ['pt-BR', 'Português (Brasil)'],
-    ['it', 'Italiano'], ['nl', 'Nederlands'], ['pl', 'Polski'], ['ru', 'Русский'], ['uk', 'Українська'], ['cs', 'Čeština'],
-    ['ro', 'Română'], ['hu', 'Magyar'], ['el', 'Ελληνικά'], ['sv', 'Svenska'], ['nb', 'Norsk'], ['da', 'Dansk'], ['fi', 'Suomi'],
-    ['ar', 'العربية'], ['fa', 'فارسی'], ['az', 'Azərbaycanca'], ['hi', 'हिन्दी'], ['id', 'Bahasa Indonesia'], ['vi', 'Tiếng Việt'],
-    ['th', 'ไทย'], ['ja', '日本語'], ['ko', '한국어'], ['zh-CN', '简体中文'], ['zh-TW', '繁體中文'],
+    ['tr', 'Türkçe'], ['en', 'English'], ['de', 'Deutsch'], ['fr', 'Français'], ['es', 'Español'],
+    ['pt-BR', 'Português (Brasil)'], ['it', 'Italiano'], ['nl', 'Nederlands'], ['az', 'Azərbaycanca'], ['ar', 'العربية'],
   ];
-  const RTL = new Set(['ar', 'fa']);
+  const HEBREW = ['he', 'עברית'];
+  const isHebrew = (l) => /^(he|iw)\b/i.test(String(l || '').replace('_', '-'));
+  const RTL = new Set(['ar']);
   let lang = 'tr';
   let exact = new Map();
   let patterns = []; // [{ re, keys, out }]
@@ -102,6 +102,7 @@
   /** Dil seç; tüm DOM'u yeniden çevirir. code: 'auto' → sistem dili */
   async function setLang(code, systemLocale) {
     if (!code || code === 'auto') code = pick(systemLocale || navigator.language);
+    if (isHebrew(code)) code = 'en'; // ekranın arkasındaki arayüz İngilizce kalır
     lang = code;
     const dict = { ...(code === 'tr' ? {} : await load(code)), ...(extra[code] || {}) };
     compile(dict);
@@ -115,17 +116,24 @@
   /** Sistem dilinden en yakın desteklenen dili seç */
   function pick(locale = 'tr') {
     const l = String(locale).replace('_', '-');
-    const codes = LANGS.map(([c]) => c);
+    const codes = LANGS.map(([c]) => c).concat(Object.keys(extra));
+    if (isHebrew(l)) return 'en';
     if (codes.includes(l)) return l;
-    if (/^zh-(TW|HK|MO|Hant)/i.test(l)) return 'zh-TW';
-    if (/^zh/i.test(l)) return 'zh-CN';
     if (/^pt/i.test(l)) return 'pt-BR';
-    if (/^(nb|nn|no)\b/i.test(l)) return 'nb';
     const base = l.split('-')[0].toLowerCase();
     return codes.includes(base) ? base : 'en';
   }
+  /** Eklenti dil paketiyle gelen, listede olmayan diller de seçilebilir */
+  function allLangs() {
+    const known = new Set(LANGS.map(([c]) => c));
+    const more = Object.keys(extra).filter((c) => !known.has(c) && !isHebrew(c)).map((c) => {
+      let n = c; try { n = new Intl.DisplayNames([c], { type: 'language' }).of(c) || c; } catch { /* eski motor */ }
+      return [c, n.charAt(0).toLocaleUpperCase(c) + n.slice(1)];
+    });
+    return [...LANGS, ...more];
+  }
   function addPack(code, dict) { extra[code] = { ...(extra[code] || {}), ...dict }; if (code === lang) setLang(lang); }
 
-  window.RVI18N = { LANGS, RTL, t, tr, setLang, pick, addPack, get lang() { return lang; }, missing: () => [...missing] };
+  window.RVI18N = { LANGS, HEBREW, RTL, isHebrew, allLangs, t, tr, setLang, pick, addPack, get lang() { return lang; }, missing: () => [...missing] };
   window.t = t;
 })();

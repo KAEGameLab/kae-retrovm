@@ -424,3 +424,23 @@ body.theme-contrast :focus-visible { outline: 3px solid #ffff00; }
 .help-item:hover { background: var(--accent-hi); }
 .help-item.selected { background: var(--sel, #000); color: #fff; }
 body.theme-contrast .help-item.selected { background: #ffff00; color: #000; }
+
+/* ---------- Free Palestine ekranı (İbranice seçeneği) ---------- */
+#free-palestine { position: fixed; inset: var(--apptitle-h) 0 0 0; z-index: 4900; display: flex; align-items: center; justify-content: center;
+  background: rgba(0,0,0,.84); font-family: var(--font); color: #000; }
+body.vmwin #free-palestine { inset: 0; }
+body.fp-on .apptitle { z-index: 4950; }
+body.fp-on.vmwin .titlebar { position: relative; z-index: 4950; }
+#free-palestine .fp-box { background: #dddddd; border: 1px solid #000; box-shadow: 3px 3px 0 #000; padding: 3px; }
+#free-palestine .fp-inner { border: 1px solid #888; box-shadow: inset 1px 1px 0 #fff; padding: 22px 34px 18px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+#free-palestine .fp-flag { position: relative; width: 192px; height: 96px; border: 1px solid #000; box-shadow: 2px 2px 0 #000; display: flex; flex-direction: column; image-rendering: pixelated; }
+#free-palestine .fp-flag i { flex: 1; display: block; }
+#free-palestine .fp-flag i:nth-child(1) { background: #000; }
+#free-palestine .fp-flag i:nth-child(2) { background: #fff; }
+#free-palestine .fp-flag i:nth-child(3) { background: #007a3d; }
+#free-palestine .fp-flag b { position: absolute; left: 0; top: 0; width: 64px; height: 100%; background: #ce1126; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+#free-palestine h1 { margin: 4px 0 0; font-size: 30px; letter-spacing: 2px; text-shadow: 2px 2px 0 #fff; }
+#free-palestine p { margin: 0; font-family: var(--font-small); font-size: 12px; }
+#free-palestine select { width: 220px; }
+#free-palestine .buttons { display: flex; justify-content: center; }
+#free-palestine .btn { min-width: 90px; }

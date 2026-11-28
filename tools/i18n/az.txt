@@ -1,0 +1,661 @@
+— Heç biri —
+.retrovm / .ova / .ovf idxal edir
+.retrovm paketi və ya OVA kimi ixrac edir
+“{a}” adlı virtual maşın yoxdur.
+“{a}” birdən çox maşına uyğun gəlir: {b}
+“{a}” işləyir (ekransız).
+“{a}” işləmir.
+“{a}” davam etdirilir.
+“{a}” ixrac et
+“{a}” ixrac edilir
+“{a}” fasilədədir.
+“{a}” vəziyyəti saxlanıldı.
+“{a}” çıxarılsın?
+“{a}” söndü.
+“{a}” dərhal söndürüldü.
+“{a}” söndürülsün?
+“{a}” maşınına söndürmə siqnalı göndərildi.
+“{a}” hara köçürülsün?
+“{a}” yaradıldı ({b}).
+“{a}” üçün parol:
+“{a}” şifrələnib
+(dinamik böyüyür)
+(şifrələnmiş maşında parol soruşulur və ya RETROVM_PAROLA istifadə olunur)
+[--ram MB] [--cpu N] [--disk GB] [--iso fayl]
+{a} — Snapşotlar
+{a} — Parametrlər
+{a} — RetroVM
+{a} · {b} · {c} CPU · {d} disk
+{a} · {b} CPU · {c} · {d}
+{a} [{b}] — RetroVM
+{a} idxal edilə bilmədi
+{a} başladılır…
+{a} – Məlumat
+{a} nüvə
+{a} fayl göndərildi
+{a} plagin · GitHub “retrovm-eklenti”
+{a} GB boş · Sürətləndirmə: {b}
+{a} GB yeni {b}
+{a} üçün yükləmə ünvanı tapılmadı
+{a} yüklənir…
+{a} qeydini dayandır və saxla
+{a} – Surət
+{a} element
+{a} virtual CPU
+{a} virtual maşın işləyir
+{a} virtual maşın işləyir · cəmi {b} yaddaş
+{a}, İşləyir
+{a}, Fasilədə
+{a}, Sönülü
+{a}, Saxlanılıb
+{a}% · {b} / {c} MB
+⇣ Pulsuz ƏS yüklə…
+◀ Geri
+● {a} qeydi {b}
+● Cari vəziyyət
+⚠︎ Aparat sürətləndirməsi yoxdur: VM yavaş işləyə bilər.
+⚠︎ Parolu unutsanız, diskdəki məlumatları bərpa etmək mümkün olmayacaq. Şifrələnmiş maşınlar klonlana və ixrac edilə bilməz.
+✓ Windows 11 üçün Secure Boot və TPM 2.0 avtomatik açılır (bu kompüterdə swtpm yoxdur, TPM ötürüləcək).
+✓ Windows 11 üçün Secure Boot və TPM 2.0 avtomatik açılır.
+🔒 Diski parolla şifrələ (qcow2 + LUKS)
+Aç
+Ad
+AD
+Ad tələb olunur.
+Ad və sistem
+Ad:
+Ada görə sırala
+Şəbəkə
+Şəbəkə adapteri:
+Şəbəkə:
+Çək
+Host: {a} · {b} nüvə · {c}
+Bu kompüterdə {a} yaddaş və {b} nüvə var. Tövsiyə olunan dəyərlər seçildi.
+Əsas pəncərədə cihazları VM → Parametrlər → USB bölməsindən əlavə edin.
+Host portu
+Ana plata
+Dərhal sönür; saxlanılmamış məlumatlar itə bilər.
+Dərhal sönür. Saxlanılmamış məlumatlar itə bilər.
+Snapşot
+Snapşot ağacını görmək üçün VM ikonuna klikləyin.
+Snapşot çək
+Snapşot çəkilə bilmədi
+Snapşotlar üçün bütün disklər qcow2 olmalıdır.
+Snapşot maşının indiki halının surətidir. Nəyisə sınamazdan əvvəl birini çəkin, problem olarsa geri qayıdın.
+Snapşotlar
+Snapşotlar
+Snapşotlar üçün disk qcow2 formatında olmalıdır.
+Snapşotlar…
+Apple lisenziyası macOS virtual maşınlarına yalnız Apple avadanlığında icazə verir.
+Alət
+Alətlər panelindən fasilə verə, sıfırlaya, CD taxa, miqyası dəyişə və CRT effektini aça bilərsiniz.
+Alətlər
+Tətbiqdə açıq olan maşını da idarə edə bilərsiniz (söndürmə, saxlama, fasilə…).
+Tətbiq edilə bilmədi
+Parametrlər → Paylaşım bölməsində kompüterinizdəki qovluqları virtual maşına aça bilərsiniz. Qonaq sistemdə onlar \\\\10.0.2.100\\DavWWWRoot ünvanında görünür.
+Parametrlər → Cədvəl bölməsində maşını müəyyən gün və saatlarda başlada və dayandıra bilərsiniz.
+Parametrlər çox böyükdür (ən çox 256 KB).
+Parametrlər…
+Təfərrüatlar
+Təfərrüatlar jurnala yazıldı. İstəsəniz, problemi GitHub-da bildirə bilərsiniz; icazəniz olmadan heç nə göndərilmir.
+Ətraflı bələdçi: repozitoriyada docs/EKLENTI.md
+Bağlantı:
+Bağlı deyil
+Şar ipuclarını göstər
+Şar ipuclarını göstər/gizlət
+Başlanğıc
+Başlat
+Başlat menyusunda “Windows komponentlərini aktivləşdir və ya deaktivləşdir” yazın.
+Yaddaş
+YADDAŞ
+Yaddaş (MB):
+Yaddaş (RAM)
+Yaddaş və prosessor
+Yaddaş və Prosessor
+Yaddaş kifayət etməyə bilər
+Yaddaş:
+Yaddaş: {a} MB / {b} MB
+BIOS (köhnə)
+BIOS-da Intel VT-x / AMD-V-ni açın.
+BIOS-da virtuallaşdırma (Intel VT-x / AMD-V) bağlıdırsa, onu açın.
+Format
+Format:
+Bildiriş pəncərələri göstərə bilər
+Məlumat al
+Bu, kompüterin sıfırlama düyməsini basmaq kimidir; saxlanılmamış məlumatlar itir.
+Kompüterinizdəki VirtualBox maşınları avtomatik tapılır. Onları istənilən vaxt Fayl → VirtualBox-dan idxal ilə əlavə edə bilərsiniz.
+Naməlum əməliyyat
+Naməlum əməliyyat sistemi
+Naməlum əmr: {a}
+Maşının təfərrüatları
+Virtual maşın başladın; canlı qrafiklər burada görünəcək.
+Boş
+Boş VNC portu yoxdur
+Ölçü:
+Bu kompüterdə idxal ediləcək VirtualBox VM-i yoxdur. .vbox faylınız başqa yerdədirsə, onu “Virtual maşın idxal et” ilə .ova kimi idxal edə bilərsiniz.
+Bu bölmədə plagin yoxdur. Öz plagininizi dərc etmək üçün “Plagin necə hazırlanır?” düyməsinə baxın.
+Bu fayl RetroVM paketi deyil.
+Bu plaginin dərc olunmuş buraxılışı yoxdur.
+Bu əməliyyat geri qaytarıla bilməz.
+Bu əməliyyat üçün “{a}” icazəsi lazımdır.
+Bu Macintosh (68k) modeli üçün öz Quadra 800 ROM faylınız lazımdır.\nOnu Parametrlər → Sistem → Macintosh ROM bölməsində seçin.
+Bu Macintosh modeli üçün ROM faylı lazımdır (Parametrlər → Sistem → ROM).
+Bu arxitektura aparat sürətləndirməsindən istifadə edə bilmir; proqram emulyasiyası (TCG) ilə işləyəcək.
+Bu arxitektura üçün QEMU tapılmadı: {a}
+Bu virtual maşın artıq başqa RetroVM pəncərəsində və ya əmr sətrində işləyir.
+Bu virtual maşının diski şifrələnib; başlatmaq üçün parol lazımdır.
+Bu virtual maşının diski şifrələnib; parol tələb olunur.
+Bu VM üçün sürüklə-burax bağlıdır (Parametrlər → Paylaşım).
+Bu VM-in VirtualBox snapşotları var; əsas disk istifadə olunacaq (snapşotlar idxal edilmir).
+Böyüt
+Firuzəyi
+CD/DVD (ISO):
+CD/ISO
+Cirrus Logic (Win95/98)
+Şə
+CRT effekti (tarama xətləri)
+Cü
+İşləyən maşın ixrac edilə bilməz.
+İşləyən virtual maşın yoxdur
+İşləyən virtual maşınlarla birlikdə {a} yaddaş lazım olacaq; bu kompüterdə {b} var. Kompüter yavaşlaya bilər.
+Cihazları işləyən VM-in alətlər panelindəki USB menyusundan qoşa bilərsiniz. Burada hər başlanğıcda avtomatik qoşulacaq cihazları seçin.
+İşləyir
+Çə
+nüvə
+Nüvə (-kernel):
+Çıx
+Çıxart
+Çıx
+Çıxışda quraşdır
+Çox yüngül (300 MB), server
+Zibil qutusu
+Zibil qutusuna at
+Şahmat taxtası
+Yığ
+Saxlama
+Naxış
+İxrac et…
+İxrac edilə bilmədi
+İxrac edildi: {a}
+İxrac tamamlandı
+İxracdan əvvəl virtual maşını söndürün.
+Digər
+Digər / Naməlum
+Digər Linux
+Dil və əlçatanlıq
+Dil:
+Dillər
+Disk
+Disk (oxuma / yazma)
+Disk {a}/{b} çevrilir
+Disk tapılmadı: {a}
+Disk faylları qovluqda qalır.
+Disk faylı tapılmadı:\n{a}
+Disk çevrilə bilmədi: {a}
+Disk əlavə et…
+Disk təsvirləri
+Disk idxal et…
+Disk yaradıla bilmədi: {a}
+Disk şifrələməsi
+Disk yoxdur (canlı CD / öz ƏS)
+Disk:
+Disket (A:):
+Disketdən yüklə
+Diskin kilidini açmaq üçün parolu daxil edin.
+Aparat sürətləndirməsi
+Aparat sürətləndirməsi bağlıdır
+Aparat sürətləndirməsini necə açmaq olar?
+Aparat sürətləndirməsi yoxdur: VM yavaş işləyə bilər.
+DOS / Retro
+DOS oyunları və köhnə proqramlar
+Sound Blaster 16, Cirrus qrafikası və disket sürücüsü DOS və Windows 98 kimi köhnə sistemlər üçün hazırdır.
+Fayl
+Fayl tələb olunur.
+Fayl göndərilə bilmədi
+Plagini fayldan quraşdır…
+Fayldan quraşdır…
+Faylları virtual maşın pəncərəsinə sürükləsəniz, onlar “Gələn fayllar” paylaşımına kopyalanır.
+Çevirmə alınmadı: {a}
+Fasilə
+Fasilədə
+Fasilə verir / davam etdirir
+VƏZİYYƏT
+Vəziyyət saxlanıla bilmədi: {a}
+Vəziyyət:
+Vəziyyətə görə sırala
+Vəziyyətlərini saxla və çıx
+Vəziyyəti saxlayır və söndürür
+Vəziyyəti saxla
+Vəziyyəti saxla: maşın olduğu kimi dondurulur və sonra qaldığı yerdən davam edir.
+Sadə
+Düzəliş
+Düzəlişlər
+Redaktə
+Əlavə QEMU arqumentləri:
+Plaginin adı (ad) yoxdur.
+Yanlış plagin ID-si (kiçik hərflər, rəqəmlər, nöqtə, defis; 3–64 simvol).
+Plagin quraşdırıla bilmədi
+Plagin mağazası
+Plagin mağazası…
+Plagin necə hazırlanır?
+Plagin paketi çox böyükdür (ən çox 50 MB).
+Plagin paketi çox böyükdür.
+eklenti.json oxuna bilmədi.
+Plaginlər
+Plaginlər və mağaza
+Plaginlər yeni mövzular, əməliyyat sistemi profilləri, dil paketləri, alətlər və interfeys düzəlişləri əlavə edir.
+Plagin axtar…
+Plagini yenilə
+Ekran
+Ekran görüntüsü al (PNG)
+Ekran görüntüsü saxlanıldı
+Ekran görüntüləri və qeyd
+Ekran hələ hazır deyil.
+Videokart:
+Ekranı görmək üçün RetroVM tətbiqində onun ikonuna iki dəfə klikləyin.
+Ekransız başlayır; Ctrl+C söndürmə siqnalı göndərir
+Ən azı 6 simvoldan ibarət parol seçin.
+Ən asanı: VM pəncərəsində CD/ISO → Qonaq əlavələrini tax seçin. Quraşdırma Z: sürücüsünü avtomatik qoşur və panonu açır.
+Ən yeni (max)
+Etiket
+Etiket:
+Etiket…
+Etiketə görə sırala
+Fəaliyyət monitoru
+bəli
+F10 menyu zolağını açır; ox düymələri ilə hərəkət edin və Enter ilə seçin. Düymələr arasında keçmək üçün Tab istifadə edin.
+Siçan tutulub · buraxmaq üçün sağ Ctrl düyməsini basın
+Filtr əlavə et
+Fiş çəkilir…
+Fişi çək
+Fişi çəkir (dərhal söndürür)
+GDB-ni gözlə (-S)
+GDB serveri
+Düzgün --sistem verin. Siyahı üçün: retrovm profiller
+Yanlış repozitoriya adı
+Yanlış fayl yolu
+Yanlış plagin ID-si
+Yanlış eklenti.json
+Gələn fayllar
+Təkmil
+Tərtibatçı:
+Ümumi
+Ümumi 64-bit
+Geri al
+GIF
+GIF qeydini başlat (ən çox 20 s)
+GitHub sorğu limitinə çatıldı; bir neçə dəqiqədən sonra yenidən cəhd edin.
+GitHub-da bildir
+GitHub-da əvvəlcədən doldurulmuş problem səhifəsi açılır. Göndərməzdən əvvəl məzmunu görə və dəyişə bilərsiniz; ev qovluğunuz və istifadəçi adınız gizlədilir.
+Səma
+Görünüş
+Gözdən keçir…
+Boz
+Yenilə
+Yeniləmə yükləndi. İndi yenidən başladıb quraşdırılsın? (Əvvəlcə işləyən VM-ləri söndürün.)
+Günlər
+Jurnalı göstər
+Jurnalın son sətirləri:
+Təhlükəli fayl yolu: {a}
+Xəta:
+xeyr
+Hazırlanır…
+Hədəf fayl tələb olunur.
+Hələ snapşot yoxdur. VM işləyərkən alətlər panelindəki “Snapşot” düyməsindən istifadə edin.
+Hələ qayda yoxdur.
+Hələ virtual maşın yoxdur. Yaratmaq üçün: retrovm olustur "Ad" --sistem Ubuntu
+Hamısına söndürmə siqnalı göndər
+Hamısının fişini çək
+Hər kəs plagin dərc edə bilər: eklenti.json və fayllarınızı .rvplugin kimi paketləyin, açıq GitHub repozitoriyasında buraxılış kimi dərc edin və repozitoriyaya “retrovm-eklenti” mövzusunu əlavə edin. O, avtomatik olaraq mağazada görünür.
+Sürətləndirmə: {a} · TPM: {b}
+IMG (xam)
+ISA PC (çox köhnə)
+ISO faylınız yoxdursa, “Pulsuz ƏS yüklə” ilə ən son Ubuntu, Debian, Fedora, Alpine, FreeBSD və FreeDOS-u yükləyə bilərsiniz.
+ISO faylı
+ISO faylı tapılmadı:\n{a}\nParametrlər → Saxlama bölməsində yeni ISO seçin.
+ISO kitabxanası
+ISO seç və tax…
+ISO seçilməyib
+Tor
+i440FX (klassik)
+İdxal et
+İdxal edilə bilmədi
+İdxal edildi: “{a}” ({b})
+İdxal və ixrac
+İki parol sahəsi eyni olmalıdır.
+İrəli ▶
+Yüklə
+Yüklənə bilmədi
+Yüklənir…
+Yükləmə alınmadı
+Yükləmə alınmadı: HTTP {a}
+Yükləmə alınmadı.
+Yükləmə səhifəsi
+İngiliscə əmr adları da işləyir: list, info, start, shutdown, poweroff, save, pause, resume, create, export, import.
+İnternetə qoşula bilər
+Tələb olunan icazələr
+Əməliyyat
+Əməliyyat alınmadı
+Prosessor
+Prosessor modeli:
+Prosessor sayı:
+Prosessor:
+Prosessor: {a}%
+Əməliyyat sistemi
+Əməliyyat sistemi yükləmə kataloquna yeni ünvanlar əlavə edə bilər
+Əməliyyat sisteminə “sön” deyilir; açıq fayllar təhlükəsiz saxlanılır.
+Əməliyyat sistemini quraşdıracağınız ISO faylını seçin (istəyə bağlı, sonra da taxıla bilər).
+Əməliyyat sistemləri
+Əməliyyat sistemləri qaydasında sönür, sonra RetroVM bağlanır.
+Çıxar
+Sönülü
+Söndü.
+Söndür (siqnal)
+Söndürmə seçimləri
+Söndürmə siqnalı göndər
+Söndürmə siqnalı göndər: əməliyyat sistemi özünü qaydasında söndürür. Fişi çək: dərhal söndürür, saxlanılmamış məlumatlar itə bilər.
+Söndürmə siqnalı göndərildi, gözlənilir…
+Söndürmə siqnalı göndərildi. Əməliyyat sistemi sönür…
+Söndürmə siqnalı göndərir (əməliyyat sistemi qaydasında sönür)
+Tünd Platinum
+Stabil, şəbəkədən quraşdırma
+Saxlanılıb
+Saxlanılmış vəziyyət bərpa olunur…
+Saxla…
+Qeyd
+Qeyd başlamadı
+Qeyd düyməsi ilə ekran görüntüsü, video və ya GIF saxlaya bilərsiniz. Fayllar Şəkillər və Videolar qovluqlarınızdakı RetroVM qovluğunda saxlanılır.
+Öz ƏS / Tərtibatçı
+Mənim ƏS-im
+Kəs
+Qırmızı
+ID
+Klassik
+Klassik Mac
+Klassik UNIX
+Qovluq
+Qovluq / Etiket:
+Qovluq əlavə et…
+Qovluq:
+Qovluqda göstər
+Qovluğa köçür…
+Qovluq yoxdur (iş masası)
+Klaviatura və əlçatanlıq
+Klonla
+Klonla…
+Klonlama alınmadı: {a}
+Klonlana bilmədi
+əmr sətri
+Əmr sətri
+Əmr sətri aləti
+Əmr sətri alətini quraşdır
+Əmr sətri:
+Kopyala
+Körpü (TAP)
+Körpü rejimi üçün TAP-Windows adapteri lazımdır.
+Mövcud sistem profillərini siyahılayır
+İstifadə:
+Qayda əlavə et
+Quraşdırıla bilmədi
+Quraşdırıldı
+Quraşdırma mediası
+Quraşdırma mediası
+Tünd göy
+Linux-da istifadəçini kvm qrupuna əlavə edin:
+Siyahı kimi
+Siyahıdan çıxar
+Yenidən cəhd edin.
+macOS üçün OpenCore yükləyici təsviri seçilməyib.
+macOS üçün OpenCore yükləyicisi və SMC açarı lazımdır. Apple lisenziyası macOS virtual maşınlarına yalnız Apple avadanlığında icazə verir.
+macOS üçün SMC açarı (OSK) daxil edilməyib; onu Parametrlər → Sistem → macOS bölməsində əlavə edin.
+macOS qonaq sistemi üçün OpenCore və SMC açarı qurulmalıdır.
+Mağaza yüklənə bilmədi (HTTP {a}).
+Mağazada hər kəs plagin dərc edə bilər. Plagin fayllara, şəbəkəyə və ya virtual maşınlara giriş istəyəndə quraşdırma zamanı icazə soruşulur.
+Maşın
+Maşın → İxrac ilə maşını .retrovm paketi və ya VirtualBox və VMware-in aça biləcəyi OVA kimi saxlaya bilərsiniz.
+Maşın 2 dəqiqə ərzində sönmədi.
+Maşın olduğu kimi dondurulur; sonra qaldığı yerdən davam edir.
+Maşının ekranına kliklədikdə klaviatura və siçan ona keçir. Buraxmaq üçün sağ Ctrl düyməsini basın.
+İş masası fonu…
+İş masası və seçimlər
+İş masası, ən populyar Linux
+Mavi
+Mövcud diskdən istifadə et
+Microsoft sənədləri
+Arxitektura:
+Kiçik iş masası (250 MB)
+Qonaq əlavələrinin ISO faylı bu quraşdırmada tapılmadı.
+Qonaq əlavələri taxıldı
+Qonaq əlavələrini tax
+Qonaq sistemdə, “Gələn fayllar” paylaşımında: {a}
+Qonaq sistemdə CD sürücüsünü açın və windows\\RetroVM-Kur.cmd faylını “İdarəçi kimi işə sal” ilə başladın.
+Qonaq sistemdə paylaşımlar Windows-da \\\\10.0.2.100\\DavWWWRoot, Linux-da dav://10.0.2.100/ ünvanındadır.
+Qonaq sistemdə terminal açın və CD-dəki linux/retrovm-kur.sh faylını sudo ilə işə salın.
+Bənövşəyi
+Necə açmaq olar? (veb)
+Nöqtəli
+Qeydlər:
+Yarat
+Yaratdıqdan sonra başlat
+Yaradılmış QEMU əmri (yalnız oxumaq üçün):
+OpenCore təsviri:
+Optik sürücü
+Optik sürücü:
+Ortaq pano (kopyala/yapışdır)
+Ortaq pano və avtomatik ayırdetmə üçün CD/ISO → Qonaq əlavələrini tax seçin və CD-dəki quraşdırmanı işə salın.
+Avtomatik
+Avtomatik (sistem dili)
+Avtomatik ayırdetmə (qonaq)
+Sistemə girişdə RetroVM-i başlat (cədvəllər üçün)
+Sistemdən çıxıb yenidən daxil olun.
+OVA daxilində .ovf tapılmadı
+Miqyas:
+Miqyas: Sığdır
+Miqyaslama:
+Əvvəlcə virtual maşın seçin
+Əvvəlcə maşını söndürün.
+Əvvəlcə virtual maşını söndürün
+Məs. 2222 → 22 (SSH)
+Məs. iş günləri: 09:00-da başlat, 18:00-da söndür
+Məsələn, “retrovm liste” maşınları göstərir, “retrovm baslat” isə maşını ekransız başladır.
+Xülasə
+Paketdə eklenti.json yoxdur.
+Parol (təkrar):
+Parol çox qısadır
+Yanlış parol
+Yanlış parol.
+Parol:
+Parollar uyğun gəlmir
+Parolu unutsanız, diskdəki məlumatları bərpa etmək mümkün olmayacaq.
+Paylaşılan qovluqlar
+Paylaşılan qovluqlar yalnız NAT şəbəkə rejimində işləyir.
+Paylaşım
+Paylaşım və qonaq əlavələri
+Ba
+Pəncərəyə sığdır
+Pəncərəni bağla
+Ca
+Piksel şrift
+Pikselə dəqiq 1x
+Pikselə dəqiq 2x
+Port yönləndirmə (NAT)
+Protokol
+Be
+qcow2 (tövsiyə olunur, snapşotlar)
+QEMU başlaya bilmədi (çıxış {a}):\n{b}
+QEMU tapılmadı
+QEMU çıxışı
+QEMU xətası
+Retro görünüşlü, QEMU əsaslı virtual maşın meneceri.
+QMP bağlantısı bağlandı
+QMP-yə qoşulmaq mümkün olmadı
+QMP qoşulmayıb
+Rəng
+Şəkil…
+Ən son versiya rəsmi serverlərdən yüklənir və Sənədlər\\RetroVM\\ISO qovluğunda saxlanılır.
+Retro
+Retro səs effektləri
+RetroVM {a} çıxdı
+RetroVM {a} hazırdır
+RetroVM açılanda bu maşını avtomatik başlat
+RetroVM gözlənilməz xəta ilə qarşılaşdı.
+RetroVM haqqında
+RetroVM paketi (.retrovm)
+RetroVM paketindəki QEMU qovluğu yoxa çıxıb. Tətbiqi yenidən quraşdırmağa çalışın.
+RetroVM köməyi
+Vaxt
+Sərt disk
+Sərt disk
+Sağ Ctrl
+Sağ Ctrl: klaviaturanı burax
+Ça
+Yalnız oxumaq üçün
+Virtual disklər
+Virtual disklər də silinir.
+Virtual maşın
+Virtual maşının adı tələb olunur. Siyahı üçün: retrovm liste
+Virtual maşın başladıla bilmədi
+Virtual maşın gözlənilmədən dayandı
+Virtual maşın tapılmadı
+Virtual maşın dayandı
+Virtual maşın idxal et (.retrovm / .ova)…
+Virtual maşın idxal edilir
+Virtual maşın söndü
+Virtual maşın yaradıla bilmədi
+Virtual maşın paketləri
+Virtual maşın pəncərəsi
+Virtual maşın sıfırlansın?
+Virtual maşın şifrələnib
+Virtual maşınlar
+Virtual maşınları başlada, fasilə verə və söndürə bilər
+Virtual maşınların adlarını, vəziyyətlərini və parametrlərini görə bilər
+Virtual maşınınıza ad verin
+Virtual maşınla nə etmək istəyirsiniz?
+Virtual maşını klonla
+Sarı
+Səhifə
+Seç…
+Seçdikləriniz RetroVM-ə əlavə olunur. Disklər kopyalanmır; olduqları yerdə istifadə olunur.
+Ardıcıl konsol pəncərəsi
+Səs
+Səs birbaşa kompüterinizin dinamiklərindən çalınır.
+Səs kartı:
+Sıfırla
+Sığdır
+Sehrbaz ardıcıllıqla ad və sistem, yaddaş, disk və quraşdırma mediasını soruşur. Seçdiyiniz sistem üçün tövsiyə olunan dəyərlər doldurulur.
+çıxar
+Sil
+İkonlar kimi
+İkonlar arasında ox düymələri ilə hərəkət edin; Enter maşını başladır. Ctrl+N yeni maşın, Ctrl+M Fəaliyyət monitoru, Ctrl+W pəncərəni bağlayır.
+Sistem
+SİSTEM
+Sistem:
+SMC açarı (OSK):
+Son 90 saniyə
+Sonra qaldıqları yerdən davam edirlər (qcow2 olmayan diskli VM-lər söndürülür).
+Problem bildir
+Problem bildir…
+Standart format; disklər VMDK-ya çevrilir.
+Standart VGA
+Sürücü boşdur
+Faylları sürüklə-burax ilə göndər
+Sürüklə-burax ilə göndərilən fayllar “Gələn fayllar” paylaşımına düşür.
+Versiya {a}
+Versiya:
+Buraxılışda .rvplugin faylı tapılmadı.
+Versiyanı göstərir
+swtpm tapılmadı: TPM olmadan başladılır. Windows 11 quraşdırmaq üçün RetroVM TPM yoxlamasını ötürən üsulu təklif edir.
+Şifrələmə yalnız qcow2 diskləri ilə istifadə oluna bilər.
+Şifrələnib
+Şifrələnmiş maşınlara parol lazımdır, ona görə cədvəllə başladıla bilməz.
+Maşın şifrələndiyi üçün planlaşdırılmış başlanğıc ötürüldü (parol lazımdır).
+Şifrələnmiş virtual maşınlar ixrac edilə bilməz.
+Şifrələnmiş virtual maşınlar klonlana bilməz.
+İndi yox
+Cari vəziyyət: {a}
+Taxıla bilmədi
+Taxıldı: {a}
+Tam ekran
+OK
+OK düyməsini basın və kompüteri yenidən başladın.
+USB cihazı təyin edilməyib
+Köçür
+Daşınan versiya özünü yeniləyə bilmir; yeni versiyanı yükləmə səhifəsindən ala bilərsiniz.
+Mövzu
+Mövzu və iş masası…
+Mövzular
+Mövzular, əməliyyat sistemi profilləri, dillər və alətlər
+Seçimlər…
+Seçimlərdə mətni böyüdə, yüksək kontrastlı mövzunu və şar ipuclarını aça bilərsiniz.
+Narıncı
+Düymələr
+Bütün parametrlər və disklər bir faylda; başqa RetroVM-də iki kliklə açılır.
+Bütün fayllar
+Bütün faylları ilə sil
+Bütün virtual maşınları və onların vəziyyətini göstərir
+Hamısı
+Hamısını seç
+Növlər:
+Ubuntu, Debian, Fedora, Alpine, FreeBSD, FreeDOS…
+UEFI dəyişənləri hazırlana bilmədi: {a}
+UEFI mikroproqramı tapılmadı ({a}); BIOS sınanacaq.
+USB parametrləri…
+USB cihazları
+Pulsuz əməliyyat sistemi yüklə
+İstehsalçı ID-si
+Məhsul ID-si
+Mikroproqram
+Mikroproqram:
+mövcuddur
+Ləğv et
+Və quraşdıracağınız əməliyyat sistemini seçin.
+Şin
+Video
+Video yaddaş (MB):
+Video qeydini başlat (WebM)
+VirtIO (Linux, avtomatik ayırdetmə)
+VirtualBox virtual maşını tapılmadı
+VirtualBox-dan idxal et…
+VM tapılmadı
+VM işləyir, amma çox yavaş olacaq. Sürətləndirməni açmaq üçün:
+VM işləmir
+VM portu
+Vurğu rəngi:
+Windows 11 üçün Secure Boot və TPM 2.0 avtomatik açılır.
+Windows düyməsi
+Windows düyməsi və ya Alt+Tab kimi kombinasiyaları göndərmək üçün “Düymələr” menyusundan istifadə edin.
+Virtual maşınların sürətli işləməsi üçün Windows-da “Windows Hypervisor Platform” açıq olmalıdır.
+Windows-da USB ötürülməsi üçün cihaza WinUSB drayveri lazım ola bilər.
+Yapışdır
+Kömək
+Kömək → Əmr sətri alətini quraşdır ilə “retrovm” əmrindən istifadə edə bilərsiniz.
+Köməkdə axtar…
+Mətn ölçüsü:
+Yeni Komanda sətri / PowerShell pəncərəsi açın və “retrovm yardim” yazın.
+Yeni virtual disk yaradın və ya mövcud diskdən istifadə edin.
+Yeni virtual maşın üçün iş masasındakı “Yeni VM” ikonuna iki dəfə klikləyin və ya Fayl → Yeni virtual maşın seçin.
+Yeni disk yarat
+Yeni qovluq
+Yeni qovluq
+Yeni maşın yaradarkən diski parolla şifrələyə bilərsiniz. Maşın hər başlananda parol soruşur.
+Yeni virtual maşın
+Yeni virtual maşın…
+Yeni texnologiyalar, GNOME
+Yeni VM
+Yenidən başlat
+Yaşıl
+Yaşıl fosfor
+Yenə də başlat
+mövcud deyil
+Heç biri
+Heç biri (TCG)
+Çipset:
+Yüklənir…
+Quraşdırılıb
+Yüksək kontrast
+Cədvəl
+Cədvəllər RetroVM açıq olduqca işləyir. Seçimlərdə “Sistemə girişdə RetroVM-i başlat” seçimini aça bilərsiniz.
+Cədvəllər RetroVM açıq olduqca işləyir. Seçimlərdə RetroVM-in sistemə girişdə başlamasını təmin edə bilərsiniz.
+Planlaşdırılmış əməliyyat alınmadı: {a}
+Planlaşdırılmış əməliyyatlar
+Zip daxilində ISO tapılmadı
