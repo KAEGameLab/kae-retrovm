@@ -879,3 +879,60 @@ La instalación usa el disco virtual; los discos de su equipo no se tocan.
 Tras la instalación, los complementos del invitado activan el portapapeles y las carpetas compartidas.
 La red está lista automáticamente mediante NAT.
 Elija la unidad de instalación en el menú de OpenCore.
+Atajos de teclado…
+Atajos de teclado
+Atajos de teclado
+Novedades
+¿Qué hay de nuevo?
+Buscar actualizaciones…
+Buscar actualizaciones
+Buscando actualizaciones…
+La búsqueda de actualizaciones solo funciona en la versión instalada.
+No se pudo descargar la actualización
+Descargar y reiniciar
+Versión de desarrollo
+RetroVM {a} es la versión más reciente.
+¿Descargar e instalar la nueva versión? RetroVM se reinicia al terminar la descarga; si hay máquinas virtuales en ejecución, se le pedirá guardarlas antes.
+Descargando actualización… {a} %
+No se pudo comprobar: {a}
+RetroVM se actualizó a {a}
+Novedades de RetroVM {a}
+OStore: descargue 18 sistemas operativos con un clic, con versión actual, verificación por suma oficial y reanudación.
+11 complementos listos; 5 vienen instalados. Ahora los complementos tienen sus propios ajustes.
+Comprobación previa: archivos que faltan y puertos ocupados se corrigen con un clic.
+Inicio más rápido; sin dispositivo de sonido, las máquinas arrancan sin sonido.
+Consejos de instalación y pregunta «¿Expulsar el disco?» al terminar.
+Menú rápido con clic derecho y zoom (Ctrl+rueda) en la ventana de la VM.
+Elección del icono de la app y efecto de ventana con zoom.
+Atajos de teclado personalizables y prioridad de CPU de las máquinas virtuales.
+Las actualizaciones ahora se descargan e instalan desde la app.
+Restaurar predeterminados
+Buscar atajos…
+Haga clic para cambiar
+Pulse una tecla…
+Esc: cancelar · Retroceso: quitar atajo
+Las letras y números deben usarse con Ctrl o Alt.
+«{a}» ya usa este atajo.
+Ventana principal
+Nueva máquina virtual
+Iniciar la máquina seleccionada
+Ajustes de la máquina seleccionada
+Obtener información
+Buscar máquinas
+Preferencias
+OStore
+Mover a la papelera
+Liberar teclado y ratón (tecla anfitrión)
+Pantalla completa (con tecla anfitrión)
+Tecla anfitrión+F
+Acercar / alejar
+Ctrl+rueda
+{a}: liberar teclado
+Alt derecho
+Ctrl izquierdo
+Windows derecho
+Prioridad:
+Baja (segundo plano)
+Normal
+Alta (más fluido)
+Sin permiso para prioridad alta; se ejecuta con prioridad normal.

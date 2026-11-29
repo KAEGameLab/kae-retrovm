@@ -879,3 +879,60 @@ L’installazione usa il disco virtuale; i dischi del tuo computer non vengono t
 Dopo l’installazione, le aggiunte guest attivano appunti e cartelle condivise.
 La rete è pronta automaticamente tramite NAT.
 Scegli l’unità di installazione dal menu di OpenCore.
+Scorciatoie da tastiera…
+Scorciatoie da tastiera
+Scorciatoie da tastiera
+Novità
+Cosa c’è di nuovo?
+Controlla aggiornamenti…
+Controlla aggiornamenti
+Controllo aggiornamenti…
+Il controllo aggiornamenti funziona solo nella versione installata.
+Impossibile scaricare l’aggiornamento
+Scarica e riavvia
+Versione di sviluppo
+RetroVM {a} è la versione più recente.
+Scaricare e installare la nuova versione? RetroVM si riavvia al termine del download; se ci sono macchine virtuali in esecuzione ti verrà chiesto di salvarle prima.
+Download aggiornamento… {a}%
+Impossibile controllare: {a}
+RetroVM è stato aggiornato a {a}
+Novità di RetroVM {a}
+OStore: scarica 18 sistemi operativi con un clic, con versione aggiornata, verifica tramite checksum ufficiale e ripresa.
+11 plugin pronti, 5 già installati. I plugin ora hanno le proprie impostazioni.
+Controllo prima dell’avvio: file mancanti e porte occupate si correggono con un clic.
+Avvio più rapido; senza dispositivo audio le macchine partono senza suono.
+Suggerimenti di installazione e domanda “Espellere il disco?” al termine.
+Menu rapido con clic destro e zoom (Ctrl+rotella) nella finestra della VM.
+Scelta dell’icona dell’app ed effetto finestra con zoom.
+Scorciatoie personalizzabili e priorità CPU delle macchine virtuali.
+Gli aggiornamenti ora si scaricano e installano dall’app.
+Ripristina predefiniti
+Cerca scorciatoie…
+Fai clic per cambiare
+Premi un tasto…
+Esc: annulla · Backspace: rimuovi scorciatoia
+Lettere e cifre vanno usate con Ctrl o Alt.
+“{a}” usa già questa scorciatoia.
+Finestra principale
+Nuova macchina virtuale
+Avvia la macchina selezionata
+Impostazioni della macchina selezionata
+Ottieni informazioni
+Cerca macchine
+Preferenze
+OStore
+Sposta nel cestino
+Rilascia tastiera e mouse (tasto host)
+Schermo intero (con tasto host)
+Tasto host+F
+Ingrandisci / riduci
+Ctrl+rotella
+{a}: rilascia tastiera
+Alt destro
+Ctrl sinistro
+Windows destro
+Priorità:
+Bassa (in background)
+Normale
+Alta (più fluido)
+Nessun permesso per la priorità alta; in esecuzione con priorità normale.

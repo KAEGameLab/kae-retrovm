@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
-const FILES = ['renderer/app.js', 'renderer/vm.js', 'renderer/ui.js', 'renderer/a11y.js', 'renderer/help.js', 'renderer/plugins-ui.js', 'renderer/install-tips.js', 'renderer/ostore.js', 'main.js',
+const FILES = ['renderer/app.js', 'renderer/vm.js', 'renderer/ui.js', 'renderer/a11y.js', 'renderer/help.js', 'renderer/plugins-ui.js', 'renderer/install-tips.js', 'renderer/shortcuts.js', 'src/updater.js', 'renderer/ostore.js', 'main.js',
   'cli/retrovm.js', 'src/qemu-args.js', 'src/qemu-runner.js', 'src/vm-store.js', 'src/portability.js', 'src/downloads.js', 'src/plugins.js', 'src/plugin-host.js', 'src/updater.js', 'src/profiles.js'];
 const TR_CHARS = /[çğıöşüÇĞİÖŞÜ]/;
 const TR_WORDS = /\b(ve|bir|için|ile|yok|var|Ayarlar|Sanal|makine|Kapat|Başlat|Dosya|Disk|Bellek|Seç|Tamam|Vazgeç|Yeni|Klasör|Etiket|Yardım|Tema|Renk|Desen|Kur|Sil|Ağ|Ses|Ekran|Genel|Sistem|Kayıt|Tuşlar|Diller|Araçlar|Temalar)\b/;

@@ -25,13 +25,13 @@
   }
 
   const MENUS = {
-    dosya: [['Yeni Sanal Makine…', 'Ctrl+N', () => openWizard()], ['OStore…', '', () => window.RVOStore.open()], ['Yeni Klasör', '', () => newGroup()], ['Disk İçe Aktar…', 'Ctrl+I', () => importDisk()], '-', ['Sanal Makine İçe Aktar (.retrovm / .ova)…', '', () => importVMFile()], ['VirtualBox’tan Aktar…', '', () => vboxImport(false)], '-', ['Masaüstü Arka Planı…', '', () => openDesktopPrefs()], ['Tercihler…', 'Ctrl+,', () => openDesktopPrefs()], '-', ['Çıkış', 'Ctrl+Q', () => (api.requestQuit ? api.requestQuit() : api.win('close'))]],
+    dosya: [['Yeni Sanal Makine…', '@yeni', () => openWizard()], ['OStore…', '@ostore', () => window.RVOStore.open()], ['Yeni Klasör', '', () => newGroup()], ['Disk İçe Aktar…', '', () => importDisk()], '-', ['Sanal Makine İçe Aktar (.retrovm / .ova)…', '', () => importVMFile()], ['VirtualBox’tan Aktar…', '', () => vboxImport(false)], '-', ['Masaüstü Arka Planı…', '', () => openDesktopPrefs()], ['Tercihler…', '@tercihler', () => openDesktopPrefs()], '-', ['Çıkış', 'Ctrl+Q', () => (api.requestQuit ? api.requestQuit() : api.win('close'))]],
     duzen: [['Geri Al', 'Ctrl+Z', null, true], '-', ['Kes', 'Ctrl+X', null, true], ['Kopyala', 'Ctrl+C', null, true], ['Yapıştır', 'Ctrl+V', null, true], ['Tümünü Seç', 'Ctrl+A', null, true]],
-    makine: [['Başlat', 'Ctrl+B', () => selected() && startVM(selected())], ['Ayarlar…', 'Ctrl+S', () => selected() && openSettings(selected())], ['Bilgi Al', 'Ctrl+İ', () => selected() && openInfo(selected())], '-',
-      ['Klonla…', '', () => selected() && cloneVM(selected())], ['Dışa Aktar…', '', () => selected() && exportVM(selected())], ['Etiket', '', () => selected() && pickLabel(selected())], ['Klasöre Taşı…', '', () => selected() && moveToGroup(selected())], '-', ['Çöp Kutusuna At', 'Del', () => selected() && trashVM(selected())]],
-    gorunum: [['Simge Olarak', '', () => setView('icons')], ['Liste Olarak', '', () => setView('list')], '-', ['Küçük Simgeler', '', () => setIconSize('kucuk')], ['Orta Simgeler', '', () => setIconSize('orta')], ['Büyük Simgeler', '', () => setIconSize('buyuk')], '-', ['Ada Göre Sırala', '', () => sortBy('name')], ['Duruma Göre Sırala', '', () => sortBy('state')], ['Etikete Göre Sırala', '', () => sortBy('label')], '-', ['Etkinlik Monitörü', 'Ctrl+M', () => openActivityMonitor()], ['Tema ve Masaüstü…', '', () => openDesktopPrefs()]],
+    makine: [['Başlat', '@baslat', () => selected() && startVM(selected())], ['Ayarlar…', '@ayarlar', () => selected() && openSettings(selected())], ['Bilgi Al', '@bilgi', () => selected() && openInfo(selected())], '-',
+      ['Klonla…', '', () => selected() && cloneVM(selected())], ['Dışa Aktar…', '', () => selected() && exportVM(selected())], ['Etiket', '', () => selected() && pickLabel(selected())], ['Klasöre Taşı…', '', () => selected() && moveToGroup(selected())], '-', ['Çöp Kutusuna At', '@sil', () => selected() && trashVM(selected())]],
+    gorunum: [['Simge Olarak', '', () => setView('icons')], ['Liste Olarak', '', () => setView('list')], '-', ['Küçük Simgeler', '', () => setIconSize('kucuk')], ['Orta Simgeler', '', () => setIconSize('orta')], ['Büyük Simgeler', '', () => setIconSize('buyuk')], '-', ['Ada Göre Sırala', '', () => sortBy('name')], ['Duruma Göre Sırala', '', () => sortBy('state')], ['Etikete Göre Sırala', '', () => sortBy('label')], '-', ['Etkinlik Monitörü', '@etkinlik', () => openActivityMonitor()], ['Tema ve Masaüstü…', '', () => openDesktopPrefs()]],
     eklentiler: [['Eklenti Mağazası…', '', () => window.RVPlugins.openStore()], ['Dosyadan Eklenti Kur…', '', async () => { const f = await api.pickFile('plugin'); if (f) window.RVPlugins.installFile(f); }]],
-    yardim: [['Günün İpucu…', '', () => showTip(true)], ['RetroVM Yardım', 'F1', () => window.RVHelp.open()], ['Balon İpuçlarını Göster/Gizle', '', () => toggleBalloons()], '-', ['Sorun Bildir…', '', () => reportProblem()], ['Donanım Hızlandırma Nasıl Açılır?', '', () => showAccelHelp(true)], ['Komut Satırı Aracını Kur', '', () => installCli()], '-', ['RetroVM Hakkında', '', () => openAbout()]],
+    yardim: [['Günün İpucu…', '', () => showTip(true)], ['RetroVM Yardım', '@yardim', () => window.RVHelp.open()], ['Klavye Kısayolları…', '@kisayollar', () => openShortcuts()], ['Balon İpuçlarını Göster/Gizle', '', () => toggleBalloons()], '-', ['Sorun Bildir…', '', () => reportProblem()], ['Donanım Hızlandırma Nasıl Açılır?', '', () => showAccelHelp(true)], ['Komut Satırı Aracını Kur', '', () => installCli()], '-', ['Neler Yeni?', '', () => openWhatsNew()], ['Güncellemeleri Denetle…', '', () => checkUpdates(true)], ['RetroVM Hakkında', '', () => openAbout()]],
   };
   let openMenu = null;
   function buildMenus() {
@@ -41,7 +41,8 @@
       MENUS[m.dataset.menu].forEach((it) => {
         if (it === '-') return dd.appendChild(h('<div class="sep"></div>'));
         const [label, key, fn, disabled] = it;
-        const el = h(`<div class="item ${disabled ? 'disabled' : ''}"><span>${esc(label)}</span><span class="key">${esc(key)}</span></div>`);
+        const sc = key && key[0] === '@' ? key.slice(1) : '';
+        const el = h(`<div class="item ${disabled ? 'disabled' : ''}"><span>${esc(label)}</span><span class="key" data-notr ${sc ? `data-sc="${sc}"` : ''}>${esc(sc ? window.RVKeys.label(sc) : key)}</span></div>`);
         el.addEventListener('mouseup', () => { closeMenus(); if (!disabled && fn) fn(); });
         dd.appendChild(el);
       });
@@ -50,18 +51,20 @@
       m.addEventListener('mouseenter', () => { if (openMenu && openMenu !== m) { closeMenus(); openDropdown(m); } });
     });
     addEventListener('mousedown', (e) => { if (!(e.target.closest && e.target.closest('.dropdown'))) closeMenus(); });
+    // Q151: kısayollar kullanıcı tarafından değiştirilebilir (RVKeys)
     addEventListener('keydown', (e) => {
-      if (!e.ctrlKey) return;
-      const k = e.key.toLowerCase();
-      if (k === 'n') { e.preventDefault(); openWizard(); }
-      if (k === 'b' && selected()) { e.preventDefault(); startVM(selected()); }
-      if (k === 's' && selected()) { e.preventDefault(); openSettings(selected()); }
-      if (k === 'i' && selected()) { e.preventDefault(); openInfo(selected()); }
-      if (k === 'm') { e.preventDefault(); openActivityMonitor(); }
-      if (k === 'f') { e.preventDefault(); let s = $('.window.active .vm-search') || $('.vm-search'); if (!s) { openManager().then(() => { const n = $('.vm-search'); if (n) n.focus(); }); return; } s.focus(); s.select(); }
+      if (capturingKey) return;
+      const act = window.RVKeys.match(e, 'main'); if (!act) return;
+      const typing = e.target.closest && e.target.closest('input,textarea,select,[contenteditable]');
+      if (typing && !(e.ctrlKey || e.altKey || /^F\d+$/.test(e.key))) return; // yazarken düz tuşları kaçırma
+      const run = {
+        yeni: () => openWizard(), ostore: () => window.RVOStore.open(), tercihler: () => openDesktopPrefs(), etkinlik: () => openActivityMonitor(),
+        baslat: () => selected() && startVM(selected()), ayarlar: () => selected() && openSettings(selected()), bilgi: () => selected() && openInfo(selected()),
+        sil: () => selected() && trashVM(selected()), yardim: () => window.RVHelp.open(), kisayollar: () => openShortcuts(),
+        ara: () => { const s = $('.window.active .vm-search') || $('.vm-search'); if (!s) { openManager().then(() => { const n = $('.vm-search'); if (n) n.focus(); }); return; } s.focus(); s.select(); },
+      }[act];
+      if (run) { e.preventDefault(); run(); }
     });
-    addEventListener('keydown', (e) => { if (e.key === 'Delete' && selected() && !e.target.closest('input,textarea')) trashVM(selected()); });
-    addEventListener('keydown', (e) => { if (e.key === 'F1') { e.preventDefault(); window.RVHelp.open(); } });
   }
   /** Eklenti komutlarını Eklentiler menüsüne yerleştir */
   function setPluginMenus(menus) {
@@ -409,10 +412,113 @@
     $('#infoNotes', win).addEventListener('change', async (e) => { await api.updateVM(vm.id, { notes: e.target.value }); vm.notes = e.target.value; await refresh(); }); // Q106
   }
 
+  // ================= Klavye kısayolları (Q151) =================
+  let capturingKey = false;
+  function refreshMenuKeys() { $$('#dropdowns .key[data-sc]').forEach((k) => { k.textContent = window.RVKeys.label(k.dataset.sc); }); }
+  function openShortcuts() {
+    const K = window.RVKeys;
+    const body = h(`<div class="content gray" style="box-shadow:none;padding:10px">
+      <div class="row"><input class="field sc-search" placeholder="${esc(t('Kısayol ara…'))}" aria-label="${esc(t('Kısayol ara…'))}" style="width:100%"></div>
+      <div class="sc-list" style="max-height:340px;overflow:auto;border:1px solid var(--ink);background:var(--field-bg,#fff)"></div>
+      <div class="hint sc-msg" style="min-height:14px;margin-top:6px"></div>
+      <div style="display:flex;justify-content:space-between;margin-top:6px"><button class="btn" data-a="reset">Varsayılanlara dön</button><button class="btn default" data-a="close">Tamam</button></div></div>`);
+    const win = makeWindow({ id: 'shortcuts', title: 'Klavye Kısayolları', x: 300, y: 70, w: 470, body });
+    const list = $('.sc-list', win); const msg = $('.sc-msg', win);
+    const save = async (map) => { settings = await api.setSettings({ shortcuts: map }); K.set(settings.shortcuts); refreshMenuKeys(); draw(); };
+    const draw = () => {
+      const q = $('.sc-search', win).value.trim().toLocaleLowerCase();
+      const groups = [['main', 'Ana pencere'], ['vm', 'Sanal makine penceresi']];
+      list.innerHTML = groups.map(([w, gname]) => {
+        const rows = K.ACTIONS.filter((a) => a.where === w && (!q || t(a.label).toLocaleLowerCase().includes(q) || K.label(a.id).toLowerCase().includes(q)));
+        if (!rows.length) return '';
+        return `<div class="sc-head">${esc(t(gname))}</div>` + rows.map((a) => `<div class="sc-row" data-id="${a.id}"><span class="sc-name">${esc(t(a.label))}</span>
+          ${a.host ? `<select class="field" data-host style="width:130px">${K.HOST_KEYS.map(([c, n]) => `<option value="${c}" ${K.get(a.id) === c ? 'selected' : ''}>${esc(t(n))}</option>`).join('')}</select>`
+            : a.fixed ? `<span class="sc-key fixed" data-notr>${esc(t(K.label(a.id)))}</span>` : `<button class="btn sc-key" data-notr data-edit title="${esc(t('Değiştirmek için tıklayın'))}">${esc(K.label(a.id))}</button>`}</div>`).join('');
+      }).join('');
+    };
+    draw();
+    $('.sc-search', win).addEventListener('input', draw);
+    list.addEventListener('change', (e) => { if (e.target.matches('[data-host]')) save({ ...(settings.shortcuts || {}), birak: e.target.value }); });
+    list.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-edit]'); if (!b) return;
+      const id = b.closest('.sc-row').dataset.id;
+      b.textContent = t('Bir tuşa basın…'); b.classList.add('wait'); capturingKey = true; msg.textContent = t('Esc: vazgeç · Geri tuşu: kısayolu kaldır');
+      const onKey = (ev) => {
+        ev.preventDefault(); ev.stopPropagation();
+        if (ev.key === 'Escape') return done(null);
+        if (ev.key === 'Backspace') return done('—');
+        const combo = K.fromEvent(ev); if (!combo) return; // yalnızca Ctrl/Shift: bekle
+        const plain = combo.length === 1 || /^[A-Z0-9]$/.test(combo);
+        if (plain) { msg.textContent = t('Harf ve rakamlar Ctrl veya Alt ile birlikte kullanılmalı.'); return; }
+        const c = K.conflict(id, combo);
+        if (c) { msg.textContent = t('“{a}” zaten bu kısayolu kullanıyor.', { a: t(c) }); return; }
+        done(combo);
+      };
+      const done = (combo) => { removeEventListener('keydown', onKey, true); capturingKey = false; msg.textContent = ''; if (combo) save({ ...(settings.shortcuts || {}), [id]: combo }); else draw(); };
+      addEventListener('keydown', onKey, true);
+    });
+    $('[data-a=reset]', win).addEventListener('click', () => save({}));
+    $('[data-a=close]', win).addEventListener('click', () => win.close());
+  }
+
+  // ================= Neler yeni? (Q149) =================
+  const WHATS_NEW = [
+    'OStore: 18 işletim sistemini tek tıkla indirin; güncel sürüm etiketi, resmî özetle doğrulama ve kaldığı yerden devam.',
+    '11 hazır eklenti; 5’i kurulu gelir. Eklentilerin artık kendi ayarları var.',
+    'Başlatmadan önce denetim: eksik dosya ve dolu portlar tek tıkla düzeltilir.',
+    'Daha hızlı açılış ve ses aygıtı yoksa sessiz başlatma.',
+    'Kurulum ipuçları ve kurulum bitince “Disk çıkarılsın mı?” sorusu.',
+    'VM penceresinde sağ tık hızlı menü ve yakınlaştırma (Ctrl+tekerlek).',
+    'Uygulama simgesi seçimi ve yakınlaşan pencere efekti.',
+    'Klavye kısayollarını değiştirme ve sanal makine işlemci önceliği.',
+    'Güncellemeler artık uygulama içinden indirilip kuruluyor.',
+  ];
+  function openWhatsNew() {
+    const body = h(`<div class="content gray" style="box-shadow:none;padding:14px">
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><span style="flex:0 0 32px;width:32px;height:32px;overflow:hidden">${I.logoIcon().replace('<svg ', '<svg width="32" height="32" ')}</span><b>${esc(t('RetroVM {a} ile gelenler', { a: host.surumAdi || host.version || '' }))}</b></div>
+      <ul class="whatsnew">${WHATS_NEW.map((x) => `<li>${esc(t(x))}</li>`).join('')}</ul>
+      <div style="text-align:right;margin-top:8px"><button class="btn default" data-a="ok">Tamam</button></div></div>`);
+    const win = makeWindow({ id: 'whatsnew', title: 'Neler Yeni?', x: 330, y: 90, w: 440, body });
+    $('[data-a=ok]', win).addEventListener('click', () => win.close());
+  }
+  /** Güncellemeden sonraki ilk açılışta köşede küçük bildirim */
+  function updatedNotice() {
+    const name = host.surumAdi || host.version;
+    const b = h(`<div class="notice-bubble" role="status" tabindex="0"><span>${esc(t('RetroVM {a} sürümüne güncellendi', { a: name }))}</span> <a href="#" data-a="open">${esc(t('Neler yeni?'))}</a><button class="nb-x" aria-label="${esc(t('Kapat'))}">×</button></div>`);
+    document.body.appendChild(b);
+    const close = () => b.remove();
+    $('[data-a=open]', b).addEventListener('click', (e) => { e.preventDefault(); close(); openWhatsNew(); });
+    $('.nb-x', b).addEventListener('click', close);
+    setTimeout(close, 20000);
+  }
+
+  // ================= Güncelleme (Q150) =================
+  let wantInstall = false;
+  function showMsg(text) { let b = $('#progMsg'); if (!b) { b = h('<div class="notice-bubble" id="progMsg" role="status" aria-live="polite"></div>'); document.body.appendChild(b); } b.textContent = text; }
+  function hideMsg() { const b = $('#progMsg'); if (b) b.remove(); }
+  async function offerUpdate(p) {
+    if (p.portable) {
+      const r = await dialog({ icon: 'vm', title: t('RetroVM {a} çıktı', { a: p.name || p.version }), text: 'Taşınabilir sürüm kendini güncelleyemez; yeni sürümü indirme sayfasından alabilirsiniz.', buttons: [{ label: 'Sonra', value: 'no', cancel: true }, { label: 'İndirme sayfası', value: 'go', default: true }] });
+      if (r.button === 'go') api.openReleases();
+      return;
+    }
+    const r = await dialog({ icon: 'vm', title: t('RetroVM {a} çıktı', { a: p.name || p.version }), text: 'Yeni sürüm indirilip kurulsun mu? İndirme bitince RetroVM yeniden başlar; çalışan sanal makineleriniz varsa önce kaydedilmeleri istenir.', buttons: [{ label: 'Sonra', value: 'no', cancel: true }, { label: 'İndir ve yeniden başlat', value: 'go', default: true }] });
+    if (r.button !== 'go') return;
+    wantInstall = true; showMsg(t('Güncelleme indiriliyor… %{a}', { a: 0 }));
+    try { await api.downloadUpdate(); } catch (e) { wantInstall = false; hideMsg(); dialog({ icon: 'stop', title: 'Güncelleme indirilemedi', text: e.message }); }
+  }
+  async function checkUpdates(manual) {
+    if (manual) showMsg(t('Güncellemeler denetleniyor…'));
+    let r; try { r = await api.checkUpdate(); } catch (e) { r = { error: e.message }; }
+    if (manual) hideMsg();
+    if (r && r.version) return offerUpdate(r);
+    if (manual) dialog({ icon: 'vm', title: 'Güncellemeleri Denetle', text: r && r.error ? t('Denetlenemedi: {a}', { a: r.error }) : r && r.dev ? 'Güncelleme denetimi yalnızca kurulu sürümde çalışır.' : t('RetroVM {a} en güncel sürüm.', { a: host.surumAdi || host.version }) });
+  }
+
   function openAbout() {
     const body = h(`<div class="content gray" style="box-shadow:none;padding:16px;text-align:center">
       ${I.brandBlock(84)}
-      <div style="font-weight:bold;margin:10px 0 6px">${esc(t('Sürüm {a}', { a: host.version || '' }))}</div>
+      <div style="font-weight:bold;margin:10px 0 6px">${esc(t('Sürüm {a}', { a: host.surumAdi || host.version || '' }))}</div>${host.surumAdi ? `<div class="hint" data-notr>${esc(host.version)}</div>` : ''}
       <div class="hint">QEMU tabanlı, retro görünümlü sanal makine yöneticisi.<br>Ana makine: ${esc(host.platform || '')} · ${host.cpus || '?'} çekirdek · ${fmtRam(host.ram || 0)}<br>Hızlandırma: ${esc(host.accel || '?')} · TPM: ${host.swtpm ? 'var' : 'yok'}</div></div>`);
     makeWindow({ id: 'about', title: 'RetroVM Hakkında', x: 320, y: 150, w: 320, body });
   }
@@ -847,6 +953,7 @@
       { label: 'Sistem', render: () => `<div class="group"><span class="legend">Anakart</span>
           <div class="row"><label>Bellek (MB):</label>${inp('ram', vm.ram, 90, 'number')}</div>
           <div class="row"><label>İşlemci sayısı:</label>${inp('cpus', vm.cpus, 60, 'number')}</div>
+          <div class="row"><label>Öncelik:</label>${sel('priority', [['dusuk', 'Düşük (arka planda)'], ['normal', 'Normal'], ['yuksek', 'Yüksek (daha akıcı)']], vm.priority || 'normal')}</div>
           <div class="row"><label>İşlemci modeli:</label>${sel('cpuModel', [['', 'Otomatik'], ['max', 'En yeni (max)'], ['qemu64', 'Genel 64-bit'], ['pentium', 'Pentium'], ['486', '486'], ['Penryn', 'Intel Penryn (macOS)'], ['cortex-a72', 'ARM Cortex-A72']], vm.cpuModel || '')}</div>
           <div class="row"><label>Yonga seti:</label>${sel('machine', [['q35', 'Q35 (modern)'], ['pc', 'i440FX (klasik)'], ['isapc', 'ISA PC (çok eski)'], ['virt', 'virt (ARM/RISC-V)'], ['mac99,via=pmu', 'Mac99 (PowerPC)'], ['q800', 'Quadra 800 (68k)']], vm.machine)}</div>
           <div class="row"><label>Ürün yazılımı:</label>${sel('firmware', [['bios', 'BIOS'], ['uefi', 'UEFI'], ['openbios', 'OpenBIOS (PowerPC)'], ['rom', 'Macintosh ROM']], vm.firmware)}</div>
@@ -1095,11 +1202,17 @@
     if (api.onOpenSettings) api.onOpenSettings((id) => { const v = vms.find((x) => x.id === id); if (v) openSettings(v); });
     if (api.onHostChanged) api.onHostChanged((x) => { Object.assign(host, x); renderGrids(); }); // hızlandırma denetimi arka planda bitti
     if (api.onNotice) api.onNotice((n) => dialog({ icon: 'vm', title: n.title, text: n.text }));
+    window.RVKeys.set(settings.shortcuts); refreshMenuKeys();
+    api.onSettings && api.onSettings((x) => { if (x && x.shortcuts !== undefined) { window.RVKeys.set(x.shortcuts); refreshMenuKeys(); } });
+    // Q149: güncellemeden sonraki ilk açılışta küçük bildirim (ilk kurulumda gösterilmez)
+    if (host.version && settings.lastVersion !== host.version) {
+      if (settings.lastVersion) setTimeout(updatedNotice, 1500);
+      api.setSettings({ lastVersion: host.version }).then((x) => { settings = x; });
+    }
     if (api.onUpdate) api.onUpdate(async (kind, p) => {
-      if (kind === 'available' && p.portable) {
-        const r = await dialog({ icon: 'vm', title: `RetroVM ${p.version} çıktı`, text: 'Taşınabilir sürüm kendini güncelleyemez; yeni sürümü indirme sayfasından alabilirsiniz.', buttons: [{ label: 'Sonra', value: 'no', cancel: true }, { label: 'İndirme sayfası', value: 'go', default: true }] });
-        if (r.button === 'go') api.openReleases();
-      }
+      if (kind === 'available') return offerUpdate(p);
+      if (kind === 'progress') { if (wantInstall) showMsg(t('Güncelleme indiriliyor… %{a}', { a: p.percent })); return; }
+      if (kind === 'ready' && wantInstall) { hideMsg(); return api.installUpdate(); }
       if (kind === 'ready') {
         const r = await dialog({ icon: 'vm', title: `RetroVM ${p.version} hazır`, text: 'Güncelleme indirildi. Şimdi yeniden başlatıp kurulsun mu? (Çalışan VM\'leriniz varsa önce kapatın.)', buttons: [{ label: 'Çıkışta kur', value: 'later', cancel: true }, { label: 'Yeniden başlat', value: 'now', default: true }] });
         if (r.button === 'now') api.installUpdate();

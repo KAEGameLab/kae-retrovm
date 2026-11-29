@@ -1,5 +1,6 @@
 // Çalışan QEMU süreçlerini yönetir: başlat, QMP ile kontrol et (duraklat, kapat, kaydet, ISO değiştir, anlık görüntü).
 'use strict';
+const os = require('os');
 const net = require('net');
 const fs = require('fs');
 const path = require('path');
@@ -82,6 +83,17 @@ class QemuRunner extends EventEmitter {
   /** env: { qemuDir, firmware, accel, platform, hostArch, swtpm, store, audioBackend } */
   constructor(env) { super(); this.env = env; this.running = new Map(); }
 
+  /** Q152: QEMU sürecinin işlemci önceliği (dusuk / normal / yuksek). Yetki yoksa not düşer. */
+  setPriority(id, p = 'normal') {
+    const r = this.running.get(id); if (!r || !r.proc || !r.proc.pid) return false;
+    const P = os.constants.priority;
+    const val = p === 'dusuk' ? P.PRIORITY_BELOW_NORMAL : p === 'yuksek' ? P.PRIORITY_ABOVE_NORMAL : P.PRIORITY_NORMAL;
+    try { os.setPriority(r.proc.pid, val); r.priority = p; return true; } catch {
+      if (p === 'yuksek') r.notes = [...(r.notes || []).filter((n) => !/öncelik/.test(n)), 'Yüksek öncelik için yetki yok; normal öncelikle çalışıyor.'];
+      return false;
+    }
+  }
+
   isRunning(id) { return this.running.has(id) || !!this.external(id); }
   info(id) {
     const r = this.running.get(id);
@@ -153,6 +165,7 @@ class QemuRunner extends EventEmitter {
     if (opts.sessiz) cmd.notes = [...(cmd.notes || []), 'Ses aygıtı açılamadı; makine sessiz başlatıldı.'];
     const rec = { proc, ports, state: 'running', notes: cmd.notes, qmp: null, tpmProc, cmd, vcpus: vm.cpus || 1, startedAt: Date.now() };
     this.running.set(vm.id, rec);
+    this.setPriority(vm.id, vm.priority); // Q152
     try { fs.writeFileSync(this.runtimeFile(vm.id), JSON.stringify({ pid: proc.pid, owner: process.pid, ports, notes: cmd.notes, vcpus: vm.cpus || 1, at: new Date().toISOString() })); } catch { /* yoksay */ }
 
     const exited = new Promise((resolve) => proc.once('exit', (code) => resolve(code)));

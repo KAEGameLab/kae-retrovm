@@ -879,3 +879,60 @@ A instalação usa o disco virtual; os discos do seu computador não são afetad
 Após a instalação, os adicionais do convidado ativam a área de transferência e as pastas compartilhadas.
 A rede fica pronta automaticamente via NAT.
 Escolha a unidade de instalação no menu do OpenCore.
+Atalhos de teclado…
+Atalhos de teclado
+Atalhos de teclado
+Novidades
+O que há de novo?
+Verificar atualizações…
+Verificar atualizações
+Verificando atualizações…
+A verificação de atualizações só funciona na versão instalada.
+Não foi possível baixar a atualização
+Baixar e reiniciar
+Versão de desenvolvimento
+RetroVM {a} é a versão mais recente.
+Baixar e instalar a nova versão? O RetroVM reinicia ao terminar o download; se houver máquinas virtuais em execução, será pedido que você as salve antes.
+Baixando atualização… {a}%
+Não foi possível verificar: {a}
+O RetroVM foi atualizado para {a}
+Novidades do RetroVM {a}
+OStore: baixe 18 sistemas com um clique, com versão atual, verificação por soma oficial e retomada.
+11 plugins prontos; 5 já vêm instalados. Os plugins agora têm suas próprias configurações.
+Verificação antes de iniciar: arquivos ausentes e portas ocupadas corrigidos com um clique.
+Abertura mais rápida; sem dispositivo de som, as máquinas iniciam sem som.
+Dicas de instalação e a pergunta “Ejetar o disco?” ao terminar.
+Menu rápido com clique direito e zoom (Ctrl+roda) na janela da VM.
+Escolha do ícone do app e efeito de janela com zoom.
+Atalhos de teclado personalizáveis e prioridade de CPU das máquinas virtuais.
+As atualizações agora são baixadas e instaladas pelo próprio app.
+Restaurar padrões
+Buscar atalhos…
+Clique para alterar
+Pressione uma tecla…
+Esc: cancelar · Backspace: remover atalho
+Letras e números devem ser usados com Ctrl ou Alt.
+“{a}” já usa este atalho.
+Janela principal
+Nova máquina virtual
+Iniciar a máquina selecionada
+Configurações da máquina selecionada
+Obter informações
+Buscar máquinas
+Preferências
+OStore
+Mover para o lixo
+Liberar teclado e mouse (tecla do host)
+Tela cheia (com a tecla do host)
+Tecla do host+F
+Ampliar / reduzir
+Ctrl+roda
+{a}: liberar teclado
+Alt direito
+Ctrl esquerdo
+Windows direito
+Prioridade:
+Baixa (segundo plano)
+Normal
+Alta (mais fluido)
+Sem permissão para prioridade alta; executando com prioridade normal.

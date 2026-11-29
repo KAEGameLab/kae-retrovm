@@ -879,3 +879,60 @@ De installatie gebruikt de virtuele schijf; de schijven van uw computer blijven 
 Na de installatie zetten de gast-toevoegingen het klembord en gedeelde mappen aan.
 Het netwerk is via NAT automatisch klaar.
 Kies het installatiestation in het OpenCore-menu.
+Sneltoetsen…
+Sneltoetsen
+Sneltoetsen
+Wat is er nieuw?
+Wat is er nieuw?
+Controleren op updates…
+Controleren op updates
+Zoeken naar updates…
+Zoeken naar updates werkt alleen in de geïnstalleerde versie.
+De update kon niet worden gedownload
+Downloaden en herstarten
+Ontwikkelversie
+RetroVM {a} is de nieuwste versie.
+De nieuwe versie downloaden en installeren? RetroVM herstart na het downloaden; draaien er virtuele machines, dan wordt eerst gevraagd ze op te slaan.
+Update downloaden… {a}%
+Controleren mislukt: {a}
+RetroVM is bijgewerkt naar {a}
+Nieuw in RetroVM {a}
+OStore: download 18 besturingssystemen met één klik, met actuele versie, controle via officiële checksum en hervatten.
+11 kant-en-klare plug-ins, waarvan 5 vooraf geïnstalleerd. Plug-ins hebben nu eigen instellingen.
+Controle vóór het starten: ontbrekende bestanden en bezette poorten met één klik hersteld.
+Sneller opstarten; zonder geluidsapparaat starten machines zonder geluid.
+Installatietips en de vraag ‘Schijf uitwerpen?’ na de installatie.
+Snelmenu met rechtsklik en zoom (Ctrl+wieltje) in het VM-venster.
+Keuze van app-pictogram en zoomend venstereffect.
+Aanpasbare sneltoetsen en CPU-prioriteit voor virtuele machines.
+Updates worden nu vanuit de app gedownload en geïnstalleerd.
+Standaardwaarden herstellen
+Sneltoetsen zoeken…
+Klik om te wijzigen
+Druk op een toets…
+Esc: annuleren · Backspace: sneltoets verwijderen
+Letters en cijfers moeten met Ctrl of Alt worden gecombineerd.
+‘{a}’ gebruikt deze sneltoets al.
+Hoofdvenster
+Nieuwe virtuele machine
+Geselecteerde machine starten
+Instellingen van geselecteerde machine
+Info opvragen
+Machines zoeken
+Voorkeuren
+OStore
+Naar prullenbak
+Toetsenbord en muis vrijgeven (hosttoets)
+Volledig scherm (met hosttoets)
+Hosttoets+F
+In- / uitzoomen
+Ctrl+wieltje
+{a}: toetsenbord vrijgeven
+Rechter Alt
+Linker Ctrl
+Rechter Windows
+Prioriteit:
+Laag (achtergrond)
+Normaal
+Hoog (soepeler)
+Geen toestemming voor hoge prioriteit; draait met normale prioriteit.

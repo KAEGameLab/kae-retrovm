@@ -201,7 +201,7 @@
     $('#status').innerHTML = `${led('hd', 'HD', false, 'Disk etkinliği')}${led('cd', 'CD', !!vm.iso, 'CD/ISO')}${led('net', 'NET', netOn, 'Ağ')}${led('usb', 'USB', usbOn, 'USB cihazları')}${led('mouse', 'FARE', $('#capHint') && $('#capHint').classList.contains('show'), 'Fare yakalandı')}
       <span class="perf"><span class="m">CPU <span class="bar cpu"><i id="pfCpu" style="width:0"></i></span></span><span class="m">RAM <span class="bar ram"><i id="pfRam" style="width:0"></i></span></span><span class="m" id="pfDisk">Disk 0 KB/s</span></span>
       <span class="grow" title="${esc(notes.join('\n'))}">${notes.length ? '⚠︎ ' + esc(notes[0]) : ''}</span>
-      <span>${fmtRam(vm.ram)} · ${vm.cpus} CPU · ${esc(vm.arch)} · ${esc(host.accel || '')}</span><span>Sağ Ctrl: klavyeyi bırak</span>`;
+      <span>${fmtRam(vm.ram)} · ${vm.cpus} CPU · ${esc(vm.arch)} · ${esc(host.accel || '')}</span><span>${esc(t('{a}: klavyeyi bırak', { a: t(window.RVKeys.label('birak')) }))}</span>`;
   }
   const fmtRate = (b) => (b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB/s` : `${Math.round(b / 1024)} KB/s`);
   function onStats(p) {
@@ -222,7 +222,7 @@
     if (k === 'usb') return usbMenu(l);
     if (k === 'hd') return popup(l, (vm.disks || []).map((d) => ({ label: `${d.path.split(/[\\/]/).pop()} · ${d.format || ''}`, disabled: true })).concat(vm.disks && vm.disks.length ? [] : [{ label: 'Disk yok', disabled: true }]));
     if (k === 'net') return popup(l, [{ label: `${t('Ağ:')} ${(vm.net && vm.net.mode || 'nat').toUpperCase()}`, disabled: true }]);
-    if (k === 'mouse') return popup(l, [{ label: 'Sağ Ctrl: klavyeyi bırak', disabled: true }]);
+    if (k === 'mouse') return popup(l, [{ label: t('{a}: klavyeyi bırak', { a: t(window.RVKeys.label('birak')) }), disabled: true }]);
   }
 
   // ---------- Mesaj katmanı ----------
@@ -369,9 +369,13 @@
   }
 
   // Sağ Ctrl: klavye/fare yakalamayı bırak. Ana makine panosu → misafir panosu.
+  let hostDown = false;
   addEventListener('keydown', (e) => {
-    if (e.code === 'ControlRight' && rfb) { e.preventDefault(); rfb.blur(); $('#capHint').classList.remove('show'); }
+    if (window.RVKeys.isHostKey(e)) { hostDown = true; if (rfb) { e.preventDefault(); rfb.blur(); $('#capHint').classList.remove('show'); } return; }
+    if (hostDown && e.code === 'KeyF') { e.preventDefault(); e.stopPropagation(); if (document.fullscreenElement) document.exitFullscreen(); else $('#screen').requestFullscreen(); }
   }, true);
+  addEventListener('keyup', (e) => { if (window.RVKeys.isHostKey(e)) hostDown = false; }, true);
+  addEventListener('blur', () => { hostDown = false; });
   addEventListener('focus', async () => {
     if (!rfb || !vm.sharing || vm.sharing.clipboard === false || !navigator.clipboard) return;
     try { const t = await navigator.clipboard.readText(); if (t) rfb.clipboardPasteFrom(t); } catch { /* izin yoksa geç */ }
@@ -391,8 +395,8 @@
     if (!vm) { document.body.textContent = 'VM bulunamadı'; return; }
     const settings = await api.getSettings();
     window.RVUI.applyTheme.locale = host.locale;
-    window.RVUI.applyTheme(settings);
-    api.onSettings((s) => window.RVUI.applyTheme(s));
+    window.RVUI.applyTheme(settings); window.RVKeys.set(settings.shortcuts);
+    api.onSettings((s) => { window.RVUI.applyTheme(s); window.RVKeys.set(s.shortcuts); updateStatus && updateStatus(); });
     window.RVPlugins.applyContributions();
     if (api.onStats) api.onStats(onStats);
     scale = (vm.display && vm.display.scale) || 'fit';

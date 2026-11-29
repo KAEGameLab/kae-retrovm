@@ -195,6 +195,26 @@ module.exports = async function shots(app, ctx) {
     await shot(main, '87-uygulama-simgesi.png');
     console.log('ICON', JSON.stringify(require('fs').existsSync(require('path').join(app.getPath('userData'), 'uygulama-simgesi.png'))), JSON.stringify((await js(main, 'window.retrovm.getSettings()')).appIcon));
   }
+  if (plan.includes('q149')) {
+    // Güncelleme bildirimi + Neler yeni, kısayol penceresi (yeniden atama + çakışma), VM önceliği
+    await js(main, `window.retrovm.setSettings({ lastVersion: '0.9.0' }).then(() => location.reload()); 0`); await sleep(4500);
+    await shot(main, '88-guncellendi-bildirimi.png');
+    await js(main, `document.querySelector('.notice-bubble [data-a=open]').click(); 0`); await sleep(700);
+    await shot(main, '89-neler-yeni.png');
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); document.dispatchEvent(new KeyboardEvent('keydown', { key: '/', ctrlKey: true, bubbles: true })); 0`); await sleep(700);
+    await js(main, `document.querySelector('#shortcuts .sc-row[data-id=ostore] [data-edit]').click(); 0`); await sleep(200);
+    await js(main, `window.dispatchEvent(new KeyboardEvent('keydown', { key: 'b', ctrlKey: true })); 0`); await sleep(300);
+    await shot(main, '90-kisayol-cakisma.png');
+    await js(main, `window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, shiftKey: true })); 0`); await sleep(600);
+    await shot(main, '91-kisayollar.png');
+    console.log('SC', JSON.stringify((await js(main, 'window.retrovm.getSettings()')).shortcuts), JSON.stringify(await js(main, `[...document.querySelectorAll('#dropdowns .key[data-sc=ostore]')].map(k=>k.textContent)`)));
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); window.dispatchEvent(new KeyboardEvent('keydown', { key: 'K', ctrlKey: true, shiftKey: true })); 0`); await sleep(900);
+    console.log('OSTORE-ACILDI', await js(main, `!!document.querySelector('#ostore')`));
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openSettings(__rv.vms.find(v=>v.name==='Windows 11'), 1); 0`); await sleep(700);
+    await js(main, `const s = document.querySelector('select[data-k=priority]'); s.value = 'yuksek'; s.dispatchEvent(new Event('change', { bubbles: true })); s.scrollIntoView(); 0`); await sleep(400);
+    await shot(main, '92-vm-onceligi.png');
+    await js(main, `window.retrovm.setSettings({ shortcuts: {} }); 0`);
+  }
   if (plan.includes('main')) { await js(main, `__rv.openManager('Oyun')`); await sleep(400); await shot(main, '03-electron-masaustu.png'); }
   if (plan.includes('settings')) { await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openSettings(__rv.vms.find(v=>v.name==='Windows 11'), 1)`); await sleep(600); await shot(main, '06-ayarlar-sistem.png');
     await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openSettings(__rv.vms.find(v=>v.name==='Windows 11'), 8)`); await sleep(900); await shot(main, '07-ayarlar-gelismis.png'); }

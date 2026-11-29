@@ -879,3 +879,60 @@ L’installation utilise le disque virtuel ; les disques de votre ordinateur ne 
 Après l’installation, les additions invité activent le presse-papiers et les dossiers partagés.
 Le réseau est prêt automatiquement via NAT.
 Choisissez le lecteur d’installation dans le menu OpenCore.
+Raccourcis clavier…
+Raccourcis clavier
+Raccourcis clavier
+Quoi de neuf ?
+Quoi de neuf ?
+Rechercher des mises à jour…
+Rechercher des mises à jour
+Recherche de mises à jour…
+La recherche de mises à jour ne fonctionne que dans la version installée.
+La mise à jour n’a pas pu être téléchargée
+Télécharger et redémarrer
+Version de développement
+RetroVM {a} est la version la plus récente.
+Télécharger et installer la nouvelle version ? RetroVM redémarre à la fin du téléchargement ; si des machines virtuelles tournent, il vous sera demandé de les enregistrer d’abord.
+Téléchargement de la mise à jour… {a} %
+Vérification impossible : {a}
+RetroVM a été mis à jour vers {a}
+Nouveautés de RetroVM {a}
+OStore : téléchargez 18 systèmes en un clic, avec version à jour, vérification par somme officielle et reprise.
+11 extensions prêtes, dont 5 préinstallées. Les extensions ont désormais leurs propres réglages.
+Vérification avant démarrage : fichiers manquants et ports occupés corrigés en un clic.
+Démarrage plus rapide ; sans périphérique audio, les machines démarrent sans son.
+Conseils d’installation et question « Éjecter le disque ? » à la fin.
+Menu rapide par clic droit et zoom (Ctrl+molette) dans la fenêtre de VM.
+Choix de l’icône de l’app et effet de fenêtre zoomée.
+Raccourcis clavier personnalisables et priorité processeur des machines virtuelles.
+Les mises à jour sont désormais téléchargées et installées depuis l’app.
+Rétablir les valeurs par défaut
+Rechercher un raccourci…
+Cliquez pour modifier
+Appuyez sur une touche…
+Échap : annuler · Retour arrière : supprimer le raccourci
+Les lettres et chiffres doivent être combinés avec Ctrl ou Alt.
+« {a} » utilise déjà ce raccourci.
+Fenêtre principale
+Nouvelle machine virtuelle
+Démarrer la machine sélectionnée
+Réglages de la machine sélectionnée
+Lire les informations
+Rechercher des machines
+Préférences
+OStore
+Mettre à la corbeille
+Libérer clavier et souris (touche hôte)
+Plein écran (avec la touche hôte)
+Touche hôte+F
+Zoom avant / arrière
+Ctrl+molette
+{a} : libérer le clavier
+Alt droite
+Ctrl gauche
+Windows droite
+Priorité :
+Basse (arrière-plan)
+Normale
+Haute (plus fluide)
+Pas d’autorisation pour la priorité haute ; exécution en priorité normale.

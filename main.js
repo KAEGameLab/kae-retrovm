@@ -236,7 +236,7 @@ handle('lock:set', (e, pw, oldPw) => {
 
 
 handle('host:info', async () => ({
-  ...host.hostSummary(), version: app.getVersion(), locale: (app.getPreferredSystemLanguages && app.getPreferredSystemLanguages()[0]) || app.getSystemLocale(), accel: env.accelLabel, accelHint: env.accelHint || null, qemu: !!env.qemuDir,
+  ...host.hostSummary(), version: app.getVersion(), surumAdi: require('./package.json').surumAdi || null, locale: (app.getPreferredSystemLanguages && app.getPreferredSystemLanguages()[0]) || app.getSystemLocale(), accel: env.accelLabel, accelHint: env.accelHint || null, qemu: !!env.qemuDir,
   freeDisk: await host.freeDiskGB(app.getPath('userData')), swtpm: !!env.swtpm,
 }));
 handle('profiles', () => ({ families: OS_FAMILIES, profiles: PROFILES }));
@@ -246,7 +246,7 @@ handle('settings:set', (e, s) => { const r = saveSettings(s); broadcast('setting
 handle('vm:list', () => store.list().map(withState));
 handle('vm:get', (e, id) => withState(store.get(id)));
 handle('vm:create', async (e, cfg) => { const vm = await store.create(cfg); broadcast('vm:changed', { id: vm.id }); return withState(vm); });
-handle('vm:update', (e, id, patch) => { const vm = store.update(id, patch); broadcast('vm:changed', { id }); return withState(vm); });
+handle('vm:update', (e, id, patch) => { const vm = store.update(id, patch); if (patch && 'priority' in patch) runner.setPriority(id, patch.priority); broadcast('vm:changed', { id }); return withState(vm); });
 handle('vm:delete', async (e, id, opts) => { if (runner.isRunning(id)) await runner.powerOff(id); store.remove(id, opts); broadcast('vm:changed', { id }); return true; });
 handle('vm:diskinfo', (e, id, i) => { const d = (store.get(id).disks || [])[i]; if (!d) throw new Error('Disk bulunamadı'); return store.diskInfo(d.path, d.format); });
 handle('vm:growdisk', async (e, id, i, gb) => {

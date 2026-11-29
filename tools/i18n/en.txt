@@ -879,3 +879,60 @@ Setup uses the virtual disk; the disks in your computer are not touched.
 After setup, Guest Additions enable the clipboard and shared folders.
 Networking is ready automatically through NAT.
 Choose the installer drive from the OpenCore menu.
+Keyboard Shortcuts…
+Keyboard Shortcuts
+Keyboard shortcuts
+What’s New?
+What’s new?
+Check for Updates…
+Check for Updates
+Checking for updates…
+Update checks only work in the installed version.
+The update could not be downloaded
+Download and restart
+Development build
+RetroVM {a} is the latest version.
+Download and install the new version? RetroVM restarts when the download finishes; if virtual machines are running, you will be asked to save them first.
+Downloading update… {a}%
+Could not check: {a}
+RetroVM was updated to {a}
+What’s new in RetroVM {a}
+OStore: download 18 operating systems in one click, with current version labels, official checksum verification and resume.
+11 ready-made plugins; 5 come installed. Plugins now have their own settings.
+Pre-start check: missing files and busy ports are fixed in one click.
+Faster startup, and machines start silently if there is no sound device.
+Installation tips, and an “Eject the disc?” question when setup is done.
+Right-click quick menu and zoom (Ctrl+wheel) in the VM window.
+App icon choice and the zooming window effect.
+Customizable keyboard shortcuts and virtual machine CPU priority.
+Updates are now downloaded and installed from inside the app.
+Restore defaults
+Search shortcuts…
+Click to change
+Press a key…
+Esc: cancel · Backspace: remove shortcut
+Letters and digits must be used with Ctrl or Alt.
+“{a}” already uses this shortcut.
+Main window
+New virtual machine
+Start selected machine
+Settings of selected machine
+Get info
+Search machines
+Preferences
+OStore
+Move to Trash
+Release keyboard and mouse (host key)
+Full screen (with host key)
+Host key+F
+Zoom in / out
+Ctrl+wheel
+{a}: release keyboard
+Right Alt
+Left Ctrl
+Right Windows
+Priority:
+Low (background)
+Normal
+High (smoother)
+No permission for high priority; running at normal priority.

@@ -879,3 +879,60 @@ Quraşdırma virtual diskdən istifadə edir; kompüterinizdəki disklərə toxu
 Quraşdırmadan sonra Qonaq əlavələri mübadilə buferini və paylaşılan qovluqları açır.
 Şəbəkə NAT ilə avtomatik hazırdır.
 OpenCore menyusundan quraşdırma sürücüsünü seçin.
+Klaviatura qısayolları…
+Klaviatura qısayolları
+Klaviatura qısayolları
+Nə yenilik var?
+Nə yenilik var?
+Yeniləmələri yoxla…
+Yeniləmələri yoxla
+Yeniləmələr yoxlanılır…
+Yeniləmə yoxlaması yalnız quraşdırılmış versiyada işləyir.
+Yeniləmə endirilə bilmədi
+Endir və yenidən başlat
+İnkişaf versiyası
+RetroVM {a} ən son versiyadır.
+Yeni versiya endirilib quraşdırılsın? Endirmə bitəndə RetroVM yenidən başlayır; işləyən virtual maşınlar varsa, əvvəlcə onları saxlamağınız istəniləcək.
+Yeniləmə endirilir… %{a}
+Yoxlanıla bilmədi: {a}
+RetroVM {a} versiyasına yeniləndi
+RetroVM {a} ilə gələnlər
+OStore: 18 əməliyyat sistemini bir kliklə endirin; aktual versiya, rəsmi yoxlama cəmi ilə doğrulama və qaldığı yerdən davam.
+11 hazır əlavə; 5-i quraşdırılmış gəlir. Əlavələrin artıq öz parametrləri var.
+Başlatmadan əvvəl yoxlama: çatışmayan fayllar və məşğul portlar bir kliklə düzəldilir.
+Daha sürətli açılış; səs cihazı yoxdursa maşın səssiz başlayır.
+Quraşdırma ipucları və bitəndə “Disk çıxarılsın?” sualı.
+VM pəncərəsində sağ klik sürətli menyu və böyütmə (Ctrl+təkər).
+Tətbiq nişanı seçimi və böyüyən pəncərə effekti.
+Klaviatura qısayollarını dəyişmə və virtual maşın prosessor prioriteti.
+Yeniləmələr artıq tətbiqin içindən endirilib quraşdırılır.
+Standartlara qayıt
+Qısayol axtar…
+Dəyişmək üçün klikləyin
+Bir düyməyə basın…
+Esc: imtina · Geri düyməsi: qısayolu sil
+Hərf və rəqəmlər Ctrl və ya Alt ilə birlikdə istifadə olunmalıdır.
+“{a}” artıq bu qısayoldan istifadə edir.
+Əsas pəncərə
+Yeni virtual maşın
+Seçili maşını başlat
+Seçili maşının parametrləri
+Məlumat al
+Maşınlarda axtar
+Seçimlər
+OStore
+Zibil qutusuna at
+Klaviatura və siçanı burax (əsas düymə)
+Tam ekran (əsas düymə ilə)
+Əsas düymə+F
+Böyüt / kiçilt
+Ctrl+təkər
+{a}: klaviaturanı burax
+Sağ Alt
+Sol Ctrl
+Sağ Windows
+Prioritet:
+Aşağı (arxa planda)
+Normal
+Yüksək (daha axıcı)
+Yüksək prioritet üçün icazə yoxdur; normal prioritetlə işləyir.

@@ -558,3 +558,14 @@ body.reduce-motion .zoom-rect { display: none; }
 .tip-bar .tip-tx { flex: 1; }
 .tip-bar .btn { padding: 0 8px; min-width: 0; height: 18px; line-height: 16px; }
 body.vmwin.pip .tip-bar { display: none !important; }
+
+/* ---------- Klavye kısayolları (Q151) ---------- */
+.sc-head { font-weight: bold; padding: 4px 6px; background: var(--accent-hi); border-bottom: 1px solid var(--ink); }
+.sc-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 3px 6px; border-bottom: 1px dotted #999; }
+.sc-row .sc-key { min-width: 110px; font-family: var(--font-small); }
+.sc-row .sc-key.wait { background: #ffffe0; }
+.sc-row .sc-key.fixed { text-align: center; color: #555; }
+/* ---------- Neler yeni / güncelleme bildirimi (Q149) ---------- */
+.whatsnew { margin: 0; padding-left: 18px; line-height: 1.5; }
+.notice-bubble { position: fixed; right: 14px; bottom: 14px; z-index: 9000; display: flex; gap: 6px; align-items: center; padding: 8px 10px; background: #ffffe0; color: #000; border: 1px solid #000; box-shadow: 2px 2px 0 rgba(0,0,0,.5); font-family: var(--font-small); font-size: 11px; border-radius: 8px; }
+.notice-bubble .nb-x { border: 0; background: none; font-size: 14px; cursor: pointer; padding: 0 2px; }

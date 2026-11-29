@@ -879,3 +879,60 @@ Kurulum sanal diski kullanır; bilgisayarınızdaki disklere dokunmaz.
 Kurulumdan sonra Misafir Eklentileri pano ve paylaşılan klasörleri açar.
 Ağ, NAT ile kendiliğinden hazırdır.
 OpenCore menüsünden kurulum sürücüsünü seçin.
+Klavye Kısayolları…
+Klavye Kısayolları
+Klavye kısayolları
+Neler Yeni?
+Neler yeni?
+Güncellemeleri Denetle…
+Güncellemeleri Denetle
+Güncellemeler denetleniyor…
+Güncelleme denetimi yalnızca kurulu sürümde çalışır.
+Güncelleme indirilemedi
+İndir ve yeniden başlat
+Geliştirme sürümü
+RetroVM {a} en güncel sürüm.
+Yeni sürüm indirilip kurulsun mu? İndirme bitince RetroVM yeniden başlar; çalışan sanal makineleriniz varsa önce kaydedilmeleri istenir.
+Güncelleme indiriliyor… %{a}
+Denetlenemedi: {a}
+RetroVM {a} sürümüne güncellendi
+RetroVM {a} ile gelenler
+OStore: 18 işletim sistemini tek tıkla indirin; güncel sürüm etiketi, resmî özetle doğrulama ve kaldığı yerden devam.
+11 hazır eklenti; 5’i kurulu gelir. Eklentilerin artık kendi ayarları var.
+Başlatmadan önce denetim: eksik dosya ve dolu portlar tek tıkla düzeltilir.
+Daha hızlı açılış ve ses aygıtı yoksa sessiz başlatma.
+Kurulum ipuçları ve kurulum bitince “Disk çıkarılsın mı?” sorusu.
+VM penceresinde sağ tık hızlı menü ve yakınlaştırma (Ctrl+tekerlek).
+Uygulama simgesi seçimi ve yakınlaşan pencere efekti.
+Klavye kısayollarını değiştirme ve sanal makine işlemci önceliği.
+Güncellemeler artık uygulama içinden indirilip kuruluyor.
+Varsayılanlara dön
+Kısayol ara…
+Değiştirmek için tıklayın
+Bir tuşa basın…
+Esc: vazgeç · Geri tuşu: kısayolu kaldır
+Harf ve rakamlar Ctrl veya Alt ile birlikte kullanılmalı.
+“{a}” zaten bu kısayolu kullanıyor.
+Ana pencere
+Yeni sanal makine
+Seçili makineyi başlat
+Seçili makinenin ayarları
+Bilgi al
+Makinelerde ara
+Tercihler
+OStore
+Çöp kutusuna at
+Klavye ve fareyi bırak (ana tuş)
+Tam ekran (ana tuş ile)
+Ana tuş+F
+Yakınlaştır / uzaklaştır
+Ctrl+tekerlek
+{a}: klavyeyi bırak
+Sağ Alt
+Sol Ctrl
+Sağ Windows
+Öncelik:
+Düşük (arka planda)
+Normal
+Yüksek (daha akıcı)
+Yüksek öncelik için yetki yok; normal öncelikle çalışıyor.

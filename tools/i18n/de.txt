@@ -879,3 +879,60 @@ Die Installation verwendet die virtuelle Festplatte; die Laufwerke Ihres Compute
 Nach der Installation aktivieren die Gasterweiterungen Zwischenablage und freigegebene Ordner.
 Das Netzwerk ist über NAT automatisch bereit.
 Wählen Sie im OpenCore-Menü das Installationslaufwerk.
+Tastaturkürzel…
+Tastaturkürzel
+Tastaturkürzel
+Was ist neu?
+Was ist neu?
+Nach Updates suchen…
+Nach Updates suchen
+Suche nach Updates…
+Die Update-Suche funktioniert nur in der installierten Version.
+Das Update konnte nicht geladen werden
+Laden und neu starten
+Entwicklungsversion
+RetroVM {a} ist die neueste Version.
+Neue Version laden und installieren? RetroVM startet nach dem Download neu; laufende virtuelle Maschinen müssen Sie zuerst sichern.
+Update wird geladen… {a} %
+Prüfung fehlgeschlagen: {a}
+RetroVM wurde auf {a} aktualisiert
+Neu in RetroVM {a}
+OStore: 18 Betriebssysteme mit einem Klick laden – mit aktueller Versionsangabe, Prüfung per offizieller Prüfsumme und Fortsetzen.
+11 fertige Plugins, 5 davon vorinstalliert. Plugins haben jetzt eigene Einstellungen.
+Prüfung vor dem Start: fehlende Dateien und belegte Ports werden mit einem Klick behoben.
+Schnellerer Start; ohne Audiogerät starten Maschinen stumm.
+Installationstipps und die Frage „Medium auswerfen?“ nach der Installation.
+Kontextmenü per Rechtsklick und Zoom (Strg+Mausrad) im VM-Fenster.
+Wählbares App-Symbol und der Zoom-Fenstereffekt.
+Anpassbare Tastaturkürzel und CPU-Priorität für virtuelle Maschinen.
+Updates werden jetzt direkt in der App geladen und installiert.
+Standard wiederherstellen
+Kürzel suchen…
+Zum Ändern klicken
+Taste drücken…
+Esc: abbrechen · Rücktaste: Kürzel entfernen
+Buchstaben und Ziffern müssen mit Strg oder Alt kombiniert werden.
+„{a}“ verwendet dieses Kürzel bereits.
+Hauptfenster
+Neue virtuelle Maschine
+Ausgewählte Maschine starten
+Einstellungen der ausgewählten Maschine
+Informationen
+Maschinen durchsuchen
+Einstellungen
+OStore
+In den Papierkorb
+Tastatur und Maus freigeben (Host-Taste)
+Vollbild (mit Host-Taste)
+Host-Taste+F
+Vergrößern / verkleinern
+Strg+Mausrad
+{a}: Tastatur freigeben
+Alt rechts
+Strg links
+Windows rechts
+Priorität:
+Niedrig (Hintergrund)
+Normal
+Hoch (flüssiger)
+Keine Berechtigung für hohe Priorität; läuft mit normaler Priorität.
