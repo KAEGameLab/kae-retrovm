@@ -514,7 +514,7 @@ handle('vm:snapshot', async (e, id, name, parent) => {
 function dropSnapRecord(id, tag) {
   const vm = store.get(id); const snaps = vm.snapshots || []; const s = snaps.find((x) => x.tag === tag); if (!s) return;
   const rest = snaps.filter((x) => x.tag !== tag).map((x) => (x.parent === tag ? { ...x, parent: s.parent || null } : x));
-  store.update(id, { snapshots: rest, currentSnapshot: vm.currentSnapshot === tag ? s.parent || null : vm.currentSnapshot });
+  store.update(id, { snapshots: rest, currentSnapshot: vm.currentSnapshot === tag ? s.parent || null : vm.currentSnapshot, ...(vm.restoreTag === tag ? { restoreTag: null } : {}) });
 }
 handle('vm:snapdelete', async (e, id, tag) => { await runner.deleteSnapshot(id, tag); dropSnapRecord(id, tag); broadcast('vm:changed', { id }); return true; });
 handle('vm:snaprestore', async (e, id, tag) => {
@@ -668,6 +668,17 @@ function pluginsChanged(id) {
   broadcast('plugins:changed', {});
 }
 handle('plugins:list', () => plugins.list().map(({ dir, ...p }) => p));
+// Q193: mağaza ayrıntısı ve kurulu eklentilerin güncellemeleri (günde bir kez kendiliğinden denetlenir)
+handle('plugins:storeDetail', (e, repo) => require('./src/plugins').storeDetail(repo));
+let pluginUpdates = [];
+async function checkPluginUpdates(force) {
+  if (!force && settings.pluginCheckAt && Date.now() - settings.pluginCheckAt < 86400000) return pluginUpdates;
+  try { pluginUpdates = await require('./src/plugins').storeUpdates(plugins.list()); saveSettings({ pluginCheckAt: Date.now() }); } catch { return pluginUpdates; }
+  if (pluginUpdates.length) broadcast('app:notice', { title: 'Eklenti güncellemesi', text: pluginUpdates.map((u) => `${u.ad}: ${u.eski} → ${u.yeni}`).join('\n') + '\nEklenti Mağazası → Yüklü bölümünden güncelleyebilirsiniz.' });
+  return pluginUpdates;
+}
+handle('plugins:updates', (e, force) => checkPluginUpdates(!!force));
+setTimeout(() => checkPluginUpdates(false).catch(() => {}), 60000);
 handle('plugins:contrib', () => plugins.contributions());
 handle('plugins:menus', () => pluginHost.menus.map(({ pluginId, cmdId, label }) => ({ pluginId, cmdId, label })));
 handle('plugins:inspect', (e, file) => { const { manifest } = plugins.inspect(file); return { manifest, perms: Object.fromEntries((manifest.izinler || []).map((p) => [p, PERMS[p]])), installed: plugins.get(manifest.id) }; });

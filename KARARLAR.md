@@ -189,7 +189,7 @@
 - **Q179:** Ekran filtreleri (araç çubuğundaki CRT düğmesi menüye dönüştü; Ayarlar → Ekran'da da): Yok, CRT, CRT gelişmiş (eğrilik ve parlama kaydırıcıları), Yumuşatma (bilinear), LCD ızgara, Game Boy yeşili.
 - **Q180:** BIOS (SeaBIOS) ile açılan makinelerde 2,5 sn RetroVM açılış logosu (ESC ile açılış menüsü); Ayarlar → Ekran'dan kapatılabilir. UEFI makinelerde ürün yazılımının kendi logosu kalır.
 - **Q181:** Çoklu masaüstü yok; klasörler yeterli.
-- **Q182 (yapılacak):** CLI: --json çıktı, anlık görüntü komutları (al/geri yükle/sil), OStore'dan indirme.
+- **Q182:** Komut satırı: --json (liste, bilgi, anlik liste, ostore liste, profiller); `retrovm anlik <ad> liste|al|geri|sil`; `retrovm ostore liste` ve `retrovm ostore indir <kimlik> [--vm "Ad"]` (doğrulamalı indirme, istenirse VM oluşturur).
 - **Q183:** Etkinlik Monitörü'nde seçili VM için son 5 dakikalık İşlemci, Bellek, Disk okuma ve Disk yazma grafikleri (satıra tıklayınca değişir). Ağ ölçümü QEMU'dan alınamadığı için grafik yok.
 - **Q184:** İlk açılışta tema seçiminden sonra 5 adımlık tanıtım turu (vurgulu alan + kart; Esc ile atlanır, ok tuşlarıyla gezilir); Yardım → Tanıtım Turu.
 - **Q185:** Durum çubuğunda 🔊 ses düzeyi (kaydırıcı, Sessiz, Arka plandayken sustur); ana makinenin karıştırıcısında QEMU sürecinin ses düzeyi ayarlanır (Windows Core Audio, Linux PulseAudio/PipeWire; macOS'ta uygulama başına ses düzeyi yok). Mikrofon girişi Ayarlar → Ses'ten, açarken izin sorulur (Intel HD Audio).
@@ -198,10 +198,10 @@
 - **Q188:** Bilgi penceresinde biçimli notlar (kalın, italik, liste) ve son ekran görüntüsünü ya da bir resmi nota ekleme (VM klasöründe notlar/ altında saklanır; güvenli etiketler dışındakiler temizlenir).
 - **Q189:** Tepside Son Açılanlar, Tümünü duraklat/sürdür, bellek kullanımı özeti.
 - **Q190:** ISO tanıma (ISO 9660 birim adı + dosya adı; ~25 sistem): sihirbazda "ISO seç ve sistemi tanı…" ve ISO seçilince "Bu ISO X gibi görünüyor, profil değişsin mi?". Tek sayfalık hızlı mod (ISO, ad, sistem, şablon, bellek, disk); son seçilen mod hatırlanır.
-- **Q191 (yapılacak):** VM çalışırken ayarlar: canlı değişebilenler (ses, ağ kablosu, ISO, öncelik) hemen; diğerleri "yeniden başlatınca" işaretli.
+- **Q191:** VM çalışırken Ayarlar: CD/ISO, öncelik, ses düzeyi, ad, notlar, etiket hemen uygulanır; diğer değişiklikler kaydedilince "şunlar bir sonraki açılışta geçerli olur" diye listelenir.
 - **Q192:** Tercihler → Otomatik yedek: haftanın günü ve saati, klasör, tutulacak yedek sayısı (varsayılan 3), "Şimdi yedekle". Kapalı ve şifresiz makineler .retrovm olarak yedeklenir; kaçırılan yedek RetroVM açılınca yapılır.
-- **Q193 (yapılacak):** Eklenti mağazası: sahibi (yazar), puan ve indirme sayısı, eklenti güncelleme bildirimi, ekran görüntüleri.
-- **Q194 (yapılacak):** Yeni hazır eklentiler: Hatırlatıcı, Ekran Görüntüsü Galerisi, Retro Ses Paketi.
+- **Q193:** Eklenti mağazası: her satırda "Sahibi:"; "Ayrıntı" penceresinde sahibi (bağlantılı), yıldız, toplam indirme sayısı, sürüm, lisans, sürüm notları ve sürümdeki ekran görüntüleri (en fazla 3). Mağazadan kurulan eklentilerin güncellemesi günde bir denetlenir; bildirim + "Güncelle" düğmesi.
+- **Q194:** Yeni hazır eklentiler (toplam 14): Hatırlatıcı (süre / tekrar ayarlı), Ekran Görüntüsü Galerisi, Retro Ses Paketi (yeni "ses paketi" eklenti türü; Tercihler → Ses paketi). Eklenti API'sine vmEkran ve VM başlangıç zamanı eklendi.
 - **Q195:** Menü çubuğu sağında: internet durumu (●/○), bilgisayarın işlemci ve bellek çubukları, çalışan VM sayısı (▶ 2; tıklayınca liste), saat.
 - **Q196:** Tercihler'de tema "Otomatik (sistemle)": sistem karanlık moddaysa Karanlık Platinum, değilse Platinum; sistem değişince hemen geçer.
 - **Q197 (yapılacak):** Ekran okuyucu iyileştirmeleri, renk körlüğü dostu etiketler (şekil/desen), büyük imleç.

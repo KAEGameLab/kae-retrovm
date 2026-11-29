@@ -10,8 +10,8 @@ const ROOT = path.join(__dirname, '..', 'plugins');
 const dirs = fs.readdirSync(ROOT, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
 const LANGS = ['en', 'de', 'fr', 'es', 'pt-BR', 'it', 'nl', 'az', 'ar'];
 
-test('11 hazır eklenti, 5 tanesi kurulu gelir', () => {
-  assert.equal(dirs.length, 11);
+test('14 hazır eklenti, 5 tanesi kurulu gelir', () => {
+  assert.equal(dirs.length, 14);
   const kurulu = dirs.filter((d) => JSON.parse(fs.readFileSync(path.join(ROOT, d, 'eklenti.json'), 'utf8')).kurulu);
   assert.equal(kurulu.length, 5);
 });
@@ -36,3 +36,11 @@ for (const d of dirs) {
     if (m.indirmeler) assert.ok(m.izinler.includes('indirme'));
   });
 }
+
+test('Q194 ses paketi temizlenir', () => {
+  const { sanitizeSoundPack } = require('../src/plugins');
+  const sp = sanitizeSoundPack({ ad: 'X', sesler: { open: [[880, 0.05, 'square', 9, 0]], hack: [[1, 1]], click: 'yok' } });
+  assert.deepStrictEqual(Object.keys(sp.sesler), ['open']);
+  assert.strictEqual(sp.sesler.open[0][3], 0.15, 'ses düzeyi sınırlanır');
+  assert.strictEqual(sanitizeSoundPack({ ad: 'boş' }), null);
+});

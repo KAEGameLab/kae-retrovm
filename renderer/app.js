@@ -766,6 +766,7 @@
         <input type="color" value="${esc(d.color || '#5f6b9c')}" id="pc"></div></div>
       <div class="group"><span class="legend">Diğer</span>
         <div class="row"><label style="width:auto"><input type="checkbox" id="snd" ${settings.sounds !== false ? 'checked' : ''}> Retro ses efektleri</label> <label style="width:auto"><input type="checkbox" id="chime" ${settings.startupSound !== false ? 'checked' : ''}> Açılış sesi</label></div>
+        ${(window.RVUI.applyTheme.pluginSoundPacks || []).length ? `<div class="row" style="align-items:center"><label style="width:auto">Ses paketi:</label><select class="field" id="spack" style="width:200px"><option value="">${esc(t('RetroVM (varsayılan)'))}</option>${window.RVUI.applyTheme.pluginSoundPacks.map((x) => `<option value="${esc(x.id)}" ${settings.soundPack === x.id ? 'selected' : ''} data-notr>${esc(x.ad || x.id)}</option>`).join('')}</select> <button class="btn" id="spTry">Dinle</button></div>` : ''}
         <div class="row"><label style="width:auto"><input type="checkbox" id="pix" ${settings.font !== 'system' ? 'checked' : ''}> Piksel yazı tipi</label></div>
         <div class="row"><label style="width:auto"><input type="checkbox" id="login" ${settings.openAtLogin ? 'checked' : ''}> Oturum açılınca RetroVM'i başlat (zamanlamalar için)</label></div>
         <div class="row"><label style="width:auto"><input type="checkbox" id="applock" ${settings.appLock ? 'checked' : ''}> Açılışta parola sor (uygulama kilidi)</label></div>
@@ -804,6 +805,7 @@
     $('#abNow', win).addEventListener('click', async (e) => { if (!(settings.autoBackup || {}).folder) { const f = await api.pickFile('folder'); if (!f) return; await abSave({ folder: f }); $('#abDir', win).textContent = f; } e.target.disabled = true; e.target.textContent = t('Yedekleniyor…'); try { await api.backupRun(); } catch (err) { dialog({ icon: 'stop', title: 'Yedeklenemedi', text: err.message }); } e.target.disabled = false; e.target.textContent = t('Şimdi yedekle'); });
     $('#dlim', win).addEventListener('change', async (e) => { settings = await api.setSettings({ diskLimitGB: Math.max(0, Math.round(+e.target.value || 0)) }); });
     if (api.diskUsage) api.diskUsage().then((u) => { const el = $('#dlimInfo', win); if (el) el.textContent = t('0 = sınırsız · şu an {a} GB kullanılıyor, {b} GB boş', { a: u.usedGB.toFixed(1), b: u.freeGB == null ? '?' : u.freeGB.toFixed(0) }); }).catch(() => {});
+    if ($('#spack', win)) { $('#spack', win).addEventListener('change', async (e) => { settings = await api.setSettings({ soundPack: e.target.value || null }); applySettings(); RVSound.play('startup'); }); $('#spTry', win).addEventListener('click', () => { ['open', 'click', 'snapshot', 'trash'].forEach((n, i) => setTimeout(() => RVSound.play(n), i * 450)); }); }
     $('#chime', win).addEventListener('change', async (e) => { settings = await api.setSettings({ startupSound: e.target.checked }); if (e.target.checked) RVSound.play('startup'); });
     $('#rmo', win).addEventListener('change', async (e) => { settings = await api.setSettings({ reduceMotion: e.target.checked }); applySettings(); });
     $('#bal', win).addEventListener('change', async (e) => { settings = await api.setSettings({ balloons: e.target.checked }); applySettings(); });
@@ -1370,10 +1372,10 @@
     ];
     const body = h(`<div style="display:flex;flex-direction:column"><div class="content gray" style="box-shadow:none" id="setBody"></div>
       <div class="footer" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px;border-top:1px solid #888">
-        <span style="display:flex;gap:8px;align-items:center"><button class="btn" data-hist-open>Geçmiş…</button><span class="hint">${running ? '⚠︎ Çoğu değişiklik VM yeniden başlatılınca geçerli olur.' : ''}</span></span>
+        <span style="display:flex;gap:8px;align-items:center"><button class="btn" data-hist-open>Geçmiş…</button><span class="hint">${running ? '● ' + esc(t('Hemen uygulanır: CD/ISO, öncelik, ses düzeyi, ad, notlar, etiket. Diğerleri yeniden başlatınca.')) : ''}</span></span>
         <span><button class="btn" data-s="cancel">Vazgeç</button> <button class="btn default" data-s="ok">Tamam</button></span></div></div>`);
     const win = makeWindow({ id: 'set-' + vm.id, title: `${vm.name} — Ayarlar`, x: 110, y: 40, w: 640, body });
-    const original = JSON.stringify((({ state, thumb, ...p }) => p)(vm));
+    const original = JSON.stringify((({ state, thumb, diskBytes, ...p }) => p)(vm));
     const tabsCtl = tabs($('#setBody', win), defs, tabIndex);
     let current = tabIndex;
     $$('.tab', win).forEach((tb, i) => tb.addEventListener('click', () => (current = i)));
@@ -1426,7 +1428,19 @@
         }
         return win.close();
       }
-      try { await api.updateVM(vm.id, patch, { history: true }); win.close(); await refresh(); } catch (err) { dialog({ icon: 'stop', title: 'Kaydedilemedi', text: err.message }); }
+      try {
+        const before = JSON.parse(original);
+        await api.updateVM(vm.id, patch, { history: true }); win.close(); await refresh();
+        if (running) { // Q191: canlı uygulananlar hemen; diğerleri için bilgi
+          const LIVE = new Set(['iso', 'priority', 'volume', 'muted', 'bgMute', 'name', 'notes', 'notesHtml', 'label', 'group', 'schedule', 'gamepad', 'tipsDone', 'isoAskFor']);
+          const changed = Object.keys(patch).filter((k) => JSON.stringify(patch[k]) !== JSON.stringify(before[k]));
+          if (changed.includes('iso')) { try { await api.changeIso(vm.id, patch.iso || ''); } catch { /* yoksay */ } }
+          if (changed.includes('volume') || changed.includes('muted')) api.setVolume(vm.id, patch.volume ?? 100, !!patch.muted).catch(() => {});
+          const NAMES = { ram: 'Bellek', cpus: 'İşlemci sayısı', cpuModel: 'İşlemci modeli', machine: 'Yonga seti', firmware: 'Ürün yazılımı', display: 'Ekran', audio: 'Ses kartı', mic: 'Mikrofon', disks: 'Depolama', net: 'Ağ', usb: 'USB', sharing: 'Paylaşım', extraArgs: 'Ek QEMU argümanları', tpm: 'TPM 2.0', secureBoot: 'Secure Boot', clock: 'Saat', clockDate: 'Başlangıç tarihi', clockTime: 'Başlangıç tarihi', floppy: 'Disket', bootFloppy: 'Disketten önyükle', kernel: 'Çekirdek', initrd: 'initrd', append: 'Komut satırı' };
+          const later = [...new Set(changed.filter((k) => !LIVE.has(k)).map((k) => t(NAMES[k] || k)))];
+          if (later.length) dialog({ icon: 'vm', title: t('“{a}” yeniden başlatınca', { a: vm.name }), text: t('Şu değişiklikler makine bir sonraki açılışında geçerli olur: {a}. Diğerleri hemen uygulandı.', { a: later.join(', ') }) });
+        }
+      } catch (err) { dialog({ icon: 'stop', title: 'Kaydedilemedi', text: err.message }); }
     });
     return win;
   }

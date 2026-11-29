@@ -671,3 +671,9 @@ body.reduce-motion .tour-hole, body.reduce-motion .tour-card { transition: none;
 .note-ed ul { margin: 2px 0; padding-left: 18px; }
 .btn.mini { min-width: 0; height: 18px; line-height: 16px; padding: 0 5px; font-size: 11px; }
 .note-tools { display: inline-flex; gap: 2px; }
+
+/* ---------- Mağaza ayrıntısı (Q193) ---------- */
+.st-detail { min-width: 460px; max-width: 620px; }
+.st-shots { display: flex; gap: 6px; overflow-x: auto; margin: 8px 0; }
+.st-shots img { height: 160px; border: 1px solid #000; }
+.st-upd { color: #b0342c; }

@@ -1,0 +1,13 @@
+{
+ "Hatırlatıcı": "المذكّر",
+ "Bir sanal makine uzun süredir açıksa (varsayılan 2 saat) bildirimle haber verir.": "ينبّهك بإشعار عندما يعمل جهاز افتراضي لفترة طويلة (ساعتان افتراضيًا).",
+ "Şu kadar dakika sonra hatırlat:": "التذكير بعد هذا العدد من الدقائق:",
+ "Tekrar:": "التكرار:",
+ "Bir kez": "مرة واحدة",
+ "Her 30 dakikada": "كل 30 دقيقة",
+ "Her saat": "كل ساعة",
+ "Şimdilik hatırlatma": "إيقاف التذكيرات مؤقتًا",
+ "Sanal makine": "جهاز افتراضي",
+ "Açık kalma süresi": "مدة التشغيل",
+ "Çalışan sanal makine yok.": "لا يوجد جهاز افتراضي يعمل."
+}

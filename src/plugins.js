@@ -25,7 +25,7 @@ const PERMS = {
   bildirim: 'Bildirim penceresi gösterebilir',
   yedek: 'Sanal makineleri seçtiğiniz klasöre yedekleyebilir (dışa aktarma)',
 };
-const TYPES = ['tema', 'profil', 'arac', 'dil', 'duzeltme', 'arkaplan'];
+const TYPES = ['tema', 'profil', 'arac', 'dil', 'duzeltme', 'arkaplan', 'ses'];
 const ARCHES = ['x86_64', 'i386', 'aarch64', 'riscv64', 'ppc', 'm68k'];
 const MAX_PKG = 50 * 1024 * 1024;
 
@@ -102,10 +102,11 @@ class PluginManager {
 
   /** Arayüze verilen katkılar: CSS, dil paketleri */
   contributions() {
-    const out = { css: [], langs: [], themes: [], backgrounds: [] };
+    const out = { css: [], langs: [], themes: [], backgrounds: [], soundPacks: [] };
     for (const p of this.enabled()) {
       try { if (p.tema) out.css.push({ id: p.id, css: this.read(p, p.tema) }); } catch { /* bozuk dosya: yoksay */ }
       if (p.arkaplanlar) { try { (JSON.parse(this.read(p, p.arkaplanlar)) || []).slice(0, 40).forEach((b, i) => { const v = sanitizeBackground(b); if (v) out.backgrounds.push({ key: `${p.id}#${i}`, ...v }); }); } catch { /* yoksay */ } }
+      if (p.sesler) { try { const sp = sanitizeSoundPack(JSON.parse(this.read(p, p.sesler))); if (sp) out.soundPacks.push({ id: p.id, ...sp }); } catch { /* yoksay */ } }
       if (p.temaAdi) out.themes.push({ id: `eklenti-${p.id.replace(/[^a-z0-9-]/g, '-')}`, name: p.temaAdi, koyu: !!p.temaKoyu });
       for (const [code, rel] of Object.entries(p.diller || {})) {
         try { const d = JSON.parse(this.read(p, rel)); if (d && typeof d === 'object') out.langs.push({ id: p.id, code, dict: sanitizeDict(d) }); } catch { /* yoksay */ }
@@ -150,11 +151,23 @@ function validateManifest(m) {
     aciklama: String(m.aciklama || '').slice(0, 300), turler: (Array.isArray(m.turler) ? m.turler : []).filter((t) => TYPES.includes(t)),
     izinler: (Array.isArray(m.izinler) ? m.izinler : []).filter((p) => PERMS[p]), site: typeof m.site === 'string' && /^https:\/\//.test(m.site) ? m.site : null,
   };
-  for (const k of ['tema', 'profiller', 'indirmeler', 'kod', 'arkaplanlar']) if (typeof m[k] === 'string') clean[k] = m[k];
+  for (const k of ['tema', 'profiller', 'indirmeler', 'kod', 'arkaplanlar', 'sesler']) if (typeof m[k] === 'string') clean[k] = m[k];
   if (Array.isArray(m.ayarlar)) clean.ayarlar = m.ayarlar.slice(0, 20).map(sanitizeSetting).filter(Boolean);
   if (typeof m.temaAdi === 'string') { clean.temaAdi = m.temaAdi.slice(0, 40); clean.temaKoyu = !!m.temaKoyu; }
   if (m.diller && typeof m.diller === 'object') clean.diller = Object.fromEntries(Object.entries(m.diller).filter(([c, f]) => /^[a-z]{2}(-[A-Z]{2})?$/.test(c) && typeof f === 'string'));
   return clean;
+}
+/** Q194: ses paketi — yalnızca sentez notaları (dosya yok): { ad, sesler: { olay: [[frekans, süre, dalga, ses, gecikme, kayma], …] } } */
+const SOUND_EVENTS = ['startup', 'open', 'close', 'click', 'boot', 'error', 'trash', 'snapshot'];
+function sanitizeSoundPack(j) {
+  if (!j || typeof j !== 'object' || !j.sesler) return null;
+  const num = (v, lo, hi, d) => { const n = +v; return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
+  const sesler = {};
+  for (const ev of SOUND_EVENTS) {
+    if (!Array.isArray(j.sesler[ev])) continue;
+    sesler[ev] = j.sesler[ev].slice(0, 12).map((n) => (Array.isArray(n) ? [num(n[0], 20, 8000, 440), num(n[1], 0.01, 3, 0.1), ['sine', 'square', 'triangle', 'sawtooth', 'noise'].includes(n[2]) ? n[2] : 'square', num(n[3], 0, 0.15, 0.05), num(n[4], 0, 3, 0), num(n[5], 0, 4, 0)] : null)).filter(Boolean);
+  }
+  return Object.keys(sesler).length ? { ad: String(j.ad || '').slice(0, 40), sesler } : null;
 }
 /** Arka plan: yalnızca renk + CSS gradyan deseni (url() yok; dışarıdan resim yüklenemez) */
 function sanitizeBackground(b) {
@@ -202,7 +215,7 @@ async function storeList(force = false) {
   const r = await fetch('https://api.github.com/search/repositories?q=topic:retrovm-eklenti&sort=stars&order=desc&per_page=60', { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'RetroVM' } });
   if (!r.ok) throw new Error(r.status === 403 ? 'GitHub istek sınırına ulaşıldı; birkaç dakika sonra tekrar deneyin.' : `Mağaza yüklenemedi (HTTP ${r.status}).`);
   const data = await r.json();
-  const typeOf = (topics) => { const t = topics.find((x) => /^retrovm-(tema|profil|arac|dil|duzeltme|arkaplan)$/.test(x)); return t ? t.slice(8) : 'arac'; };
+  const typeOf = (topics) => { const t = topics.find((x) => /^retrovm-(tema|profil|arac|dil|duzeltme|arkaplan|ses)$/.test(x)); return t ? t.slice(8) : 'arac'; };
   const items = (data.items || []).map((it) => ({
     repo: it.full_name, ad: it.name, yazar: it.owner && it.owner.login, aciklama: it.description || '', yildiz: it.stargazers_count || 0,
     tur: typeOf(it.topics || []), site: it.html_url, guncelleme: it.pushed_at,
@@ -227,4 +240,35 @@ async function storeDownload(repo, destDir) {
   return file;
 }
 
-module.exports = { PluginManager, PERMS, TYPES, validateManifest, sanitizeProfile, sanitizeBackground, storeList, storeDownload };
+/** Q193: mağazadaki eklentinin ayrıntısı — son sürüm, indirme sayısı, ekran görüntüleri (en fazla 3, veri URL'si olarak) */
+async function storeDetail(repo) {
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) throw new Error('Geçersiz depo adı');
+  const H = { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'RetroVM' } };
+  const [rr, rl] = await Promise.all([fetch(`https://api.github.com/repos/${repo}`, H), fetch(`https://api.github.com/repos/${repo}/releases`, H)]);
+  if (!rr.ok) throw new Error(`Depo okunamadı (HTTP ${rr.status}).`);
+  const r = await rr.json(); const rels = rl.ok ? await rl.json() : [];
+  const latest = rels.find((x) => !x.draft && !x.prerelease) || null;
+  const downloads = rels.reduce((s, x) => s + (x.assets || []).filter((a) => /\.rvplugin$/i.test(a.name)).reduce((t, a) => t + (a.download_count || 0), 0), 0);
+  const shots = [];
+  for (const a of ((latest && latest.assets) || []).filter((x) => /\.(png|jpe?g)$/i.test(x.name) && x.size < 1.5e6).slice(0, 3)) {
+    try { const d = await fetch(a.browser_download_url, { redirect: 'follow' }); if (d.ok) shots.push(`data:${/png$/i.test(a.name) ? 'image/png' : 'image/jpeg'};base64,${Buffer.from(await d.arrayBuffer()).toString('base64')}`); } catch { /* yoksay */ }
+  }
+  return { repo, sahip: r.owner && r.owner.login, sahipSayfa: r.owner && r.owner.html_url, sahipTur: r.owner && r.owner.type, yildiz: r.stargazers_count || 0, izleyen: r.subscribers_count || 0,
+    surum: latest ? String(latest.tag_name || '').replace(/^v/, '') : null, notlar: latest ? String(latest.body || '').slice(0, 2000) : '', tarih: latest ? latest.published_at : null, indirme: downloads, ekranlar: shots, lisans: r.license && r.license.spdx_id };
+}
+/** Q193: mağazadan kurulu eklentilerin güncellemesi var mı */
+async function storeUpdates(installed) {
+  const out = [];
+  for (const p of installed.filter((x) => String(x.source || '').startsWith('magaza:')).slice(0, 20)) {
+    const repo = p.source.slice(7);
+    try {
+      const r = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'RetroVM' } });
+      if (!r.ok) continue; const rel = await r.json(); const v = String(rel.tag_name || '').replace(/^v/, '');
+      const newer = (a, b) => { const x = a.split('.').map(Number); const y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
+      if (v && newer(v, p.surum || '0')) out.push({ id: p.id, ad: p.ad, repo, eski: p.surum, yeni: v });
+    } catch { /* çevrimdışı */ }
+  }
+  return out;
+}
+
+module.exports = { PluginManager, PERMS, TYPES, validateManifest, sanitizeProfile, sanitizeBackground, sanitizeSoundPack, storeList, storeDownload, storeDetail, storeUpdates };

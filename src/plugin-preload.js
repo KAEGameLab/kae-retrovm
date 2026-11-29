@@ -14,6 +14,7 @@ contextBridge.exposeInMainWorld('RetroVM', {
   bildirim: (baslik, metin) => ipcRenderer.invoke('eklenti:bildirim', baslik, metin),
   /** İzin: vm-oku */
   vmListe: () => ipcRenderer.invoke('eklenti:vmListe'),
+  vmEkran: (id) => ipcRenderer.invoke('eklenti:vmEkran', id),
   /** İzin: vm-oku — her VM'in diskleri: { id, ad, diskler: [{ ad, bicim, sanal, gercek }], klasor } (bayt) */
   vmDiskler: () => ipcRenderer.invoke('eklenti:vmDiskler'),
   /** İzin: yedek — kullanıcıya klasör seçtirir (yol yalnızca gösterim içindir) */

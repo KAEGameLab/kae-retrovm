@@ -1,0 +1,13 @@
+{
+ "Hatırlatıcı": "Recordatorio",
+ "Bir sanal makine uzun süredir açıksa (varsayılan 2 saat) bildirimle haber verir.": "Le avisa con una notificación cuando una máquina virtual lleva mucho tiempo encendida (2 horas por defecto).",
+ "Şu kadar dakika sonra hatırlat:": "Recordar tras estos minutos:",
+ "Tekrar:": "Repetir:",
+ "Bir kez": "Una vez",
+ "Her 30 dakikada": "Cada 30 minutos",
+ "Her saat": "Cada hora",
+ "Şimdilik hatırlatma": "Pausar recordatorios por ahora",
+ "Sanal makine": "Máquina virtual",
+ "Açık kalma süresi": "Tiempo encendida",
+ "Çalışan sanal makine yok.": "No hay ninguna máquina virtual en ejecución."
+}

@@ -1,0 +1,63 @@
+{
+  "id": "kaelabs.hatirlatici",
+  "ad": "Hatırlatıcı",
+  "surum": "1.0.0",
+  "yazar": "KAE Labs",
+  "aciklama": "Bir sanal makine uzun süredir açıksa (varsayılan 2 saat) bildirimle haber verir.",
+  "turler": [
+    "arac"
+  ],
+  "izinler": [
+    "vm-oku",
+    "bildirim"
+  ],
+  "kod": "main.js",
+  "ayarlar": [
+    {
+      "anahtar": "sure",
+      "etiket": "Şu kadar dakika sonra hatırlat:",
+      "tur": "sayi",
+      "min": 5,
+      "max": 1440,
+      "varsayilan": 120
+    },
+    {
+      "anahtar": "tekrar",
+      "etiket": "Tekrar:",
+      "tur": "secim",
+      "secenekler": [
+        [
+          "bir",
+          "Bir kez"
+        ],
+        [
+          "yarim",
+          "Her 30 dakikada"
+        ],
+        [
+          "saat",
+          "Her saat"
+        ]
+      ],
+      "varsayilan": "bir"
+    },
+    {
+      "anahtar": "sessiz",
+      "etiket": "Şimdilik hatırlatma",
+      "tur": "onay",
+      "varsayilan": false
+    }
+  ],
+  "diller": {
+    "en": "diller/en.json",
+    "de": "diller/de.json",
+    "fr": "diller/fr.json",
+    "es": "diller/es.json",
+    "pt-BR": "diller/pt-BR.json",
+    "it": "diller/it.json",
+    "nl": "diller/nl.json",
+    "az": "diller/az.json",
+    "ar": "diller/ar.json"
+  },
+  "kurulu": false
+}

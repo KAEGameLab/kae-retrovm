@@ -144,7 +144,7 @@
     b.classList.toggle('font-system', s.font === 'system');
     if (s.accent) { b.style.setProperty('--accent', s.accent); b.style.setProperty('--sel', s.accent); }
     else { b.style.removeProperty('--accent'); b.style.removeProperty('--sel'); }
-    if (window.RVSound) RVSound.setEnabled(s.sounds !== false);
+    if (window.RVSound) { RVSound.setEnabled(s.sounds !== false); const sp = (applyTheme.pluginSoundPacks || []).find((x) => x.id === s.soundPack); RVSound.setPack(sp || null); }
     if (window.retrovm && window.retrovm.setZoom) window.retrovm.setZoom(s.uiScale || 1);
     b.classList.toggle('balloons-on', !!s.balloons);
     b.classList.toggle('reduce-motion', !!s.reduceMotion);

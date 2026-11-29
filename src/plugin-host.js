@@ -73,7 +73,7 @@ class PluginHost {
       if (perm && !manager.has(id, perm)) throw new Error(`Bu işlem için “${perm}” izni gerekli.`);
       return fn(id, ...args);
     });
-    const vmView = (v) => ({ id: v.id, ad: v.name, sistem: v.version, os: v.os, mimari: v.arch, ram: v.ram, cpu: v.cpus, durum: this.ctx.runner.isRunning(v.id) ? 'running' : v.savedState ? 'saved' : 'off',
+    const vmView = (v) => ({ id: v.id, ad: v.name, sistem: v.version, os: v.os, mimari: v.arch, ram: v.ram, cpu: v.cpus, durum: this.ctx.runner.isRunning(v.id) ? 'running' : v.savedState ? 'saved' : 'off', baslangic: ((this.ctx.runner.info(v.id) || {}).startedAt) || null,
       sifreli: !!v.encrypted, ag: { mod: (v.net && v.net.mode) || 'nat', portlar: ((v.net && v.net.forwards) || []).map((f) => ({ protokol: f.proto, ana: +f.host, misafir: +f.guest })) } });
     // Yedekleme için kullanıcının seçtiği klasör (eklenti başına; eklenti yolu kendisi veremez)
     this.backupDirs = this.backupDirs || new Map();
@@ -86,6 +86,12 @@ class PluginHost {
     });
     h('eklenti:bildirim', 'bildirim', (id, title, text) => { this.ctx.broadcast('app:notice', { title: String(title).slice(0, 80), text: String(text || '').slice(0, 600) }); return true; });
     h('eklenti:vmListe', 'vm-oku', () => this.ctx.store.list().map(vmView));
+    // Q194: VM'in son ekran görüntüsü (veri URL'si; dosya yolu eklentiye verilmez)
+    h('eklenti:vmEkran', 'vm-oku', (id, vmId) => {
+      const v = this.ctx.store.get(String(vmId)); if (!v) return null;
+      const f = path.join(this.ctx.store.dirOf(v.id), 'son-ekran.png');
+      try { const st = fs.statSync(f); return { veri: 'data:image/png;base64,' + fs.readFileSync(f).toString('base64'), tarih: st.mtimeMs }; } catch { return null; }
+    });
     h('eklenti:vmDiskler', 'vm-oku', async () => {
       const fs = require('fs'); const path = require('path');
       const dirSize = (d) => { let t = 0; try { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); t += e.isDirectory() ? dirSize(p) : fs.statSync(p).size; } } catch { /* yoksay */ } return t; };

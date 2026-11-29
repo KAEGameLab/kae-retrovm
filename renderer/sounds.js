@@ -31,8 +31,14 @@
     trash() { noise(0.25, 0.06); tone(300, 0.2, { slide: 0.3, vol: 0.03 }); },
     snapshot() { noise(0.04, 0.12); tone(1200, 0.05, { at: 0.05, vol: 0.03 }); },
   };
+  // Q194: eklenti ses paketleri — yalnızca sentez notaları
+  let pack = null;
+  function playPack(notes) {
+    for (const [f, d, type, vol, at, slide] of notes) { if (type === 'noise') noise(d, vol); else tone(f, d, { type, vol, at, slide }); }
+  }
   window.RVSound = {
-    play(name) { if (!enabled) return; try { SOUNDS[name] && SOUNDS[name](); } catch { /* ses yoksa sessiz devam */ } },
+    play(name) { if (!enabled) return; try { if (pack && pack[name]) return playPack(pack[name]); SOUNDS[name] && SOUNDS[name](); } catch { /* ses yoksa sessiz devam */ } },
+    setPack(p) { pack = p ? p.sesler : null; },
     setEnabled(v) { enabled = !!v; },
   };
 })();

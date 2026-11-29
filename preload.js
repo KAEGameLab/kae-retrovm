@@ -41,6 +41,7 @@ contextBridge.exposeInMainWorld('retrovm', {
   osVersions: () => call('os:versions'),
   onHostChanged: on('host:changed'),
   preflight: (id) => call('vm:preflight', id),
+  storeDetail: (repo) => call('plugins:storeDetail', repo), pluginUpdates: (force) => call('plugins:updates', force),
   noteAttach: (id, kind) => call('note:attach', id, kind),
   panoPush: (id) => call('pano:push', id), panoOpenOut: (id) => call('pano:openOut', id), onPanoIn: on('pano:in'),
   usbList: () => call('usb:list'), usbIgnore: (k) => call('usb:ignore', k), onUsbNew: on('usb:new'),

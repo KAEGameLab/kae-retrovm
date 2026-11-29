@@ -1,0 +1,13 @@
+{
+ "Hatırlatıcı": "Herinnering",
+ "Bir sanal makine uzun süredir açıksa (varsayılan 2 saat) bildirimle haber verir.": "Laat met een melding weten wanneer een virtuele machine al lang draait (standaard 2 uur).",
+ "Şu kadar dakika sonra hatırlat:": "Herinneren na zoveel minuten:",
+ "Tekrar:": "Herhalen:",
+ "Bir kez": "Eén keer",
+ "Her 30 dakikada": "Elke 30 minuten",
+ "Her saat": "Elk uur",
+ "Şimdilik hatırlatma": "Herinneringen voorlopig pauzeren",
+ "Sanal makine": "Virtuele machine",
+ "Açık kalma süresi": "Looptijd",
+ "Çalışan sanal makine yok.": "Er draait geen virtuele machine."
+}

@@ -1,0 +1,13 @@
+{
+ "Hatırlatıcı": "Reminder",
+ "Bir sanal makine uzun süredir açıksa (varsayılan 2 saat) bildirimle haber verir.": "Lets you know with a notification when a virtual machine has been running for a long time (2 hours by default).",
+ "Şu kadar dakika sonra hatırlat:": "Remind after this many minutes:",
+ "Tekrar:": "Repeat:",
+ "Bir kez": "Once",
+ "Her 30 dakikada": "Every 30 minutes",
+ "Her saat": "Every hour",
+ "Şimdilik hatırlatma": "Pause reminders for now",
+ "Sanal makine": "Virtual machine",
+ "Açık kalma süresi": "Running time",
+ "Çalışan sanal makine yok.": "No virtual machine is running."
+}

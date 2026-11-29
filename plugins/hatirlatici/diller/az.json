@@ -1,0 +1,13 @@
+{
+ "Hatırlatıcı": "Xatırladıcı",
+ "Bir sanal makine uzun süredir açıksa (varsayılan 2 saat) bildirimle haber verir.": "Virtual maşın uzun müddətdir açıqdırsa (standart 2 saat) bildirişlə xəbər verir.",
+ "Şu kadar dakika sonra hatırlat:": "Bu qədər dəqiqədən sonra xatırlat:",
+ "Tekrar:": "Təkrar:",
+ "Bir kez": "Bir dəfə",
+ "Her 30 dakikada": "Hər 30 dəqiqədən bir",
+ "Her saat": "Hər saat",
+ "Şimdilik hatırlatma": "Hələlik xatırlatma",
+ "Sanal makine": "Virtual maşın",
+ "Açık kalma süresi": "Açıq qalma müddəti",
+ "Çalışan sanal makine yok.": "İşləyən virtual maşın yoxdur."
+}

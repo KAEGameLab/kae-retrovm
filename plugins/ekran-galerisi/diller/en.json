@@ -1,0 +1,8 @@
+{
+ "Ekran Görüntüsü Galerisi": "Screenshot Gallery",
+ "Tüm sanal makinelerin son ekran görüntülerini tek bir panelde yan yana gösterir.": "Shows the latest screenshots of all virtual machines side by side in one panel.",
+ "Ekran görüntüsü yok": "No screenshot",
+ "Her makinenin en son ekranı. Bir makine çalışırken birkaç saniyede bir güncellenir.": "The latest screen of each machine. Updated every few seconds while a machine is running.",
+ "Yenile": "Refresh",
+ "Henüz sanal makine yok.": "No virtual machines yet."
+}

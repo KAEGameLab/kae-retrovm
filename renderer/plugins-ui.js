@@ -3,6 +3,7 @@
   const api = window.retrovm;
   const ui = () => window.RVUI;
   const I = () => window.RVIcons;
+  const t = (s, v) => (window.t ? window.t(s, v) : s);
 
   // ---------- Katkılar: her pencerede ----------
   async function applyContributions() {
@@ -17,6 +18,8 @@
     for (const { code, dict } of c.langs) window.RVI18N.addPack(code, dict);
     window.RVUI.applyTheme.pluginThemes = c.themes || [];
     window.RVUI.applyTheme.pluginBackgrounds = c.backgrounds || [];
+    window.RVUI.applyTheme.pluginSoundPacks = c.soundPacks || [];
+    try { const st = window.RVUI.applyTheme._last || {}; if (window.RVSound) RVSound.setPack((c.soundPacks || []).find((x) => x.id === st.soundPack) || null); } catch { /* yoksay */ }
     if (window.retrovm && window.retrovm.getSettings) window.RVUI.applyTheme(await window.retrovm.getSettings());
     document.dispatchEvent(new Event('rv-plugins-applied'));
   }
@@ -125,8 +128,22 @@
   }
 
   // ---------- Eklenti Mağazası (retro katalog) ----------
-  const CATS = [['', 'Tümü'], ['hazir', 'Hazır'], ['tema', 'Temalar'], ['profil', 'İşletim sistemleri'], ['arac', 'Araçlar'], ['dil', 'Diller'], ['duzeltme', 'Düzeltmeler'], ['arkaplan', 'Arka planlar'], ['yuklu', 'Yüklü']];
-  const TYPE_NAMES = { tema: 'Tema', profil: 'İşletim sistemi', arac: 'Araç', dil: 'Dil', duzeltme: 'Düzeltme', arkaplan: 'Arka plan' };
+  const CATS = [['', 'Tümü'], ['hazir', 'Hazır'], ['tema', 'Temalar'], ['profil', 'İşletim sistemleri'], ['arac', 'Araçlar'], ['dil', 'Diller'], ['duzeltme', 'Düzeltmeler'], ['arkaplan', 'Arka planlar'], ['ses', 'Ses paketleri'], ['yuklu', 'Yüklü']];
+  const TYPE_NAMES = { tema: 'Tema', profil: 'İşletim sistemi', arac: 'Araç', dil: 'Dil', duzeltme: 'Düzeltme', arkaplan: 'Arka plan', ses: 'Ses paketi' };
+  // Q193: mağaza ayrıntısı — sahibi, yıldız, indirme sayısı, sürüm notları, ekran görüntüleri
+  async function storeDetailDialog(r) {
+    const { h, esc, dialog } = ui();
+    const wait = dialog({ icon: 'none', title: r.ad, text: t('Yükleniyor…'), buttons: [{ label: 'Kapat', value: 'no', cancel: true }] });
+    let d; try { d = await api.storeDetail(r.repo); } catch (err) { document.querySelectorAll('.modal-backdrop').forEach((b) => b.remove()); return dialog({ icon: 'stop', title: 'Ayrıntı alınamadı', text: err.message }); }
+    document.querySelectorAll('.modal-backdrop').forEach((b) => b.remove()); void wait;
+    const html = `<div class="st-detail">
+      <div class="hint"><span>${esc(t('Sahibi:'))}</span> <a href="#" data-open="${esc(d.sahipSayfa || '')}" data-notr>${esc(d.sahip || '')}</a>${d.sahipTur === 'Organization' ? ` <span>(${esc(t('kuruluş'))})</span>` : ''} · ★ ${d.yildiz} · ⇣ <span data-notr>${d.indirme}</span> <span>${esc(t('indirme'))}</span>${d.surum ? ` · <span data-notr>v${esc(d.surum)}</span>` : ''}${d.lisans ? ` · <span data-notr>${esc(d.lisans)}</span>` : ''}</div>
+      ${d.ekranlar.length ? `<div class="st-shots">${d.ekranlar.map((u) => `<img src="${u}" alt="">`).join('')}</div>` : `<div class="hint" style="margin:8px 0">${esc(t('Bu eklenti ekran görüntüsü yayınlamamış.'))}</div>`}
+      ${d.notlar ? `<div class="hint" style="margin-top:6px">${esc(t('Sürüm notları:'))}</div><div class="cmd-box" data-notr style="height:auto;max-height:120px;white-space:pre-wrap">${esc(d.notlar)}</div>` : ''}</div>`;
+    const p = dialog({ icon: 'none', title: r.ad, html, buttons: [{ label: 'Kapat', value: 'no', cancel: true }] });
+    setTimeout(() => document.querySelectorAll('.st-detail [data-open]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); if (a.dataset.open) api.openExternal(a.dataset.open); })), 50);
+    return p;
+  }
   async function openStore() {
     const { h, makeWindow, $, $$, esc, dialog } = ui();
     const body = h(`<div style="display:flex;flex-direction:column;flex:1;min-height:0">
@@ -139,7 +156,7 @@
         <button class="btn" data-a="file">Dosyadan kur…</button><button class="btn" data-a="refresh">Yenile</button><span class="grow" style="flex:1"></span>
         <button class="btn" data-a="dev">Eklenti nasıl yapılır?</button></div></div>`);
     const win = makeWindow({ id: 'store', title: 'Eklenti Mağazası', x: 120, y: 50, w: 760, hgt: 480, body });
-    let cat = 'hazir'; let items = []; let installed = []; let bundled = [];
+    let cat = 'hazir'; let items = []; let installed = []; let bundled = []; let updates = [];
     const list = $('.st-list', win);
     const render = () => {
       $$('.st-cats .help-item', win).forEach((c) => c.classList.toggle('selected', c.dataset.cat === cat));
@@ -147,7 +164,7 @@
       const isInst = (it) => installed.find((p) => p.source === `magaza:${it.repo}`);
       let rows;
       if (cat === 'yuklu') {
-        rows = installed.map((p) => ({ installed: p, ad: p.ad, yazar: p.yazar, aciklama: p.aciklama, tur: (p.turler || [])[0] || 'arac', yildiz: null }));
+        rows = installed.map((p) => ({ installed: p, ad: p.ad, yazar: p.yazar, aciklama: p.aciklama, tur: (p.turler || [])[0] || 'arac', yildiz: null, repo: String(p.source || '').startsWith('magaza:') ? p.source.slice(7) : null, guncelleme: updates.find((u) => u.id === p.id) }));
       } else {
         // Hazır eklentiler (uygulamayla gelir, internet gerekmez) + GitHub mağazası
         const hz = bundled.map((b) => ({ hazir: b.path, ad: b.manifest.ad, yazar: b.manifest.yazar, aciklama: b.manifest.aciklama, tur: (b.manifest.turler || [])[0] || 'arac', yildiz: null, installed: installed.find((p) => p.id === b.manifest.id) }));
@@ -160,11 +177,17 @@
       for (const r of rows) {
         const el = h(`<div class="os-row" style="align-items:flex-start;padding:8px">
           <span class="os-ic">${I().folderIcon(r.tur === 'tema' ? '#f2b55a' : r.tur === 'dil' ? '#6fdc8c' : r.tur === 'profil' ? '#9ab6ff' : r.tur === 'duzeltme' ? '#e98aa5' : '#c8c8c8')}</span>
-          <span class="os-tx"><b>${esc(r.ad)}</b><span class="hint"><span>${esc(TYPE_NAMES[r.tur] || '')}</span> · <span data-notr>${esc(r.yazar || '')}</span>${r.yildiz !== null && r.yildiz !== undefined ? ` · ★ ${r.yildiz}` : ''}${r.hazir ? ' · <span>Hazır</span>' : ''}${r.installed ? ` · <span>${esc(r.installed.enabled ? 'Kurulu' : 'Kapalı')}</span>` : ''}</span>
+          <span class="os-tx"><b>${esc(r.ad)}</b><span class="hint"><span>${esc(TYPE_NAMES[r.tur] || '')}</span> · <span>${esc(t('Sahibi:'))}</span> <span data-notr>${esc(r.hazir ? 'KAE Labs' : r.yazar || '')}</span>${r.yildiz !== null && r.yildiz !== undefined ? ` · ★ ${r.yildiz}` : ''}${r.guncelleme ? ` · <b class="st-upd">${esc(t('Güncelleme: {a}', { a: r.guncelleme.yeni }))}</b>` : ''}${r.hazir ? ' · <span>Hazır</span>' : ''}${r.installed ? ` · <span>${esc(r.installed.enabled ? 'Kurulu' : 'Kapalı')}</span>` : ''}</span>
             <span class="hint" style="margin-top:3px">${esc(r.aciklama || '')}</span></span>
           <span style="display:flex;flex-direction:column;gap:4px"></span></div>`);
         const btns = el.lastElementChild;
         const add = (label, fn) => { const b = h(`<button class="btn" style="min-width:90px">${label}</button>`); b.addEventListener('click', fn); btns.appendChild(b); };
+        if (r.guncelleme) add(t('Güncelle'), async (e) => {
+          e.target.disabled = true; e.target.textContent = t('İndiriliyor…');
+          try { const f = await api.storeDownload(r.guncelleme.repo); await installFile(f, `magaza:${r.guncelleme.repo}`); updates = updates.filter((u) => u.id !== r.guncelleme.id); } catch (err) { dialog({ icon: 'stop', title: 'İndirilemedi', text: err.message }); }
+          await refresh(false);
+        });
+        if (r.repo && !r.hazir) add(t('Ayrıntı'), () => storeDetailDialog(r));
         if (r.installed) {
           if (r.installed.ayarlar && r.installed.ayarlar.length && r.installed.enabled) add('Ayarlar…', () => openPluginSettings(r.installed.id));
           add(r.installed.enabled ? 'Kapat' : 'Aç', async () => { await api.pluginToggle(r.installed.id, !r.installed.enabled); await refresh(false); });
@@ -188,6 +211,7 @@
     async function refresh(force) {
       installed = await api.pluginList();
       try { bundled = api.pluginBundled ? await api.pluginBundled() : []; } catch { bundled = []; }
+      try { updates = api.pluginUpdates ? await api.pluginUpdates(!!force) : []; } catch { updates = []; }
       try { if (force || !items.length) items = await api.storeList(force); $('.st-status', win).textContent = `${items.length} eklenti · GitHub “retrovm-eklenti”`; }
       catch (e) { $('.st-status', win).textContent = e.message; }
       render();

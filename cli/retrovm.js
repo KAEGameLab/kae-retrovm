@@ -123,7 +123,11 @@ function help() {
     ['olustur <ad> --sistem <profil>', t('[--ram MB] [--cpu N] [--disk GB] [--iso dosya]')],
     ['disa-aktar <ad> <dosya> [--ova]', t('.retrovm paketi ya da OVA olarak dışa aktarır')],
     ['ice-aktar <dosya>', t('.retrovm / .ova / .ovf içe aktarır')],
+    ['anlik <ad> liste|al|geri|sil [etiket]', t('Anlık görüntüleri listeler, alır, geri yükler (sonraki açılışta) ya da siler')],
+    ['ostore liste', t('İndirilebilir işletim sistemlerini listeler')],
+    ['ostore indir <kimlik> [--vm "Ad"]', t('Resmî sunucudan indirir, doğrular; --vm ile sanal makine de oluşturur')],
     ['profiller', t('Kullanılabilir sistem profillerini listeler')],
+    ['--json', t('liste, bilgi, anlik liste, ostore liste ve profiller için makinece okunur çıktı')],
     ['surum', t('Sürümü gösterir')],
   ];
   return [`RetroVM ${VERSION} — ${t('komut satırı')} (by KAE Labs)`, '', `${t('Kullanım:')} retrovm <komut> [seçenekler]`, '',
@@ -131,7 +135,7 @@ function help() {
     t('Arayüzden açık bir makineyi kontrol etmek de mümkündür (kapat, kaydet, duraklat…).'),
     t('İngilizce komut adları da çalışır: list, info, start, shutdown, poweroff, save, pause, resume, create, export, import.')].join('\n');
 }
-const ALIASES = { list: 'liste', ls: 'liste', info: 'bilgi', start: 'baslat', shutdown: 'kapat', poweroff: 'durdur', stop: 'durdur', save: 'kaydet', pause: 'duraklat', resume: 'devam', create: 'olustur', export: 'disa-aktar', import: 'ice-aktar', profiles: 'profiller', version: 'surum' };
+const ALIASES = { snapshot: 'anlik', snap: 'anlik', 'anlık': 'anlik', list: 'liste', ls: 'liste', info: 'bilgi', start: 'baslat', shutdown: 'kapat', poweroff: 'durdur', stop: 'durdur', save: 'kaydet', pause: 'duraklat', resume: 'devam', create: 'olustur', export: 'disa-aktar', import: 'ice-aktar', profiles: 'profiller', version: 'surum' };
 
 async function main(argv) {
   loadLang();
@@ -140,7 +144,15 @@ async function main(argv) {
   const { flags, pos } = parseFlags(rest);
   if (!cmd || ['yardim', 'yardım', 'help', '--help', '-h'].includes(cmd)) return out(help());
   if (['surum', 'sürüm', '--version', '-v'].includes(cmd)) return out(`RetroVM ${VERSION}`);
-  if (cmd === 'profiller') { for (const [n, p] of Object.entries(PROFILES)) out(`${pad(n, 30)} ${p.arch}`); return; }
+  const JSONOUT = !!flags.json; const jout = (x) => out(JSON.stringify(x, null, 2)); // Q182
+  if (cmd === 'profiller') { if (JSONOUT) return jout(Object.entries(PROFILES).map(([n, p]) => ({ ad: n, os: p.os, arch: p.arch, ram: p.ram, cpus: p.cpus, disk: p.disk }))); for (const [n, p] of Object.entries(PROFILES)) out(`${pad(n, 30)} ${p.arch}`); return; }
+  if (cmd === 'ostore' && (pos[0] || 'liste') === 'liste') { // Q182: internet gerektirmeyen liste
+    const { CATALOG } = require('../src/downloads');
+    if (JSONOUT) return jout(CATALOG.map((c) => ({ kimlik: c.id, ad: c.name, kategori: c.kat, profil: c.profile, boyut: c.sizeGB ? c.sizeGB + ' GB' : null, site: c.site || null })));
+    out(`${pad(t('KİMLİK'), 14)}${pad(t('AD'), 26)}${pad(t('PROFİL'), 18)}${t('BOYUT')}`);
+    for (const c of CATALOG) out(`${pad(c.id, 14)}${pad(c.name, 26)}${pad(c.profile || '', 18)}${c.sizeGB ? c.sizeGB + ' GB' : ''}`);
+    return;
+  }
   // Uygulama kilidi (Q107): makinelere dokunan komutlardan önce parola sorulur (RETROVM_UYGULAMA_PAROLA ile de verilebilir)
   let lock = null; try { lock = JSON.parse(fs.readFileSync(path.join(userDataDir(), 'ayarlar.json'), 'utf8')).appLock; } catch { /* yok */ }
   if (lock) {
@@ -154,6 +166,7 @@ async function main(argv) {
   switch (cmd) {
     case 'liste': case 'ls': {
       const vms = store.list();
+      if (JSONOUT) return jout(vms.map((v) => ({ kimlik: v.id, ad: v.name, sistem: v.version || null, arch: v.arch, durum: stateOf(quick, v), ram: v.ram, cpus: v.cpus, klasor: v.group || null, etiket: v.label || null })));
       if (!vms.length) return out(t('Henüz sanal makine yok. Oluşturmak için: retrovm olustur "Adı" --sistem Ubuntu'));
       out(`${pad(t('AD'), 26)}${pad(t('SİSTEM'), 22)}${pad(t('DURUM'), 14)}${pad(t('BELLEK'), 10)}CPU`);
       for (const v of vms) out(`${pad(v.name, 26)}${pad(v.version || '', 22)}${pad(STATE()[stateOf(quick, v)], 14)}${pad(v.ram + ' MB', 10)}${v.cpus}`);
@@ -161,6 +174,7 @@ async function main(argv) {
     }
     case 'bilgi': {
       const v = findVM(store, pos[0]);
+      if (JSONOUT) return jout({ kimlik: v.id, ad: v.name, sistem: v.version, arch: v.arch, durum: stateOf(quick, v), ram: v.ram, cpus: v.cpus, firmware: v.firmware, secureBoot: !!v.secureBoot, tpm: !!v.tpm, diskler: (v.disks || []).map((d) => ({ yol: d.path, bicim: d.format })), iso: v.iso || null, sifreli: !!v.encrypted, anlikGoruntuler: (v.snapshots || []).length, klasor: store.dirOf(v.id) });
       const L = (k, val) => out(`${pad(t(k), 16)}: ${val}`);
       L('Ad', v.name); L('Kimlik', v.id); L('Sistem', `${v.version} (${v.arch})`); L('Durum', STATE()[stateOf(quick, v)]);
       L('Bellek', `${v.ram} MB`); L('İşlemci', v.cpus); L('Ürün yazılımı', `${v.firmware}${v.secureBoot ? ' + Secure Boot' : ''}${v.tpm ? ' + TPM' : ''}`);
@@ -225,8 +239,53 @@ async function main(argv) {
       const vm = /\.retrovm$/i.test(file) ? await portability.importRetroVM(store, file) : await portability.importOVA(store, file, (p) => out(`  ${tm(p.step)}…`));
       return out(t('İçe aktarıldı: “{a}” ({b})', { a: vm.name, b: vm.id }));
     }
+    case 'anlik': { // Q182: anlık görüntüler
+      const v = findVM(store, pos[0]); const op = pos[1] || 'liste'; const snaps = v.snapshots || [];
+      const runner = quick.isRunning(v.id) ? quick : await lazyRunner();
+      if (op === 'liste' || op === 'list') {
+        if (JSONOUT) return jout(snaps.map((s) => ({ etiket: s.tag, ad: s.name, tarih: s.date, ust: s.parent || null, gecerli: v.currentSnapshot === s.tag })));
+        if (!snaps.length) return out(t('“{a}” için anlık görüntü yok.', { a: v.name }));
+        for (const s of snaps) out(`${v.currentSnapshot === s.tag ? '▶' : ' '} ${pad(s.tag, 22)}${pad(s.name, 28)}${new Date(s.date).toLocaleString()}`);
+        return;
+      }
+      if (op === 'al' || op === 'take') {
+        const tag = await runner.takeSnapshotAny(v.id);
+        store.update(v.id, { snapshots: [...snaps, { tag, name: flags.ad || pos[2] || t('Komut satırından'), parent: v.currentSnapshot || null, date: new Date().toISOString() }], currentSnapshot: tag });
+        return JSONOUT ? jout({ etiket: tag }) : out(t('Anlık görüntü alındı: {a}', { a: tag }));
+      }
+      const tag = pos[2] || fail(t('Etiket gerekli. Liste için: retrovm anlik "{a}" liste', { a: v.name }));
+      const s = snaps.find((x) => x.tag === tag || x.name === tag) || fail(t('Anlık görüntü bulunamadı: {a}', { a: tag }));
+      if (op === 'sil' || op === 'delete') {
+        await runner.deleteSnapshot(v.id, s.tag);
+        const rest = snaps.filter((x) => x.tag !== s.tag).map((x) => (x.parent === s.tag ? { ...x, parent: s.parent || null } : x));
+        store.update(v.id, { snapshots: rest, currentSnapshot: v.currentSnapshot === s.tag ? s.parent || null : v.currentSnapshot, ...(v.restoreTag === s.tag ? { restoreTag: null } : {}) });
+        return out(t('Silindi: {a}', { a: s.name }));
+      }
+      if (op === 'geri' || op === 'restore') {
+        if (quick.isRunning(v.id)) { await quick.restoreSnapshot(v.id, s.tag); return out(t('“{a}” anlık görüntüsüne dönüldü.', { a: s.name })); }
+        if (v.savedState) { try { await runner.deleteSnapshot(v.id, v.savedState); } catch { /* yoksay */ } }
+        store.update(v.id, { savedState: null, restoreTag: s.tag, currentSnapshot: s.tag });
+        return out(t('Makine bir sonraki açılışta “{a}” anlık görüntüsünden başlayacak.', { a: s.name }));
+      }
+      return fail(t('Bilinmeyen işlem: {a} (liste, al, geri, sil)', { a: op }));
+    }
+    case 'ostore': { // Q182: indir
+      const { CATALOG, download } = require('../src/downloads');
+      if (pos[0] !== 'indir' && pos[0] !== 'download') fail(t('Kullanım: retrovm ostore liste | retrovm ostore indir <kimlik> [--vm "Ad"]'));
+      const entry = CATALOG.find((c) => c.id === pos[1]) || fail(t('Bilinmeyen kimlik: {a}. Liste için: retrovm ostore liste', { a: pos[1] || '' }));
+      const isoDir = path.join(path.dirname(store.root), 'ISO'); let lastPct = -10;
+      const r = await download(entry, isoDir, (p) => { const pct = p.total ? Math.floor((100 * p.got) / p.total) : null; if (pct !== null && pct >= lastPct + 10) { lastPct = pct; out(`  %${pct}`); } });
+      out(t('İndirildi: {a}', { a: r.file }) + (r.verified ? ` (${t('doğrulandı')})` : ''));
+      if (flags.vm) {
+        const prof = PROFILES[entry.profile] ? entry.profile : 'Diğer Linux';
+        const vm = await store.create({ name: flags.vm === true ? entry.name : flags.vm, version: prof, iso: r.file, disk: { size: PROFILES[prof].disk, format: 'qcow2' } });
+        out(t('“{a}” oluşturuldu ({b}).', { a: vm.name, b: vm.id }));
+      }
+      return JSONOUT ? jout({ dosya: r.file, dogrulandi: !!r.verified, surum: r.version || null }) : undefined;
+    }
     default: fail(`${t('Bilinmeyen komut: {a}', { a: cmd })}\n\n${help()}`);
   }
 }
 
+process.stdout.on('error', (e) => { if (e.code === 'EPIPE') process.exit(0); });
 main(process.argv.slice(2)).then(() => process.exit(0)).catch((e) => fail(e.message));
