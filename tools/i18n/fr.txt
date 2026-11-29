@@ -804,3 +804,13 @@ Impossible d’installer la machine d’exemple
 Impossible d’ouvrir les réglages
 Impossible d’enregistrer
 Cette extension n’a pas de réglages
+Vérification…
+Reprise là où elle s’était arrêtée…
+◀ Retour au rayon
+Taille du téléchargement :
+Mémoire recommandée :
+Processeur recommandé :
+Disque recommandé :
+Site officiel
+✓ Vérifié avec la somme {a} officielle. Que faire maintenant ?
+Échec de la vérification : le fichier est arrivé endommagé (somme non conforme). Veuillez le télécharger à nouveau.

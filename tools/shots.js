@@ -104,6 +104,13 @@ module.exports = async function shots(app, ctx) {
     await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); document.querySelector('#menubar .menu[data-menu=eklentiler]').dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); 0`); await sleep(700);
     await shot(main, '79-eklentiler-menusu-ayarlar.png');
   }
+  if (plan.includes('osdetay')) {
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openOStore(); 0`);
+    for (let i = 0; i < 40 && !(await js(main, `!!document.querySelector('#ostore .os-box-ver')`)); i++) await sleep(1000);
+    await sleep(800); await shot(main, '80-ostore-surumler.png');
+    await js(main, `document.querySelector('#ostore [data-kat=alternatif]').click(); setTimeout(() => document.querySelector('#ostore .os-item[data-id=haiku] [data-a=detail]').click(), 300); 0`);
+    await sleep(1200); await shot(main, '81-ostore-ayrinti.png');
+  }
   if (plan.includes('search')) {
     await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.setIconSize('kucuk').then(() => __rv.openManager()).then(() => { const s = document.querySelector('.vm-search'); s.value = 'win'; s.dispatchEvent(new Event('input')); }); 0`);
     await sleep(1200); await shot(main, '57-arama-kucuk-simge.png');

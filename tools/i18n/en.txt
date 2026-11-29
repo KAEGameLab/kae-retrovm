@@ -804,3 +804,13 @@ Could not set up the sample machine
 Could not open settings
 Could not save
 This plugin has no settings
+Verifying…
+Resuming where it left off…
+◀ Back to shelf
+Download size:
+Recommended memory:
+Recommended processor:
+Recommended disk:
+Official site
+✓ Verified with the official {a} checksum. What should happen now?
+Verification failed: the file arrived damaged (checksum mismatch). Please download it again.

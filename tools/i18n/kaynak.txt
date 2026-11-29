@@ -804,3 +804,13 @@ KolibriOS indiriliyor; minik bir sistem, saniyeler içinde açılır.
 Ayarlar açılamadı
 Kaydedilemedi
 Bu eklentinin ayarı yok
+Doğrulanıyor…
+Kaldığı yerden devam ediyor…
+◀ Rafa dön
+İndirme boyutu:
+Önerilen bellek:
+Önerilen işlemci:
+Önerilen disk:
+Resmî site
+✓ Resmî {a} özetiyle doğrulandı. Ne yapılsın?
+Doğrulama başarısız: dosya bozuk indi (özet eşleşmedi). Lütfen yeniden indirin.

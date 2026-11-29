@@ -804,3 +804,13 @@ Beispielmaschine konnte nicht eingerichtet werden
 Einstellungen konnten nicht geöffnet werden
 Konnte nicht gespeichert werden
 Dieses Plugin hat keine Einstellungen
+Wird überprüft…
+Wird fortgesetzt…
+◀ Zurück zum Regal
+Downloadgröße:
+Empfohlener Speicher:
+Empfohlener Prozessor:
+Empfohlene Festplatte:
+Offizielle Website
+✓ Mit der offiziellen {a}-Prüfsumme bestätigt. Was soll jetzt geschehen?
+Überprüfung fehlgeschlagen: Die Datei ist beschädigt angekommen (Prüfsumme stimmt nicht). Bitte erneut herunterladen.

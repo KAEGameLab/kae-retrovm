@@ -804,3 +804,13 @@ No se pudo crear la máquina de ejemplo
 No se pudieron abrir los ajustes
 No se pudo guardar
 Este complemento no tiene ajustes
+Verificando…
+Continuando donde se quedó…
+◀ Volver al estante
+Tamaño de descarga:
+Memoria recomendada:
+Procesador recomendado:
+Disco recomendado:
+Sitio oficial
+✓ Verificado con la suma {a} oficial. ¿Qué hacemos ahora?
+Falló la verificación: el archivo llegó dañado (la suma no coincide). Descárguelo de nuevo.

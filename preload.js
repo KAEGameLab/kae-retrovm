@@ -36,6 +36,7 @@ contextBridge.exposeInMainWorld('retrovm', {
   insertGuestAdditions: (id) => call('vm:guestAdditions', id),
   dropFiles: (id, files) => call('vm:drop', id, files),
   osCatalog: () => call('os:catalog'),
+  osVersions: () => call('os:versions'),
   downloadOS: (id) => call('os:download', id),
   cancelDownload: (id) => call('os:cancel', id),
   onDownload: on('os:progress'),

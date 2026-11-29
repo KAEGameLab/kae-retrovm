@@ -804,3 +804,13 @@ Kon de voorbeeldmachine niet maken
 Kon de instellingen niet openen
 Kon niet bewaren
 Deze plug-in heeft geen instellingen
+Controleren…
+Gaat verder waar het was gebleven…
+◀ Terug naar het schap
+Downloadgrootte:
+Aanbevolen geheugen:
+Aanbevolen processor:
+Aanbevolen schijf:
+Officiële website
+✓ Gecontroleerd met de officiële {a}-controlesom. Wat moet er nu gebeuren?
+Controle mislukt: het bestand is beschadigd aangekomen (controlesom klopt niet). Download het opnieuw.

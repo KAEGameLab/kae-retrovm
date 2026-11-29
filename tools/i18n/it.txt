@@ -804,3 +804,13 @@ Impossibile creare la macchina di esempio
 Impossibile aprire le impostazioni
 Impossibile salvare
 Questo plugin non ha impostazioni
+Verifica in corso…
+Riprende da dove si era fermato…
+◀ Torna allo scaffale
+Dimensione download:
+Memoria consigliata:
+Processore consigliato:
+Disco consigliato:
+Sito ufficiale
+✓ Verificato con il checksum {a} ufficiale. Cosa fare ora?
+Verifica non riuscita: il file è arrivato danneggiato (checksum diverso). Scaricalo di nuovo.

@@ -804,3 +804,13 @@ Não foi possível criar a máquina de exemplo
 Não foi possível abrir as configurações
 Não foi possível salvar
 Este plugin não tem configurações
+Verificando…
+Continuando de onde parou…
+◀ Voltar à prateleira
+Tamanho do download:
+Memória recomendada:
+Processador recomendado:
+Disco recomendado:
+Site oficial
+✓ Verificado com a soma {a} oficial. O que fazer agora?
+Falha na verificação: o arquivo chegou corrompido (soma diferente). Baixe novamente.

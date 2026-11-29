@@ -524,3 +524,13 @@ body.vmwin.pip:hover #pipBar { opacity: 1; }
 
 /* ---------- Sihirbaz: örnek makine şeridi (Q131) ---------- */
 .sample-strip { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 8px; margin: -4px 0 10px; border: 1px dashed var(--plat-dark); background: rgba(255,255,255,.35); font-family: var(--font-small); font-size: 11px; }
+
+/* ---------- OStore: sürüm etiketi ve ayrıntı sayfası (Q137–Q138) ---------- */
+.os-box-ver { font-family: var(--font-small); font-size: 9px; color: #000; background: #fff; border: 1px solid #000; padding: 0 4px; transform: rotate(-4deg); box-shadow: 1px 1px 0 rgba(0,0,0,.4); }
+.os-box-link { display: block; text-decoration: none; cursor: pointer; }
+.os-box-link:hover .os-box-front, .os-box-link:focus .os-box-front { filter: brightness(1.1); outline: 2px dotted var(--ink); outline-offset: 2px; }
+.os-detail { display: flex; flex-direction: column; gap: 10px; }
+.os-detail-main { display: flex; gap: 28px; align-items: flex-start; padding: 8px; }
+.os-detail-box .os-box { transform: scale(1.6); transform-origin: top left; margin: 14px 80px 90px 6px; }
+.os-detail-info { flex: 1; min-width: 0; }
+.os-detail-info h2 { margin: 0 0 6px; }

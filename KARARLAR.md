@@ -141,3 +141,8 @@
 - **Q130:** VM ekranında Ctrl+tekerlek ile %100–%400 büyüteç (imlecin altındaki nokta sabit kalır; ölçek düğmesinde oran görünür).
 - **Q131:** Sihirbazın ilk sayfasında "▶ Örnek makine kur": KolibriOS'u OStore'dan indirir, VM'i kurar ve açar.
 - **Q132:** Eklenti ayarları: eklenti.json'da "ayarlar" şeması (onay / seçim / sayı / metin); RetroVM formu çizer, değerler eklentinin deposuna yazılır, eklentiye "ayarlar" olayı gider. Mağazada "Ayarlar…" ve Eklentiler menüsünde "<Eklenti> Ayarları…". Disk Alanı Raporu 1.1.0: birim, sıralama, ayrıntı.
+- **Q137:** OStore'da kutuya tıklayınca ayrıntı sayfası: büyük kutu, sürüm, indirme boyutu, önerilen bellek/işlemci/disk, mimari, resmî site, Kur.
+- **Q138:** OStore açılınca resmî klasörler taranır; kutularda gerçek sürüm etiketi (ör. 24.04.4, R1/beta6).
+- **Q139:** İndirme sonrası resmî SHA256/SHA512 özetiyle doğrulama (18 sistemin 13'ünde liste var); eşleşmezse dosya silinir ve uyarılır.
+- **Q140:** Yarım kalan indirme (internet kopması ya da Vazgeç) .part olarak kalır; sonraki denemede Range ile kaldığı yerden sürer. Sunucu desteklemiyorsa baştan.
+- Linux Mint için yedek resmî yansılar; bir yansı yanıt vermezse sıradaki denenir.

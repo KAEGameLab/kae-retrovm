@@ -804,3 +804,13 @@ Nümunə maşın qurula bilmədi
 Parametrlər açıla bilmədi
 Saxlanıla bilmədi
 Bu plaginin parametri yoxdur
+Yoxlanılır…
+Qaldığı yerdən davam edir…
+◀ Rəfə qayıt
+Yükləmə ölçüsü:
+Tövsiyə olunan yaddaş:
+Tövsiyə olunan prosessor:
+Tövsiyə olunan disk:
+Rəsmi sayt
+✓ Rəsmi {a} cəmi ilə yoxlanıldı. İndi nə edilsin?
+Yoxlama alınmadı: fayl zədəli gəldi (cəm uyğun gəlmir). Yenidən yükləyin.
