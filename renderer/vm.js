@@ -76,7 +76,7 @@
           case 'usb': return usbMenu(b);
           case 'cad': return keysMenu(b);
           case 'scale': return cycleScale();
-          case 'crt': $('#screen').classList.toggle('crt'); return api.updateVM(id, { display: { ...vm.display, crt: $('#screen').classList.contains('crt') } });
+          case 'crt': return filterMenu(b);
           case 'pip': return api.win('pip');
           case 'full': return document.fullscreenElement ? document.exitFullscreen() : $('#screen').requestFullscreen();
         }
@@ -176,6 +176,23 @@
     const label = (r.inputs.label || '').trim() || keys.map(keyLabel).join('+');
     appSettings = await api.setSettings({ customKeys: [...(appSettings.customKeys || []).filter((c) => c.label !== label), { label, keys }].slice(-12) });
     combo(...keys);
+  }
+  // Q179: ekran filtreleri
+  const FILTERS = [['', 'Yok (keskin pikseller)'], ['crt', 'CRT'], ['crt-plus', 'CRT gelişmiş (eğrilik + parlama)'], ['smooth', 'Yumuşatma (bilinear)'], ['lcd', 'LCD ızgara'], ['gameboy', 'Game Boy yeşili']];
+  const curFilter = () => (vm.display && (vm.display.filter ?? (vm.display.crt ? 'crt' : ''))) || '';
+  function applyFilter() {
+    const sc = $('#screen'); const f = curFilter();
+    sc.classList.remove('crt', 'crt-plus', 'f-smooth', 'f-lcd', 'f-gameboy');
+    if (f === 'crt') sc.classList.add('crt');
+    if (f === 'crt-plus') sc.classList.add('crt', 'crt-plus');
+    if (f === 'smooth') sc.classList.add('f-smooth');
+    if (f === 'lcd') sc.classList.add('f-lcd');
+    if (f === 'gameboy') sc.classList.add('f-gameboy');
+    const d = vm.display || {};
+    sc.style.setProperty('--curve', ((d.curve ?? 5) / 10).toFixed(2)); sc.style.setProperty('--glow', ((d.glow ?? 5) / 10).toFixed(2));
+  }
+  function filterMenu(anchor) {
+    popup(anchor, FILTERS.map(([k, n]) => ({ label: `${curFilter() === k ? '✓ ' : ''}${t(n)}`, fn: async () => { vm.display = { ...(vm.display || {}), filter: k, crt: k === 'crt' || k === 'crt-plus' }; applyFilter(); await api.updateVM(id, { display: vm.display }); } })));
   }
   // Q186: hazır çözünürlükler
   const RESOLUTIONS = [[640, 480], [800, 600], [1024, 768], [1280, 720], [1280, 1024], [1920, 1080]];
@@ -395,14 +412,21 @@
     const c = screenCanvas();
     await saveBlob(await new Promise((res) => c.toBlob(res, 'image/png')), 'png');
   }
-  function startVideo() {
+  async function startVideo() {
     const c = screenCanvas();
-    const mime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find((m) => MediaRecorder.isTypeSupported(m));
-    const mr = new MediaRecorder(c.captureStream(25), { mimeType: mime, videoBitsPerSecond: 4e6 });
+    const stream = c.captureStream(25);
+    // Q161: ses — Windows'ta sistem sesi (loopback) eklenir; misafir sesi buradan duyulur
+    let audioStream = null;
+    if (vm.audio && vm.audio !== 'none' && navigator.platform.startsWith('Win')) {
+      try { audioStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true }); audioStream.getVideoTracks().forEach((tr) => tr.stop()); audioStream.getAudioTracks().forEach((tr) => stream.addTrack(tr)); } catch { audioStream = null; }
+    }
+    const hasAudio = stream.getAudioTracks().length > 0;
+    const mime = (hasAudio ? ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus'] : []).concat(['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm']).find((m) => MediaRecorder.isTypeSupported(m));
+    const mr = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 4e6, ...(hasAudio ? { audioBitsPerSecond: 128000 } : {}) });
     const chunks = []; mr.ondataavailable = (e) => e.data.size && chunks.push(e.data);
-    mr.onstop = () => saveBlob(new Blob(chunks, { type: 'video/webm' }), 'webm');
+    mr.onstop = () => { if (audioStream) audioStream.getTracks().forEach((tr) => tr.stop()); saveBlob(new Blob(chunks, { type: 'video/webm' }), 'webm'); };
     mr.start(1000);
-    rec = { kind: 'Video', started: Date.now(), stop: () => mr.stop() };
+    rec = { kind: hasAudio ? 'Video (sesli)' : 'Video', started: Date.now(), stop: () => mr.stop() };
   }
   function startGif() {
     const c = screenCanvas();
@@ -435,7 +459,7 @@
   function recMenu(anchor) {
     popup(anchor, rec ? [{ label: `${rec.kind} kaydını durdur ve kaydet`, fn: () => stopRec() }] : [
       { label: 'Ekran görüntüsü al (PNG)', fn: () => screenshotPng().catch((e) => dialog({ icon: 'stop', title: 'Kaydedilemedi', text: e.message })) }, '-',
-      { label: 'Video kaydını başlat (WebM)', fn: () => { try { startVideo(); updateRecIndicator(); } catch (e) { dialog({ icon: 'stop', title: 'Kayıt başlamadı', text: e.message }); } } },
+      { label: vm.audio && vm.audio !== 'none' && navigator.platform.startsWith('Win') ? 'Video kaydını başlat (WebM, sesli)' : 'Video kaydını başlat (WebM)', fn: async () => { try { await startVideo(); updateRecIndicator(); } catch (e) { dialog({ icon: 'stop', title: 'Kayıt başlamadı', text: e.message }); } } },
       { label: 'GIF kaydını başlat (en fazla 20 sn)', fn: () => { try { startGif(); updateRecIndicator(); } catch (e) { dialog({ icon: 'stop', title: 'Kayıt başlamadı', text: e.message }); } } },
     ]);
   }
@@ -479,7 +503,7 @@
     window.RVPlugins.applyContributions();
     if (api.onStats) api.onStats(onStats);
     scale = (vm.display && vm.display.scale) || 'fit';
-    if (vm.display && vm.display.crt) $('#screen').classList.add('crt');
+    applyFilter();
     buildTitle(); buildToolbar();
     // Q147: araç çubuğu / durum çubuğunda sağ tık hızlı menü
     const quickMenu = (e) => {

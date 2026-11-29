@@ -68,7 +68,8 @@ async function initBackend() {
   const qemuKey = (() => { try { const b = path.join(qemuDir || '', process.platform === 'win32' ? 'qemu-system-x86_64.exe' : 'qemu-system-x86_64'); const st = fs.statSync(b); return `${process.platform}:${st.size}:${st.mtimeMs}`; } catch { return `${process.platform}:yok`; } })();
   const cached = settings.accelCache && settings.accelCache.key === qemuKey ? settings.accelCache.value : null;
   const accel = cached || { accel: 'tcg', label: 'Denetleniyor…' };
-  env = { qemuDir, firmware, accel: accel.accel, accelLabel: accel.label, accelHint: accel.hint, platform: process.platform, hostArch: process.arch, swtpm: host.findSwtpm(qemuDir), audioBackend: process.env.RETROVM_AUDIO };
+  env = { qemuDir, firmware, accel: accel.accel, accelLabel: accel.label, accelHint: accel.hint, platform: process.platform, hostArch: process.arch, swtpm: host.findSwtpm(qemuDir), audioBackend: process.env.RETROVM_AUDIO,
+    splash: (() => { const p = app.isPackaged ? path.join(process.resourcesPath, 'acilis-logosu.jpg') : path.join(__dirname, 'build', 'acilis-logosu.jpg'); return fs.existsSync(p) ? p : null; })() };
   env.accelReady = host.detectAccel(qemuDir).then((a) => {
     Object.assign(env, { accel: a.accel, accelLabel: a.label, accelHint: a.hint });
     if (!cached || cached.accel !== a.accel || cached.label !== a.label) { saveSettings({ accelCache: { key: qemuKey, value: a } }); broadcast('host:changed', { accel: a.label, accelHint: a.hint || null }); }
@@ -325,6 +326,13 @@ async function applyVolume(id, { bgMuted = false } = {}) {
   return mixer.setVolume(pid, lv, !!vm.muted || bgMuted);
 }
 handle('vm:volume', async (e, id, volume, muted) => { store.update(id, { volume: Math.max(0, Math.min(100, Math.round(+volume))), muted: !!muted }); return applyVolume(id, { bgMuted: !!(volState.get(id) || {}).bg }); });
+// Q161: video kaydına ses — Windows'ta sistem sesi (loopback) yakalanır
+try {
+  const { session, desktopCapturer } = require('electron');
+  app.whenReady().then(() => session.defaultSession.setDisplayMediaRequestHandler((req, cb) => {
+    desktopCapturer.getSources({ types: ['screen'] }).then((src) => cb(process.platform === 'win32' ? { video: src[0], audio: 'loopback' } : { video: src[0] })).catch(() => cb({}));
+  }));
+} catch { /* eski Electron */ }
 handle('vm:preflight', (e, id) => { const vm = store.get(id); if (!vm) throw new Error('Sanal makine bulunamadı'); return preflight(vm, { env, store, runner, limitGB: +settings.diskLimitGB || 0 }); });
 // Q154: VM'lerin kapladığı alan ve boş yer (Tercihler'de gösterilir)
 handle('disk:usage', () => { const { dirSize, freeGB } = require('./src/preflight'); return { usedGB: dirSize(store.root) / 1073741824, freeGB: freeGB(store.root) }; });

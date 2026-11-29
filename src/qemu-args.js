@@ -176,7 +176,8 @@ function buildQemuCommand(vm, ctx) {
   if (vm.floppy) a.push('-drive', `if=floppy,index=0,format=raw,file=${vm.floppy}`);
   if (isX86(arch) && vm.firmware !== 'uefi') {
     const order = (vm.floppy && vm.bootFloppy ? 'a' : '') + (hasIso ? 'dc' : 'cd');
-    a.push('-boot', `order=${order},menu=on`);
+    const splash = ctx.splash && !(vm.display && vm.display.splash === false) ? `,splash=${ctx.splash},splash-time=2500` : ''; // Q180: RetroVM açılış logosu
+    a.push('-boot', `order=${order},menu=on${splash}`);
   } else if (arch === 'ppc') {
     a.push('-boot', hasIso ? 'd' : 'c');
   }

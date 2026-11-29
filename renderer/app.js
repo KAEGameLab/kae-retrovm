@@ -974,7 +974,7 @@
   let lastStats = { list: [] };
   function recordStats(p) {
     lastStats = p;
-    for (const s of p.list) { const h2 = statHistory.get(s.id) || []; h2.push(s); if (h2.length > 60) h2.shift(); statHistory.set(s.id, h2); }
+    for (const s of p.list) { const h2 = statHistory.get(s.id) || []; h2.push({ ...s, at: Date.now() }); while (h2.length && Date.now() - h2[0].at > 300000) h2.shift(); statHistory.set(s.id, h2); }
     renderActivity();
   }
   const fmtRate = (b) => (b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB/s` : `${Math.round(b / 1024)} KB/s`);
@@ -987,10 +987,28 @@
   }
   function openActivityMonitor() {
     const body = h(`<div style="display:flex;flex-direction:column;flex:1;min-height:0">
-      <div class="infobar"><span class="am-sum">Çalışan sanal makine yok</span><span>Son 90 saniye</span></div>
-      <div class="content" style="padding:8px"><table class="mini-table actmon"><thead><tr><th>Sanal makine</th><th>İşlemci</th><th></th><th>Bellek</th><th>Disk (okuma / yazma)</th></tr></thead><tbody></tbody></table></div></div>`);
-    makeWindow({ id: 'actmon', title: 'Etkinlik Monitörü', x: 160, y: 120, w: 640, hgt: 300, body });
+      <div class="infobar"><span class="am-sum">Çalışan sanal makine yok</span><span>Son 5 dakika · ayrıntı için satıra tıklayın</span></div>
+      <div class="content" style="padding:8px"><table class="mini-table actmon"><thead><tr><th>Sanal makine</th><th>İşlemci</th><th></th><th>Bellek</th><th>Disk (okuma / yazma)</th></tr></thead><tbody></tbody></table>
+      <div class="am-detail" hidden><div class="am-title"></div><div class="am-charts"><div><span>İşlemci (%)</span><canvas data-c="cpu" width="290" height="80"></canvas></div><div><span>Bellek (MB)</span><canvas data-c="ram" width="290" height="80"></canvas></div><div><span>Disk okuma</span><canvas data-c="rd" width="290" height="80"></canvas></div><div><span>Disk yazma</span><canvas data-c="wr" width="290" height="80"></canvas></div></div></div></div></div>`);
+    const amWin = makeWindow({ id: 'actmon', title: 'Etkinlik Monitörü', x: 160, y: 90, w: 660, hgt: 520, body });
+    $('tbody', amWin).addEventListener('click', (e) => { const tr = e.target.closest('tr[data-id]'); if (!tr) return; amSel = tr.dataset.id; $$('tr', amWin).forEach((r) => r.classList.toggle('sel', r === tr)); renderActivity(); });
     renderActivity();
+  }
+  let amSel = null;
+  /** Basit çizgi grafik: son 5 dakika, ızgara ve en büyük değer etiketi */
+  function lineChart(c, times, vals, color, maxFixed) {
+    const g = c.getContext('2d'); const W = c.width; const H = c.height;
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.strokeStyle = '#e2e2e2'; g.lineWidth = 1;
+    for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(0, Math.round(H * i / 4) + 0.5); g.lineTo(W, Math.round(H * i / 4) + 0.5); g.stroke(); }
+    for (let m = 1; m < 5; m++) { const x = Math.round(W - (m * 60000 / 300000) * W) + 0.5; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+    g.strokeStyle = '#000'; g.strokeRect(0.5, 0.5, W - 1, H - 1);
+    if (!vals.length) return;
+    const max = maxFixed || Math.max(1, ...vals) * 1.15; const now = Date.now();
+    const xy = (i) => [W - ((now - times[i]) / 300000) * W, H - 2 - (Math.min(vals[i], max) / max) * (H - 6)];
+    g.beginPath(); vals.forEach((v, i) => { const [x, y] = xy(i); if (i) g.lineTo(x, y); else g.moveTo(x, y); });
+    g.strokeStyle = color; g.lineWidth = 1.5; g.stroke();
+    const [lx] = xy(vals.length - 1); const [fx] = xy(0); g.lineTo(lx, H); g.lineTo(fx, H); g.closePath(); g.globalAlpha = 0.15; g.fillStyle = color; g.fill(); g.globalAlpha = 1;
+    g.fillStyle = '#000'; g.font = '10px sans-serif'; g.fillText(maxFixed ? String(Math.round(maxFixed)) : (max >= 1024 ? (max / 1024).toFixed(1) + ' MB/s' : Math.round(max) + (c.dataset.c === 'ram' ? '' : ' KB/s')), 4, 11);
   }
   function renderActivity() {
     const win = document.getElementById('actmon'); if (!win) return;
@@ -1009,6 +1027,19 @@
       $('.am-cpu', tr).textContent = `%${s.cpu}`;
       $('.am-ram', tr).textContent = `${s.ramMB} / ${vm.ram} MB`;
       $('.am-disk', tr).textContent = `${fmtRate(s.diskReadBps)} / ${fmtRate(s.diskWriteBps)}`;
+    }
+    // Q183: seçili VM'in 5 dakikalık grafikleri
+    if (!amSel || !list.some((s) => s.id === amSel)) amSel = list.length ? list[0].id : null;
+    const det = $('.am-detail', win); det.hidden = !amSel;
+    if (amSel) {
+      const hist = statHistory.get(amSel) || []; const vmS = vms.find((v) => v.id === amSel);
+      $$('tr[data-id]', win).forEach((r) => r.classList.toggle('sel', r.dataset.id === amSel));
+      $('.am-title', win).textContent = vmS ? vmS.name : '';
+      const draw = (key, vals, color, max) => lineChart($(`canvas[data-c=${key}]`, win), hist.map((x) => x.at), vals, color, max);
+      draw('cpu', hist.map((x) => x.cpu), '#2e9e4f', 100);
+      draw('ram', hist.map((x) => x.ramMB), '#3a6ad6', vmS ? vmS.ram : null);
+      draw('rd', hist.map((x) => x.diskReadBps / 1024), '#c27a12', null);
+      draw('wr', hist.map((x) => x.diskWriteBps / 1024), '#b0342c', null);
     }
     if (!list.length && !tbody.children.length) tbody.innerHTML = '<tr><td colspan="5" class="hint" style="padding:14px;text-align:center">Bir sanal makine başlatın; grafikler burada canlı görünecek.</td></tr>';
     else [...tbody.querySelectorAll('tr:not([data-id])')].forEach((r) => r.remove());
@@ -1150,7 +1181,9 @@
       { label: 'Ekran', render: () => `<div class="row"><label>Ekran kartı:</label>${sel('display.vga', [['std', 'Standart VGA'], ['virtio', 'VirtIO (Linux, otomatik çözünürlük)'], ['qxl', 'QXL'], ['vmware', 'VMware SVGA'], ['cirrus', 'Cirrus Logic (Win95/98)'], ['ramfb', 'ramfb (ARM)']], vm.display.vga)}</div>
           <div class="row"><label>Video belleği (MB):</label>${inp('display.vram', vm.display.vram || 16, 70, 'number')}</div>
           <div class="row"><label>Ölçekleme:</label>${sel('display.scale', [['fit', 'Pencereye sığdır'], ['1', 'Piksel-kusursuz 1x'], ['2', 'Piksel-kusursuz 2x'], ['auto', 'Otomatik çözünürlük (misafir)']], vm.display.scale || 'fit')}</div>
-          <div class="row"><label></label>${chk('display.crt', vm.display.crt, 'CRT efekti (tarama çizgileri)')}</div>` },
+          <div class="row"><label>Ekran filtresi:</label>${sel('display.filter', [['', 'Yok (keskin pikseller)'], ['crt', 'CRT'], ['crt-plus', 'CRT gelişmiş (eğrilik + parlama)'], ['smooth', 'Yumuşatma (bilinear)'], ['lcd', 'LCD ızgara'], ['gameboy', 'Game Boy yeşili']], vm.display.filter ?? (vm.display.crt ? 'crt' : ''))}</div>
+          ${(vm.display.filter ?? (vm.display.crt ? 'crt' : '')) === 'crt-plus' ? `<div class="row"><label>Eğrilik:</label><input type="range" min="0" max="10" data-k="display.curve" value="${vm.display.curve ?? 5}" style="width:160px"></div><div class="row"><label>Parlama:</label><input type="range" min="0" max="10" data-k="display.glow" value="${vm.display.glow ?? 5}" style="width:160px"></div>` : ''}
+          ${['pc', 'q35'].includes(String(vm.machine).split(',')[0]) && vm.firmware !== 'uefi' ? `<div class="row"><label></label>${chk('display.splash', vm.display.splash !== false, 'Açılışta RetroVM logosu (BIOS yazıları yerine; ESC ile açılış menüsü)')}</div>` : ''}` },
       { label: 'Ses', render: () => `<div class="row"><label>Ses kartı:</label>${sel('audio', [['none', 'Yok'], ['hda', 'Intel HD Audio'], ['ac97', 'AC\'97'], ['sb16', 'Sound Blaster 16 + AdLib']], vm.audio || 'none')}</div>
           <div class="row"><label></label>${chk('mic', vm.mic, 'Mikrofon girişi (yalnızca Intel HD Audio)')}</div>
           <div class="row"><label></label>${chk('bgMute', vm.bgMute, 'Pencere arka plandayken sustur')}</div>
@@ -1214,7 +1247,7 @@
       }
       const k = e.target.dataset.k; if (!k) return;
       let v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
-      if (['ram', 'cpus', 'display.vram', 'volume'].includes(k) || /\.(keep|after)$/.test(k)) v = Number(v);
+      if (['ram', 'cpus', 'display.vram', 'volume', 'display.curve', 'display.glow'].includes(k) || /\.(keep|after)$/.test(k)) v = Number(v);
       if (k === 'cpuModel' && !v) v = null;
       set(k, v);
     });
@@ -1224,7 +1257,7 @@
         if (r.button !== 'yes') { e.target.checked = false; vm.mic = false; return; }
       }
     });
-    win.addEventListener('change', (e) => { if (e.target.dataset.k) { e.target.dispatchEvent(new Event('input', { bubbles: true })); if (/schedule\.rules\.\d+\.(action|then)$|^net\.mode$/.test(e.target.dataset.k)) rerender(); } });
+    win.addEventListener('change', (e) => { if (e.target.dataset.k) { e.target.dispatchEvent(new Event('input', { bubbles: true })); if (/schedule\.rules\.\d+\.(action|then)$|^net\.mode$|^display\.filter$/.test(e.target.dataset.k)) rerender(); } });
     win.addEventListener('click', (e) => { const p = e.target.closest('[data-preset]'); if (!p) return; e.preventDefault(); const [ri, rng] = p.dataset.preset.split(','); const [a, b] = rng.split('-').map(Number); vm.schedule.rules[+ri].days = Array.from({ length: b - a + 1 }, (_, k) => a + k); rerender(); });
     win.addEventListener('click', async (e) => {
       const pick = e.target.dataset.pick;

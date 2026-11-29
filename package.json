@@ -68,6 +68,10 @@
       {
         "from": "dist/hazir-eklentiler",
         "to": "hazir-eklentiler"
+      },
+      {
+        "from": "build/acilis-logosu.jpg",
+        "to": "acilis-logosu.jpg"
       }
     ],
     "fileAssociations": [

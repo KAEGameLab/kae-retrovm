@@ -168,7 +168,7 @@
 - **Q158:** Tuş gönder menüsü: hazır liste + "Kendi kombinasyonum…" (tuşlara sırayla basarak en fazla 4 tuş, ad verilir, tüm VM'lerde menüde görünür; en fazla 12 kayıt).
 - **Q159:** Sürükle-bırak: VM → klasör (taşı), VM → Çöp Kutusu (silme onayı), .iso/.img dosyası → VM simgesi (takılır; çalışıyorsa hemen), VM → RetroVM masaüstü (kısayol simgesi; sağ tık veya Çöp Kutusu'na bırakarak kaldırılır).
 - **Q160:** Açılışta kısa, özgün retro açılış sesi (yükselen üç nota + akor); Tercihler'de ayrı "Açılış sesi" seçeneği.
-- **Q161 (yapılacak):** Kayıt menüsüne GIF'in yanında "Video (WebM, sesli)".
+- **Q161:** WebM video kaydı Windows'ta sesli (sistem sesi yakalanır; o sırada çalan diğer uygulama sesleri de kayda girer). Linux/macOS'ta video sessiz kalır.
 - **Q162 (yapılacak):** Yerel hata günlüğü; Sorun Bildir bunu GitHub sorununa ekler. Hiçbir şey kendiliğinden gönderilmez.
 - **Q163:** Aynı anda çalışan VM sayısına sınır yok; yalnızca bellek uyarısı (mevcut ön kontrol).
 - **Q164:** Renkli klasörler (8 renk) ve iç içe klasörler ("Oyun/DOS" biçiminde saklanır). Klasöre sağ tık: Aç, Alt klasör oluştur, Renk, Yeniden adlandır, Sil (içindeki VM'ler üst klasöre taşınır). Yeni Klasör penceresinde konum ve renk seçilir.
@@ -186,11 +186,11 @@
 - **Q176:** VM kartında kaplanan disk boyutu.
 - **Q177:** Silerken varsayılan "Çöp Kutusu'na taşı" (geri alınabilir). Çöp Kutusu simgesine çift tık: liste, Geri al, Kalıcı sil, Çöpü Boşalt; kalıcı silme süresi 7 / 30 / 90 gün / hiç (varsayılan 30).
 - **Q178:** VM başına kilit yok; uygulama kilidi + disk şifreleme yeterli.
-- **Q179 (yapılacak):** Ekran filtreleri: geliştirilmiş CRT (eğrilik, parlama), yumuşatma (bilinear), LCD / Game Boy yeşili.
-- **Q180 (yapılacak):** VM açılışında BIOS yazıları yerine kısa RetroVM açılış logosu (ESC ile açılış menüsü).
+- **Q179:** Ekran filtreleri (araç çubuğundaki CRT düğmesi menüye dönüştü; Ayarlar → Ekran'da da): Yok, CRT, CRT gelişmiş (eğrilik ve parlama kaydırıcıları), Yumuşatma (bilinear), LCD ızgara, Game Boy yeşili.
+- **Q180:** BIOS (SeaBIOS) ile açılan makinelerde 2,5 sn RetroVM açılış logosu (ESC ile açılış menüsü); Ayarlar → Ekran'dan kapatılabilir. UEFI makinelerde ürün yazılımının kendi logosu kalır.
 - **Q181:** Çoklu masaüstü yok; klasörler yeterli.
 - **Q182 (yapılacak):** CLI: --json çıktı, anlık görüntü komutları (al/geri yükle/sil), OStore'dan indirme.
-- **Q183 (yapılacak):** Etkinlik Monitörü'nde son 5 dakikalık CPU/bellek/disk/ağ geçmiş grafikleri.
+- **Q183:** Etkinlik Monitörü'nde seçili VM için son 5 dakikalık İşlemci, Bellek, Disk okuma ve Disk yazma grafikleri (satıra tıklayınca değişir). Ağ ölçümü QEMU'dan alınamadığı için grafik yok.
 - **Q184 (yapılacak):** İlk açılışta atlanabilir 5 adımlık tanıtım turu; Yardım'dan yeniden açılır.
 - **Q185:** Durum çubuğunda 🔊 ses düzeyi (kaydırıcı, Sessiz, Arka plandayken sustur); ana makinenin karıştırıcısında QEMU sürecinin ses düzeyi ayarlanır (Windows Core Audio, Linux PulseAudio/PipeWire; macOS'ta uygulama başına ses düzeyi yok). Mikrofon girişi Ayarlar → Ses'ten, açarken izin sorulur (Intel HD Audio).
 - **Q186:** VM penceresi sağ tık → "Çözünürlük…": 640×480 … 1920×1080 ya da "Misafir seçsin"; ekran kartına önerilen çözünürlük olarak verilir (VGA/VirtIO), pencere boyutu buna göre ayarlanır.

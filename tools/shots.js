@@ -290,6 +290,26 @@ module.exports = async function shots(app, ctx) {
     await js(main, `const d = document.querySelector('input[data-k=clockDate]'); d.value = '1999-12-31'; d.dispatchEvent(new Event('change', { bubbles: true })); 0`); await sleep(400);
     await shot(main, '107-saat-tarih.png');
   }
+  if (plan.includes('g5')) {
+    // Q180 açılış logosu, Q179 filtreler, Q183 grafikler
+    const w98 = store.list().find((v) => v.name === 'Windows 98 SE');
+    store.update(w98.id, { iso: '', floppy: null, bootFloppy: false, display: { ...(w98.display || {}), filter: '' } });
+    ctx.openVmWindow(w98.id); const vw0 = () => ctx.vmWindows.get(w98.id);
+    for (let i = 0; i < 40; i++) { await sleep(250); const st = ctx.runner.info(w98.id); if (st && st.state === 'running') break; }
+    vw0().setSize(860, 640); await sleep(1700);
+    await shot(vw0(), '108-acilis-logosu.png');
+    await sleep(6000);
+    const vw = vw0();
+    await js(vw, `document.querySelector('.tbtn[data-t=crt]').click(); 0`); await sleep(400);
+    await shot(vw, '109-filtre-menusu.png');
+    await js(vw, `[...document.querySelectorAll('.dropdown.show .item')].find(i => /gelişmiş/.test(i.textContent)).dispatchEvent(new MouseEvent('mouseup')); 0`); await sleep(700);
+    await shot(vw, '110-crt-gelismis.png');
+    await js(vw, `document.querySelector('.tbtn[data-t=crt]').click(); setTimeout(() => [...document.querySelectorAll('.dropdown.show .item')].find(i => /Game Boy/.test(i.textContent)).dispatchEvent(new MouseEvent('mouseup')), 300); 0`); await sleep(900);
+    await shot(vw, '111-gameboy.png');
+    main.focus(); await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openActivityMonitor(); 0`); await sleep(+(process.env.RETROVM_AMWAIT || 45000));
+    await shot(main, '112-etkinlik-grafikleri.png');
+    await js(vw, `document.querySelector('.tbtn[data-t=crt]').click(); setTimeout(() => [...document.querySelectorAll('.dropdown.show .item')][0].dispatchEvent(new MouseEvent('mouseup')), 300); 0`); await sleep(600);
+  }
   if (plan.includes('main')) { await js(main, `__rv.openManager('Oyun')`); await sleep(400); await shot(main, '03-electron-masaustu.png'); }
   if (plan.includes('settings')) { await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openSettings(__rv.vms.find(v=>v.name==='Windows 11'), 1)`); await sleep(600); await shot(main, '06-ayarlar-sistem.png');
     await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openSettings(__rv.vms.find(v=>v.name==='Windows 11'), 8)`); await sleep(900); await shot(main, '07-ayarlar-gelismis.png'); }

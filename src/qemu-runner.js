@@ -157,7 +157,7 @@ class QemuRunner extends EventEmitter {
     const cmd = buildQemuCommand(vm, {
       platform: this.env.platform, hostArch: this.env.hostArch, qemuDir: this.env.qemuDir, accel: this.env.accel,
       firmware: this.env.firmware, vmDir, ports, tpmSocket, audioBackend: opts.sessiz ? 'none' : this.env.audioBackend,
-      loadState: vm.savedState || vm.restoreTag || null, davPort: ports.dav || null, secretFile,
+      loadState: vm.savedState || vm.restoreTag || null, davPort: ports.dav || null, secretFile, splash: this.env.splash || null,
     });
     const log = fs.createWriteStream(path.join(vmDir, 'qemu.log'), { flags: 'w' });
     log.write(`# ${cmd.bin} ${cmd.args.join(' ')}\n`);
