@@ -164,3 +164,17 @@
 - **Q155 (yapılacak):** Taşıma için .retrovm dışa/içe aktarma yeterli; .retrovm dosyasına çift tıklayınca RetroVM açılıp içe aktarsın (dosya ilişkilendirme).
 - **Q156 (yapılacak):** VM simgesinin üstüne gelince baloncukta canlı küçük ekran; kapalıysa son ekran görüntüsü.
 - Kullanıcı isteği: kalan sorular (157–170) önce art arda sorulacak, hepsi en sonda topluca uygulanacak.
+- **Q157 (yapılacak):** Saat: hepsi — otomatik (Windows misafirde yerel saat, Linux/BSD'de UTC), ayarlardan "yerel / UTC" değiştirilebilir ve VM elle seçilen geçmiş bir tarihte (ör. 1999) başlatılabilir.
+- **Q158 (yapılacak):** Tuş gönder menüsü: hazır liste (Ctrl+Alt+Del, Alt+Tab, Win, Ctrl+Alt+F1…F7…) + kullanıcının kaydettiği kendi kombinasyonları.
+- **Q159 (yapılacak):** Sürükle-bırak: VM → klasör (taşı), VM → Çöp Kutusu (silme onayı), .iso dosyası → VM simgesi (takılır), VM → masaüstü (kısayol oluşturur).
+- **Q160 (yapılacak):** Açılışta kısa, özgün retro açılış sesi; Tercihler'den kapatılabilir.
+- **Q161 (yapılacak):** Kayıt menüsüne GIF'in yanında "Video (WebM, sesli)".
+- **Q162 (yapılacak):** Yerel hata günlüğü; Sorun Bildir bunu GitHub sorununa ekler. Hiçbir şey kendiliğinden gönderilmez.
+- **Q163:** Aynı anda çalışan VM sayısına sınır yok; yalnızca bellek uyarısı (mevcut ön kontrol).
+- **Q164 (yapılacak):** Renkli klasörler ve iç içe klasörler.
+- **Q165 (yapılacak):** Dosya menüsünde ve tepside "Son Açılanlar" (son 5 VM, tek tıkla başlat).
+- **Q166 (yapılacak):** VM ayarlarında "Geçmiş": son 10 değişiklik, tarihli, tek tıkla eski ayara dön.
+- **Q167 (yapılacak):** Donanım şablonları: hazır ("1995 ofis PC", "1998 oyun PC", "2005 XP makinesi"…) + bir VM'in ayarlarını kendi şablonu olarak kaydetme; sihirbazda seçilir.
+- **Q168 (yapılacak):** Latin harflerde piksel yazı tipi; Arapça ve özel harflerde okunaklı uyumlu yedek yazı tipi otomatik.
+- **Q169 (yapılacak):** v1.0.0R GitHub yayın notu 10 dilde.
+- **Q170:** 170'ten sonra da sorulara devam.
