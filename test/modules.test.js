@@ -125,3 +125,21 @@ test('Eklenti: zip ile dizin dışına yazma ve geçersiz kimlik reddedilir', ()
   assert.throws(() => validateManifest({ id: 'iyi.kimlik' }), /adı/);
   fs.rmSync(root, { recursive: true, force: true });
 });
+
+test('Q192 otomatik yedek zamanı', () => {
+  const { backupDue } = require('../src/schedule');
+  const ab = { enabled: true, folder: '/x', day: 7, time: '12:00' }; // Pazar 12:00
+  const sun13 = new Date(2026, 10, 29, 13, 0); // 29 Kasım 2026 Pazar
+  assert.strictEqual(backupDue({ ...ab, last: 0 }, sun13), true);
+  assert.strictEqual(backupDue({ ...ab, last: new Date(2026, 10, 29, 12, 5).getTime() }, sun13), false);
+  assert.strictEqual(backupDue({ ...ab, last: new Date(2026, 10, 25).getTime() }, new Date(2026, 10, 28, 9)), false, 'Cumartesi: geçen pazardan sonra yedek alınmış');
+  assert.strictEqual(backupDue({ ...ab, enabled: false }, sun13), false);
+});
+
+test('Q173 USB: yeni takılan cihazlar', () => {
+  const { newDevices, linuxList } = require('../src/usb-list');
+  const a = { vendorId: '046d', productId: 'c52b', name: 'Logitech' }; const b = { vendorId: '0781', productId: '5567', name: 'SanDisk' };
+  assert.deepStrictEqual(newDevices([a], [a, b]), [b]);
+  assert.deepStrictEqual(newDevices([a, b], [a]), []);
+  assert.ok(Array.isArray(linuxList()));
+});

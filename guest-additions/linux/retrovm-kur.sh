@@ -8,7 +8,7 @@ case "$LOC" in pt*) L=pt-BR ;; *) L=$(echo "$LOC" | cut -d- -f1) ;; esac
 [ -f "$DIR/dil/$L.txt" ] || L=en
 m() { sed -n "s/^$1=//p" "$DIR/dil/$L.txt"; }
 if [ "$(id -u)" != "0" ]; then echo "$(m SUDO) sudo sh $0"; exit 1; fi
-PKGS="spice-vdagent qemu-guest-agent davfs2"
+PKGS="spice-vdagent qemu-guest-agent davfs2 xclip wl-clipboard"
 echo "$(m L1) $PKGS"
 if command -v apt-get >/dev/null 2>&1; then
   DEBIAN_FRONTEND=noninteractive apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -y -q $PKGS
@@ -29,4 +29,8 @@ if ! grep -q "10.0.2.100" /etc/fstab 2>/dev/null; then
 fi
 grep -q "^http://10.0.2.100/" /etc/davfs2/secrets 2>/dev/null || echo 'http://10.0.2.100/ "" ""' >> /etc/davfs2/secrets
 mount /mnt/retrovm 2>/dev/null && echo "$(m LOK)" || echo "$(m FAIL)"
+echo "$(m L4)"
+install -m 755 "$DIR/linux/retrovm-pano.sh" /usr/local/bin/retrovm-pano
+mkdir -p /etc/xdg/autostart
+printf '[Desktop Entry]\nType=Application\nName=RetroVM Pano\nExec=/usr/local/bin/retrovm-pano\nNoDisplay=true\nX-GNOME-Autostart-enabled=true\n' > /etc/xdg/autostart/retrovm-pano.desktop
 echo "$(m LDONE)"

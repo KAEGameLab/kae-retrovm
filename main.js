@@ -223,6 +223,7 @@ function openVmWindow(id) {
   });
   w.loadFile(path.join(__dirname, 'renderer', 'vm.html'), { query: { id } });
   vmWindows.set(id, w);
+  panoWatchStart(id); w.on('closed', () => panoWatchStop(id));
   // Q185: arka plandayken sustur; ses oturumu geç oluştuğu için birkaç kez dene
   const bgApply = (bg) => { const v = store.get(id); if (!v || !v.bgMute) return; volState.set(id, { bg }); applyVolume(id, { bgMuted: bg }).catch(() => {}); };
   w.on('blur', () => bgApply(true)); w.on('focus', () => bgApply(false));
@@ -354,6 +355,129 @@ function hostLoad() {
   const tot = require('os').totalmem(); return { cpu: Math.max(0, Math.min(100, cpu)), mem: Math.round(100 * (1 - require('os').freemem() / tot)), running: runner ? runner.running.size : 0 };
 }
 setInterval(() => { try { broadcast('host:load', hostLoad()); } catch { /* yoksay */ } }, 3000);
+// ================= Q172: resim ve dosya panosu (Misafir Eklentileri pano ajanıyla) =================
+const panoDir = (id) => path.join(store.dirOf(id), 'Gelen Dosyalar', '.pano');
+const panoLast = new Map(); // id → son gönderilen içerik özeti (yineleme olmasın)
+const panoWatch = new Map();
+function hostClipboardFiles() {
+  const { clipboard } = require('electron');
+  try {
+    if (process.platform === 'win32' && clipboard.availableFormats().some((f) => /FileNameW/i.test(f))) {
+      const p = clipboard.readBuffer('FileNameW').toString('ucs2').replace(/\0+$/, ''); return p ? [p] : [];
+    }
+    if (process.platform === 'darwin') { const u = clipboard.read('public.file-url'); return u ? [decodeURIComponent(u.replace(/^file:\/\//, ''))] : []; }
+    const uris = clipboard.read('text/uri-list'); if (uris) return uris.split(/\r?\n/).filter((x) => x.startsWith('file://')).map((x) => decodeURIComponent(x.slice(7)));
+  } catch { /* yoksay */ }
+  return [];
+}
+/** Ana makine panosundaki resim/dosyaları misafire gönder (VM penceresi odaklanınca çağrılır) */
+handle('pano:push', (e, id) => {
+  const vm = store.get(id); if (!vm || (vm.sharing && (vm.sharing.clipboard === false || vm.sharing.dragDrop === false))) return null;
+  const { clipboard } = require('electron'); const dir = panoDir(id); const crypto = require('crypto');
+  const files = hostClipboardFiles().filter((f) => { try { return fs.statSync(f).isFile(); } catch { return false; } }).slice(0, 20);
+  if (files.length) {
+    const sig = 'dosya:' + files.join('|'); if (panoLast.get(id) === sig) return null;
+    fs.rmSync(path.join(dir, 'gelen'), { recursive: true, force: true }); fs.mkdirSync(path.join(dir, 'gelen'), { recursive: true });
+    for (const f of files) fs.copyFileSync(f, path.join(dir, 'gelen', path.basename(f)));
+    fs.writeFileSync(path.join(dir, 'gelen.json'), JSON.stringify({ type: 'dosya', files: files.map((f) => path.basename(f)), at: Date.now() }));
+    panoLast.set(id, sig); return { type: 'dosya', count: files.length };
+  }
+  const img = clipboard.readImage(); if (img.isEmpty()) return null;
+  const png = img.toPNG(); const sig = crypto.createHash('md5').update(png).digest('hex'); if (panoLast.get(id) === sig) return null;
+  fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, 'gelen.png'), png);
+  fs.writeFileSync(path.join(dir, 'gelen.json'), JSON.stringify({ type: 'resim', at: Date.now() }));
+  panoLast.set(id, sig); return { type: 'resim' };
+});
+handle('pano:openOut', (e, id) => shell.openPath(path.join(panoDir(id), 'giden')));
+/** Misafirden gelen resim/dosyaları izle */
+function panoWatchStart(id) {
+  if (panoWatch.has(id)) return;
+  const dir = panoDir(id); try { fs.mkdirSync(dir, { recursive: true }); } catch { return; }
+  let lastAt = 0; let t = null;
+  const check = () => {
+    let j; try { j = JSON.parse(fs.readFileSync(path.join(dir, 'giden.json'), 'utf8')); } catch { return; }
+    if (!j || !j.at || j.at === lastAt) return; lastAt = j.at;
+    const { clipboard, nativeImage } = require('electron');
+    if (j.type === 'resim') { const im = nativeImage.createFromPath(path.join(dir, 'giden.png')); if (!im.isEmpty()) { clipboard.writeImage(im); panoLast.set(id, require('crypto').createHash('md5').update(im.toPNG()).digest('hex')); } }
+    const w = vmWindows.get(id); if (w && !w.isDestroyed()) w.webContents.send('pano:in', { type: j.type, files: j.files || [] });
+  };
+  try { lastAt = JSON.parse(fs.readFileSync(path.join(dir, 'giden.json'), 'utf8')).at || 0; } catch { /* yoksay */ }
+  try { const w = fs.watch(dir, () => { clearTimeout(t); t = setTimeout(check, 300); }); panoWatch.set(id, w); } catch { const iv = setInterval(check, 2000); panoWatch.set(id, { close: () => clearInterval(iv) }); }
+}
+function panoWatchStop(id) { const w = panoWatch.get(id); if (w) { try { w.close(); } catch { /* yoksay */ } panoWatch.delete(id); } }
+
+// ================= Q173: yeni USB cihazı takılınca sor =================
+const usbList = require('./src/usb-list');
+let usbPrev = null; let usbBusy = false;
+async function usbPoll() {
+  if (usbBusy || !runner || runner.running.size === 0) { if (runner && runner.running.size === 0) usbPrev = null; return; }
+  usbBusy = true;
+  try {
+    const cur = await usbList.listUsb();
+    if (usbPrev) {
+      const fresh = usbList.newDevices(usbPrev, cur).filter((d) => !(settings.usbIgnore || []).includes(usbList.keyOf(d)));
+      if (fresh.length) {
+        // Odaktaki VM penceresi; yoksa en son açılan çalışan VM
+        let target = BrowserWindow.getFocusedWindow(); let id = [...vmWindows.entries()].find(([, w]) => w === target);
+        if (!id) id = [...vmWindows.entries()].reverse().find(([vid]) => runner.isRunning(vid));
+        if (id) {
+          const [vid, w] = id; const vm = store.get(vid);
+          for (const d of fresh) {
+            const rule = ((vm && vm.usb && vm.usb.devices) || []).find((x) => x.vendorId === d.vendorId && x.productId === d.productId);
+            if (rule && rule.auto) runner.usbAttach(vid, d).catch(() => {});
+            else if (!w.isDestroyed()) w.webContents.send('usb:new', d);
+          }
+        }
+      }
+    }
+    usbPrev = cur;
+  } catch { /* yoksay */ } finally { usbBusy = false; }
+}
+setInterval(usbPoll, process.platform === 'win32' ? 4000 : 2500);
+handle('usb:list', () => usbList.listUsb());
+handle('usb:ignore', (e, key) => { saveSettings({ usbIgnore: [...new Set([...(settings.usbIgnore || []), key])] }); return true; });
+
+// ================= Q192: zamanlı otomatik yedek =================
+// settings.autoBackup = { enabled, folder, vms: 'all' | [id], day: 1..7, time: 'HH:MM', keep: 3, last: ms }
+let backupRunning = false;
+async function runAutoBackup(force = false) {
+  const ab = settings.autoBackup; if (backupRunning || !ab || (!ab.enabled && !force) || !ab.folder) return null;
+  backupRunning = true; const done = []; const skipped = [];
+  try {
+    fs.mkdirSync(ab.folder, { recursive: true });
+    const list = store.list().filter((v) => ab.vms === 'all' || !Array.isArray(ab.vms) || ab.vms.includes(v.id));
+    for (const v of list) {
+      if (runner.isRunning(v.id) || v.encrypted) { skipped.push(v.name); continue; }
+      const safe = v.name.replace(/[\\/:*?"<>|]/g, '_'); const stamp = new Date().toISOString().slice(0, 10);
+      const out = path.join(ab.folder, `${safe} ${stamp}.retrovm`);
+      try { await portability.exportRetroVM(store, v.id, out, () => {}); done.push(v.name); } catch (err) { logger.write('hata', `Otomatik yedek başarısız (${v.name}): ${err.message}`); skipped.push(v.name); continue; }
+      // en eski yedekleri sil (keep)
+      const mine = fs.readdirSync(ab.folder).filter((f) => f.startsWith(safe + ' ') && /^\d{4}-\d{2}-\d{2}\.retrovm$/.test(f.slice(safe.length + 1))).sort();
+      for (const f of mine.slice(0, Math.max(0, mine.length - (+ab.keep || 3)))) fs.rmSync(path.join(ab.folder, f), { force: true });
+    }
+    saveSettings({ autoBackup: { ...settings.autoBackup, last: Date.now() } }); broadcast('settings', settings);
+    broadcast('app:notice', { title: 'Otomatik yedek', text: `${done.length} sanal makine yedeklendi.${skipped.length ? ` Atlananlar (çalışıyor ya da şifreli): ${skipped.join(', ')}` : ''}` });
+    return { done, skipped };
+  } finally { backupRunning = false; }
+}
+const { backupDue } = require('./src/schedule');
+setInterval(() => { if (backupDue(settings.autoBackup)) runAutoBackup().catch(() => {}); }, 60000);
+setTimeout(() => { if (backupDue(settings.autoBackup)) runAutoBackup().catch(() => {}); }, 90000);
+handle('backup:run', () => runAutoBackup(true));
+
+// Q188: nota ekran görüntüsü / resim ekle → VM klasöründeki notlar/ altına kopyalanır
+handle('note:attach', async (e, id, kind) => {
+  const dir = path.join(store.dirOf(id), 'notlar'); fs.mkdirSync(dir, { recursive: true });
+  const name = `not-${Date.now()}.png`; const out = path.join(dir, name);
+  if (kind === 'shot') { const src = path.join(store.dirOf(id), 'son-ekran.png'); if (!fs.existsSync(src)) return null; fs.copyFileSync(src, out); }
+  else {
+    const r = await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender), { properties: ['openFile'], filters: [{ name: 'Resim', extensions: ['png', 'jpg', 'jpeg', 'gif', 'bmp', 'webp'] }] });
+    if (r.canceled || !r.filePaths[0]) return null;
+    const img = nativeImage.createFromPath(r.filePaths[0]); if (img.isEmpty()) throw new Error('Resim okunamadı');
+    const sz = img.getSize(); fs.writeFileSync(out, (sz.width > 1600 ? img.resize({ width: 1600 }) : img).toPNG());
+  }
+  return 'file://' + out.replace(/\\/g, '/');
+});
 handle('vm:preflight', (e, id) => { const vm = store.get(id); if (!vm) throw new Error('Sanal makine bulunamadı'); return preflight(vm, { env, store, runner, limitGB: +settings.diskLimitGB || 0 }); });
 // Q154: VM'lerin kapladığı alan ve boş yer (Tercihler'de gösterilir)
 handle('disk:usage', () => { const { dirSize, freeGB } = require('./src/preflight'); return { usedGB: dirSize(store.root) / 1073741824, freeGB: freeGB(store.root) }; });

@@ -326,6 +326,30 @@ module.exports = async function shots(app, ctx) {
     console.log('MENUBAR', JSON.stringify(ib));
     await shot(main, '117-menu-cubugu.png');
   }
+  if (plan.includes('g7')) {
+    // Q173 USB sorusu, Q174 gamepad, Q172 pano, Q188 notlar, Q192 yedek
+    const tv = store.list().find((v) => v.name === 'İpucu Alpine');
+    ctx.openVmWindow(tv.id); await sleep(+(process.env.RETROVM_BOOTWAIT || 8000));
+    const vw = ctx.vmWindows.get(tv.id); vw.setSize(860, 640); await sleep(600);
+    vw.webContents.send('usb:new', { vendorId: '0781', productId: '5567', name: 'SanDisk Cruzer Blade' }); await sleep(800);
+    await shot(vw, '118-usb-sorusu.png');
+    await js(vw, `document.querySelectorAll('.modal-backdrop').forEach(b=>b.remove()); 0`);
+    await js(vw, `document.querySelector('#status').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 300, clientY: 600 })); setTimeout(() => [...document.querySelectorAll('.dropdown.show .item')].find(i => /Gamepad/.test(i.textContent)).dispatchEvent(new MouseEvent('mouseup')), 300); 0`); await sleep(1000);
+    await shot(vw, '119-gamepad.png');
+    await js(vw, `document.querySelectorAll('.modal-backdrop').forEach(b=>b.remove()); 0`);
+    vw.webContents.send('pano:in', { type: 'dosya', files: ['rapor.docx', 'ekran.png', 'notlar.txt'] }); await sleep(700);
+    await shot(vw, '120-pano-dosya.png');
+    await js(vw, `document.querySelectorAll('.modal-backdrop').forEach(b=>b.remove()); 0`);
+    main.focus();
+    store.update(tv.id, { notesHtml: '<b>Kurulum notları</b><ul><li>root parolası: kasada</li><li>setup-alpine → <i>sys</i></li></ul>', notes: 'Kurulum notları' });
+    await js(main, `location.reload(); 0`); await sleep(3000);
+    await js(main, `__rv.openInfo(__rv.vms.find(v=>v.name==='İpucu Alpine')); setTimeout(() => document.querySelector('.note-tools [data-shot]').click(), 500); 0`); await sleep(1800);
+    await shot(main, '121-bicimli-notlar.png');
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); window.retrovm.setSettings({ autoBackup: { enabled: true, folder: '/home/kullanici/RetroVM Yedekleri', day: 7, time: '20:00', keep: 3, vms: 'all' } }).then(() => { location.reload(); }); 0`); await sleep(3000);
+    await js(main, `__rv.openDesktopPrefs(); setTimeout(() => document.querySelector('#abOn').scrollIntoView(), 300); 0`); await sleep(900);
+    await shot(main, '122-otomatik-yedek.png');
+    await js(main, `window.retrovm.setSettings({ autoBackup: { enabled: false } }); 0`);
+  }
   if (plan.includes('main')) { await js(main, `__rv.openManager('Oyun')`); await sleep(400); await shot(main, '03-electron-masaustu.png'); }
   if (plan.includes('settings')) { await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openSettings(__rv.vms.find(v=>v.name==='Windows 11'), 1)`); await sleep(600); await shot(main, '06-ayarlar-sistem.png');
     await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openSettings(__rv.vms.find(v=>v.name==='Windows 11'), 8)`); await sleep(900); await shot(main, '07-ayarlar-gelismis.png'); }

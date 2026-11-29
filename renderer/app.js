@@ -580,11 +580,21 @@
         <tr><td>Ağ:</td><td>${vm.net && vm.net.mode === 'nat' ? 'NAT' : vm.net && vm.net.mode === 'bridge' ? 'Köprü' : 'Yok'}</td></tr>
         <tr><td>Klasör / Etiket:</td><td>${esc(vm.group || '—')} / ${I.LABEL_NAMES[vm.label || 'yok']}</td></tr>
       </table>
-      <div style="padding:0 10px"><div class="hint" style="margin-bottom:3px">Notlar:</div><textarea class="field" id="infoNotes" data-notr rows="4" style="width:100%;box-sizing:border-box" aria-label="Notlar:">${esc(vm.notes || '')}</textarea></div>
+      <div style="padding:0 10px"><div class="hint" style="margin-bottom:3px;display:flex;justify-content:space-between;align-items:center"><span>Notlar:</span><span class="note-tools"><button class="btn mini" data-cmd="bold" title="Kalın"><b>B</b></button><button class="btn mini" data-cmd="italic" title="İtalik"><i>I</i></button><button class="btn mini" data-cmd="insertUnorderedList" title="Liste">•</button><button class="btn mini" data-shot title="Ekran görüntüsü ekle">📷</button><button class="btn mini" data-img title="Resim ekle">🖼</button></span></div>
+      <div class="field note-ed" id="infoNotes" contenteditable="true" spellcheck="false" data-notr role="textbox" aria-multiline="true" aria-label="Notlar:">${noteHtml(vm)}</div></div>
       <div style="padding:10px;text-align:right"><button class="btn" data-a="settings">Ayarlar…</button></div></div>`);
     const win = makeWindow({ id: 'info-' + vm.id, title: `${vm.name} Bilgileri`, x: 650, y: 40, w: 300, body });
     $('[data-a=settings]', win).addEventListener('click', () => { win.close(); openSettings(vm); });
-    $('#infoNotes', win).addEventListener('change', async (e) => { await api.updateVM(vm.id, { notes: e.target.value }); vm.notes = e.target.value; await refresh(); }); // Q106
+    // Q106 + Q188: biçimli notlar (kalın, italik, liste) ve ekran görüntüsü / resim ekleme
+    const ed = $('#infoNotes', win); let saveT = null;
+    const saveNotes = async () => { const html = cleanNoteHtml(ed.innerHTML); const text = ed.innerText.trim(); await api.updateVM(vm.id, { notesHtml: html, notes: text }); vm.notesHtml = html; vm.notes = text; };
+    ed.addEventListener('input', () => { clearTimeout(saveT); saveT = setTimeout(saveNotes, 600); });
+    ed.addEventListener('blur', () => { clearTimeout(saveT); saveNotes().then(refresh); });
+    ed.addEventListener('paste', (e) => { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain')); });
+    $$('.note-tools [data-cmd]', win).forEach((b) => b.addEventListener('mousedown', (e) => { e.preventDefault(); document.execCommand(b.dataset.cmd); ed.dispatchEvent(new Event('input')); }));
+    const addImg = (url) => { ed.focus(); document.execCommand('insertHTML', false, `<img src="${esc(url)}" alt="">`); ed.dispatchEvent(new Event('input')); };
+    $('.note-tools [data-shot]', win).addEventListener('click', async () => { try { const u = await api.noteAttach(vm.id, 'shot'); if (u) addImg(u); else dialog({ icon: 'warn', title: 'Ekran görüntüsü yok', text: 'Bu makinenin henüz bir ekran görüntüsü yok; önce başlatın.' }); } catch (err) { dialog({ icon: 'stop', title: 'Eklenemedi', text: err.message }); } });
+    $('.note-tools [data-img]', win).addEventListener('click', async () => { try { const u = await api.noteAttach(vm.id, 'file'); if (u) addImg(u); } catch (err) { dialog({ icon: 'stop', title: 'Eklenemedi', text: err.message }); } });
   }
 
   // ================= Klavye kısayolları (Q151) =================
@@ -704,6 +714,19 @@
     if (manual) dialog({ icon: 'vm', title: 'Güncellemeleri Denetle', text: r && r.error ? t('Denetlenemedi: {a}', { a: r.error }) : r && r.dev ? 'Güncelleme denetimi yalnızca kurulu sürümde çalışır.' : t('RetroVM {a} en güncel sürüm.', { a: host.surumAdi || host.version }) });
   }
 
+  /** Q188: notlar — yalnızca güvenli etiketler; resimler yalnızca VM klasöründen (file://) */
+  function cleanNoteHtml(html) {
+    const d = document.createElement('div'); d.innerHTML = html;
+    const OK = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'UL', 'OL', 'LI', 'BR', 'P', 'DIV', 'IMG', 'SPAN']);
+    const walk = (n) => { for (const c of [...n.children]) {
+      if (!OK.has(c.tagName)) { c.replaceWith(...c.childNodes); continue; }
+      for (const a of [...c.attributes]) if (!(c.tagName === 'IMG' && a.name === 'src')) c.removeAttribute(a.name);
+      if (c.tagName === 'IMG' && !/^file:\/\/.+\/notlar\/[\w.-]+\.png(\?[\w=.]*)?$/.test(c.getAttribute('src') || '')) { c.remove(); continue; }
+      walk(c);
+    } };
+    walk(d); return d.innerHTML;
+  }
+  function noteHtml(vm) { return vm.notesHtml ? cleanNoteHtml(vm.notesHtml) : esc(vm.notes || '').replace(/\n/g, '<br>'); }
   function openAbout() {
     const body = h(`<div class="content gray" style="box-shadow:none;padding:16px;text-align:center">
       ${I.brandBlock(84)}
@@ -726,6 +749,11 @@
         <div class="row"><label style="width:110px">Yazı boyutu:</label><select class="field" id="scl" style="width:120px">${[[1, '%100'], [1.25, '%125'], [1.5, '%150']].map(([v, n]) => `<option value="${v}" ${(settings.uiScale || 1) == v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
         <div class="row"><label style="width:auto"><input type="checkbox" id="bal" ${settings.balloons ? 'checked' : ''}> Balon ipuçlarını göster</label></div>
         <div class="row" style="align-items:center"><label style="width:auto;white-space:nowrap">Uygulama simgesi:</label><span class="appicon-pick">${[['klasik', 'Klasik'], ['karanlik', 'Karanlık'], ['fosfor', 'Fosfor'], ['amber', 'Amber']].map(([k, n]) => `<label class="appicon-opt ${(settings.appIcon || 'klasik') === k ? 'on' : ''}" title="${n}"><input type="radio" name="appicon" value="${k}" ${(settings.appIcon || 'klasik') === k ? 'checked' : ''}>${I.appIconSvg(k).replace('<svg ', '<svg width="28" height="28" ')}<span>${n}</span></label>`).join('')}</span></div>
+        <div class="row" style="align-items:center;flex-wrap:wrap;gap:6px"><label style="width:auto"><input type="checkbox" id="abOn" ${(settings.autoBackup || {}).enabled ? 'checked' : ''}> Otomatik yedek:</label>
+          <select class="field" id="abDay" style="width:auto">${['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'].map((d, i) => `<option value="${i + 1}" ${(+(settings.autoBackup || {}).day || 7) === i + 1 ? 'selected' : ''}>${esc(t(d))}</option>`).join('')}</select>
+          <input type="time" class="field" id="abTime" value="${esc((settings.autoBackup || {}).time || '12:00')}" style="width:90px"> <span class="hint">son</span> <input type="number" class="field" id="abKeep" min="1" max="20" value="${(settings.autoBackup || {}).keep || 3}" style="width:44px"> <span class="hint">yedek</span></div>
+        <div class="row" style="align-items:center;gap:6px"><label style="width:auto">Klasör:</label><span class="hint" id="abDir" data-notr style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc((settings.autoBackup || {}).folder || t('seçilmedi'))}</span><button class="btn" id="abPick">Seç…</button><button class="btn" id="abNow">Şimdi yedekle</button></div>
+        <div class="hint" style="margin:-2px 0 6px">Kapalı ve şifresiz tüm makineler .retrovm paketi olarak yedeklenir; RetroVM o saatte kapalıysa ilk açılışta yapılır.${(settings.autoBackup || {}).last ? ' ' + esc(t('Son yedek: {a}', { a: new Date(settings.autoBackup.last).toLocaleString() })) : ''}</div>
         <div class="row" style="align-items:center"><label style="width:auto;white-space:nowrap">VM disk sınırı (GB):</label><input type="number" class="field" id="dlim" min="0" step="5" value="${+settings.diskLimitGB || 0}" style="width:70px"> <span class="hint" id="dlimInfo">0 = sınırsız</span></div>
         <div class="row"><label style="width:auto"><input type="checkbox" id="rmo" ${settings.reduceMotion ? 'checked' : ''}> Hareketi azalt (pencere efektleri)</label></div></div>
       <div class="group"><span class="legend">Tema</span><div class="row" style="flex-wrap:wrap">${THEME_NAMES.map(([k, n]) => `<label class="choice"><input type="radio" name="thm" value="${k}" ${(settings.theme || 'platinum') === k ? 'checked' : ''}> ${n}</label>`).join('')}</div>
@@ -767,6 +795,13 @@
       }
       try { await api.setAppIcon(r.value, png); settings = await api.getSettings(); } catch (e) { dialog({ icon: 'stop', title: 'Kaydedilemedi', text: e.message }); }
     }));
+    const abSave = async (patch) => { settings = await api.setSettings({ autoBackup: { vms: 'all', day: 7, time: '12:00', keep: 3, ...(settings.autoBackup || {}), ...patch } }); };
+    $('#abOn', win).addEventListener('change', async (e) => { if (e.target.checked && !(settings.autoBackup || {}).folder) { const f = await api.pickFile('folder'); if (!f) { e.target.checked = false; return; } await abSave({ folder: f }); $('#abDir', win).textContent = f; } abSave({ enabled: e.target.checked }); });
+    $('#abDay', win).addEventListener('change', (e) => abSave({ day: +e.target.value }));
+    $('#abTime', win).addEventListener('change', (e) => abSave({ time: e.target.value }));
+    $('#abKeep', win).addEventListener('change', (e) => abSave({ keep: Math.max(1, Math.min(20, +e.target.value || 3)) }));
+    $('#abPick', win).addEventListener('click', async () => { const f = await api.pickFile('folder'); if (f) { await abSave({ folder: f }); $('#abDir', win).textContent = f; } });
+    $('#abNow', win).addEventListener('click', async (e) => { if (!(settings.autoBackup || {}).folder) { const f = await api.pickFile('folder'); if (!f) return; await abSave({ folder: f }); $('#abDir', win).textContent = f; } e.target.disabled = true; e.target.textContent = t('Yedekleniyor…'); try { await api.backupRun(); } catch (err) { dialog({ icon: 'stop', title: 'Yedeklenemedi', text: err.message }); } e.target.disabled = false; e.target.textContent = t('Şimdi yedekle'); });
     $('#dlim', win).addEventListener('change', async (e) => { settings = await api.setSettings({ diskLimitGB: Math.max(0, Math.round(+e.target.value || 0)) }); });
     if (api.diskUsage) api.diskUsage().then((u) => { const el = $('#dlimInfo', win); if (el) el.textContent = t('0 = sınırsız · şu an {a} GB kullanılıyor, {b} GB boş', { a: u.usedGB.toFixed(1), b: u.freeGB == null ? '?' : u.freeGB.toFixed(0) }); }).catch(() => {});
     $('#chime', win).addEventListener('change', async (e) => { settings = await api.setSettings({ startupSound: e.target.checked }); if (e.target.checked) RVSound.play('startup'); });

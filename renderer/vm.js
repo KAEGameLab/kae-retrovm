@@ -177,6 +177,60 @@
     appSettings = await api.setSettings({ customKeys: [...(appSettings.customKeys || []).filter((c) => c.label !== label), { label, keys }].slice(-12) });
     combo(...keys);
   }
+  // ---------- Q173: yeni USB cihazı takılınca sor ----------
+  async function attachUsb(d) {
+    try { await api.usbAttach(id, d); toast(t('{a} bağlandı', { a: d.name })); } catch (err) { dialog({ icon: 'stop', title: 'USB cihazı bağlanamadı', text: err.message + (navigator.platform.startsWith('Win') ? '\n\n' + t('Windows’ta USB aktarımı için cihazın WinUSB sürücüsüyle kullanılması gerekebilir (ör. Zadig aracıyla).') : '') }); }
+  }
+  if (api.onUsbNew) api.onUsbNew(async (d) => {
+    if (!(state === 'running' || state === 'paused')) return;
+    const r = await dialog({ icon: 'vm', title: t('Yeni USB cihazı: {a}', { a: d.name }), text: t('“{a}” sanal makinesine bağlansın mı? Bağlanınca bu bilgisayarda kullanılamaz.', { a: vm.name }),
+      choices: [{ value: 'once', label: 'Yalnızca bu sefer' }, { value: 'always', label: 'Bu cihaz takılınca hep bu makineye bağla' }],
+      buttons: [{ label: 'Bir daha sorma', value: 'ignore' }, { label: 'Hayır', value: 'no', cancel: true }, { label: 'Bağla', value: 'yes', default: true }] });
+    if (r.button === 'ignore') return api.usbIgnore(d.vendorId + ':' + d.productId);
+    if (r.button !== 'yes') return;
+    if (r.choice === 'always') { const usb = { ...(vm.usb || {}), devices: [...((vm.usb || {}).devices || []).filter((x) => !(x.vendorId === d.vendorId && x.productId === d.productId)), { name: d.name, vendorId: d.vendorId, productId: d.productId, auto: true }] }; vm.usb = usb; await api.updateVM(id, { usb }); }
+    attachUsb(d);
+  });
+  // ---------- Q172: misafirden gelen resim/dosya ----------
+  if (api.onPanoIn) api.onPanoIn((p) => {
+    if (p.type === 'resim') return toast(t('Misafirdeki resim panonuza kopyalandı'));
+    if (p.type === 'dosya') dialog({ icon: 'vm', title: t('Misafirden {a} dosya kopyalandı', { a: p.files.length }), text: p.files.slice(0, 8).join('\n') + (p.files.length > 8 ? '\n…' : ''), buttons: [{ label: 'Kapat', value: 'no', cancel: true }, { label: 'Klasörü aç', value: 'open', default: true }] }).then((r) => { if (r.button === 'open') api.panoOpenOut(id); });
+  });
+  function toast(text) {
+    const el = h(`<div class="vm-toast" role="status">${esc(text)}</div>`); document.body.appendChild(el);
+    setTimeout(() => el.classList.add('out'), 2600); setTimeout(() => el.remove(), 3200);
+  }
+  // ---------- Q174: gamepad → klavye eşleştirme (DOS / Win9x oyunları) ----------
+  const GP_CONTROLS = [['up', 'Yukarı'], ['down', 'Aşağı'], ['left', 'Sol'], ['right', 'Sağ'], ['a', 'A'], ['b', 'B'], ['x', 'X'], ['y', 'Y'], ['lb', 'LB'], ['rb', 'RB'], ['start', 'Start'], ['select', 'Select / Back']];
+  const GP_DEFAULT = { up: 'up', down: 'down', left: 'left', right: 'right', a: 'ctrl', b: 'alt', x: 'space', y: 'shift', lb: 'pgup', rb: 'pgdn', start: 'enter', select: 'esc' };
+  Object.assign(K, { up: [0xff52, 'ArrowUp'], down: [0xff54, 'ArrowDown'], left: [0xff51, 'ArrowLeft'], right: [0xff53, 'ArrowRight'], pgup: [0xff55, 'PageUp'], pgdn: [0xff56, 'PageDown'] });
+  const gpMap = () => ({ ...GP_DEFAULT, ...((vm.gamepad && vm.gamepad.map) || {}) });
+  let gpPrev = {}; let gpTimer = null;
+  function gpLoop() {
+    const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
+    if (rfb && pads.length && vm.gamepad && vm.gamepad.on && document.hasFocus()) {
+      const g = pads[0]; const ax = g.axes || []; const bt = (i) => !!(g.buttons[i] && g.buttons[i].pressed);
+      const now = { up: bt(12) || ax[1] < -0.5, down: bt(13) || ax[1] > 0.5, left: bt(14) || ax[0] < -0.5, right: bt(15) || ax[0] > 0.5, a: bt(0), b: bt(1), x: bt(2), y: bt(3), lb: bt(4), rb: bt(5), select: bt(8), start: bt(9) };
+      const m = gpMap();
+      for (const k of Object.keys(now)) if (!!now[k] !== !!gpPrev[k] && K[m[k]]) rfb.sendKey(K[m[k]][0], K[m[k]][1], !!now[k]);
+      gpPrev = now;
+    }
+    gpTimer = requestAnimationFrame(gpLoop);
+  }
+  addEventListener('gamepadconnected', () => { if (!gpTimer) gpLoop(); if (vm && !vm.gamepad) toast(t('Gamepad bağlandı · eşleştirme için sağ tık → Gamepad…')); });
+  async function gamepadDialog() {
+    const m = gpMap(); const KEYS = Object.keys(K).filter((k) => k.length > 1 || /[a-z0-9]/.test(k));
+    const html = `<div class="row"><label style="width:auto"><input type="checkbox" data-in="on" ${vm.gamepad && vm.gamepad.on ? 'checked' : ''}> ${esc(t('Gamepad tuşlarını klavye tuşlarına çevir'))}</label></div>
+      <div class="hint">${esc(t('DOS ve Windows 9x oyunları gamepad tanımaz; tuşlar klavye olarak gönderilir. Modern sistemlerde gamepad’i USB menüsünden doğrudan bağlayabilirsiniz.'))}</div>
+      <div class="gp-grid">${GP_CONTROLS.map(([c, n]) => `<label>${esc(t(n))}</label><select class="field" data-in="k_${c}">${KEYS.map((k) => `<option value="${k}" ${m[c] === k ? 'selected' : ''} data-notr>${esc((KEYNAME[k] || k).replace(/^./, (x) => x.toUpperCase()))}</option>`).join('')}</select>`).join('')}</div>
+      <div class="hint gp-state">${navigator.getGamepads && [...navigator.getGamepads()].some(Boolean) ? esc(t('Gamepad algılandı.')) : esc(t('Gamepad algılanmadı — bir düğmesine basın.'))}</div>`;
+    const r = await dialog({ icon: 'none', title: 'Gamepad eşleştirme', html, buttons: [{ label: 'Varsayılan', value: 'def' }, { label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Kaydet', value: 'ok', default: true }] });
+    if (r.button === 'def') { vm.gamepad = { on: true, map: {} }; await api.updateVM(id, { gamepad: vm.gamepad }); return; }
+    if (r.button !== 'ok') return;
+    const map = {}; for (const [c] of GP_CONTROLS) if (r.inputs['k_' + c] && r.inputs['k_' + c] !== GP_DEFAULT[c]) map[c] = r.inputs['k_' + c];
+    vm.gamepad = { on: !!r.inputs.on, map }; await api.updateVM(id, { gamepad: vm.gamepad });
+    if (vm.gamepad.on && !gpTimer) gpLoop();
+  }
   // Q179: ekran filtreleri
   const FILTERS = [['', 'Yok (keskin pikseller)'], ['crt', 'CRT'], ['crt-plus', 'CRT gelişmiş (eğrilik + parlama)'], ['smooth', 'Yumuşatma (bilinear)'], ['lcd', 'LCD ızgara'], ['gameboy', 'Game Boy yeşili']];
   const curFilter = () => (vm.display && (vm.display.filter ?? (vm.display.crt ? 'crt' : ''))) || '';
@@ -236,10 +290,13 @@
     const down = !(info && info.linkDown);
     try { await api.setLink(id, down ? false : true); info = { ...(info || {}), linkDown: down }; updateStatus(); } catch (err) { dialog({ icon: 'stop', title: 'İşlem başarısız', text: err.message }); }
   }
-  function usbMenu(anchor) {
+  async function usbMenu(anchor) {
     const devs = (vm.usb && vm.usb.devices) || [];
+    let host = []; try { host = api.usbList ? await api.usbList() : []; } catch { host = []; }
+    const known = new Set(devs.map((d) => d.vendorId + ':' + d.productId));
     popup(anchor, [
       ...(devs.length ? devs.map((d) => ({ label: `${d.name} (${d.vendorId}:${d.productId})`, fn: () => api.usbAttach && api.usbAttach(id, d) })) : [{ label: 'Tanımlı USB cihazı yok', disabled: true }]),
+      ...(host.filter((d) => !known.has(d.vendorId + ':' + d.productId)).length ? ['-', { label: t('Bu bilgisayarda takılı:'), disabled: true }, ...host.filter((d) => !known.has(d.vendorId + ':' + d.productId)).slice(0, 12).map((d) => ({ label: `${d.name} (${d.vendorId}:${d.productId})`, fn: () => attachUsb(d) }))] : []),
       '-', { label: 'USB ayarları…', fn: () => dialog({ icon: 'none', title: 'USB cihazları', text: 'Ana pencerede VM → Ayarlar → USB sekmesinden cihaz ekleyin.' }) },
     ]);
   }
@@ -480,6 +537,7 @@
   addEventListener('keyup', (e) => { if (window.RVKeys.isHostKey(e)) hostDown = false; }, true);
   addEventListener('blur', () => { hostDown = false; });
   addEventListener('focus', async () => {
+    if (api.panoPush && (state === 'running' || state === 'paused')) api.panoPush(id).then((r) => { if (r) toast(r.type === 'resim' ? t('Panodaki resim misafire gönderildi') : t('Panodaki {a} dosya misafire gönderildi', { a: r.count })); }).catch(() => {});
     if (!rfb || !vm.sharing || vm.sharing.clipboard === false || !navigator.clipboard) return;
     try { const t = await navigator.clipboard.readText(); if (t) rfb.clipboardPasteFrom(t); } catch { /* izin yoksa geç */ }
   });
@@ -503,7 +561,7 @@
     window.RVPlugins.applyContributions();
     if (api.onStats) api.onStats(onStats);
     scale = (vm.display && vm.display.scale) || 'fit';
-    applyFilter();
+    applyFilter(); if (vm.gamepad && vm.gamepad.on) gpLoop();
     buildTitle(); buildToolbar();
     // Q147: araç çubuğu / durum çubuğunda sağ tık hızlı menü
     const quickMenu = (e) => {
@@ -515,6 +573,7 @@
         { label: 'Küçük pencere', fn: () => api.win('pip') },
         { label: 'Tam ekran', fn: () => (document.fullscreenElement ? document.exitFullscreen() : $('#screen').requestFullscreen()) },
         { label: 'Çözünürlük…', fn: () => resMenu({ x: e.clientX, y: e.clientY }) },
+        { label: 'Gamepad…', fn: () => gamepadDialog() },
         ...(on && vm.net && vm.net.mode !== 'none' ? [{ label: info && info.linkDown ? 'Ağ kablosunu tak' : 'Ağ kablosunu çek', fn: toggleCable }] : []), '-',
         { label: 'Ayarlar…', fn: () => api.openSettingsInMain && api.openSettingsInMain(id) },
       ]);

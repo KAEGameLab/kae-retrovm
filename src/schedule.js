@@ -15,4 +15,13 @@ function dueRules(vms, now = new Date()) {
   return out;
 }
 
-module.exports = { dueRules, ACTIONS };
+/** Q192: haftalık otomatik yedek zamanı geldi mi (kaçırılan yedek de sayılır) */
+function backupDue(ab, now = new Date()) {
+  if (!ab || !ab.enabled || !ab.folder) return false;
+  const day = now.getDay() === 0 ? 7 : now.getDay(); const [hh, mm] = String(ab.time || '12:00').split(':').map(Number);
+  const slot = new Date(now); slot.setHours(hh, mm, 0, 0); slot.setDate(slot.getDate() - ((day - (+ab.day || 7) + 7) % 7));
+  if (slot > now) slot.setDate(slot.getDate() - 7);
+  return !(ab.last >= slot.getTime()); // kaçırılan yedek de RetroVM açılınca yapılır
+}
+
+module.exports = { dueRules, ACTIONS, backupDue };

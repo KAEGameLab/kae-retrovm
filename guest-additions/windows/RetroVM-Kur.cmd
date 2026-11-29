@@ -40,6 +40,10 @@ if errorlevel 1 (
 ) else (
   echo(    !M_WOK!
 )
+echo(!M_W5!
+if not exist "%ProgramData%\RetroVM" mkdir "%ProgramData%\RetroVM"
+copy /y "%~dp0RetroVM-Pano.ps1" "%ProgramData%\RetroVM\RetroVM-Pano.ps1" >nul
+> "%ProgramData%\Microsoft\Windows\Start Menu\Programs\StartUp\RetroVM-Pano.vbs" echo CreateObject("WScript.Shell").Run "powershell -NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File ""%ProgramData%\RetroVM\RetroVM-Pano.ps1""", 0
 echo.
 echo(!M_WDONE!
 pause

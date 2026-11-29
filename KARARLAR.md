@@ -179,9 +179,9 @@
 - **Q169 (yapılacak):** v1.0.0R GitHub yayın notu 10 dilde.
 - **Q170:** 170'ten sonra da sorulara devam.
 - **Q171:** Sorular 200'e kadar; sonra hepsi topluca uygulanacak.
-- **Q172 (yapılacak):** Pano: metin + resim + dosya (Misafir Eklentileri ile).
-- **Q173 (yapılacak):** USB: yeni cihaz takılınca açık VM'de "Bu VM'e bağlansın mı?" diye sor.
-- **Q174 (yapılacak):** Gamepad: modern sistemlere USB ile geçir; DOS/Win9x için gamepad tuşlarını klavye tuşlarına eşleştirme ekranı.
+- **Q172:** Pano: metin (SPICE ajanı) + resim + dosya. Misafir Eklentileri'ne pano ajanı eklendi (Windows: PowerShell, Linux: xclip / wl-clipboard); paylaşılan "Gelen Dosyalar/.pano" klasörü üzerinden çalışır. Ana makinedeki resim/dosyalar VM penceresine odaklanınca gönderilir; misafirden gelen resim panoya kopyalanır, dosyalar için "Klasörü aç" sorulur. Misafir Eklentileri'nin yeniden kurulması gerekir.
+- **Q173:** VM çalışırken yeni USB cihazı takılınca odaktaki VM penceresinde soru: Bağla (yalnızca bu sefer / hep bu makineye), Hayır, Bir daha sorma. USB menüsünde bilgisayarda takılı cihazlar da listelenir. (Windows'ta USB aktarımı cihazın WinUSB sürücüsüyle kullanılmasını gerektirebilir.)
+- **Q174:** Gamepad: modern sistemlere USB ile (Q173); VM penceresi sağ tık → "Gamepad…": 12 düğme/yön için klavye tuşu eşleştirme (varsayılan: yön tuşları, Ctrl, Alt, Boşluk, Shift, Enter, Esc), VM başına saklanır.
 - **Q175:** Ağ: "İç ağ (VM'ler arası)" — aynı ağ adını seçen VM'ler birbirini görür, internet yok; VM penceresinde NET ışığından veya sağ tık menüsünden "Ağ kablosunu çek/tak"; "Yavaş ağ" ISDN / 56k modem / uydu. Not: QEMU bant genişliğini sınırlayamıyor, yavaş ağ gecikme ekleyerek benzetilir.
 - **Q176:** VM kartında kaplanan disk boyutu.
 - **Q177:** Silerken varsayılan "Çöp Kutusu'na taşı" (geri alınabilir). Çöp Kutusu simgesine çift tık: liste, Geri al, Kalıcı sil, Çöpü Boşalt; kalıcı silme süresi 7 / 30 / 90 gün / hiç (varsayılan 30).
@@ -195,11 +195,11 @@
 - **Q185:** Durum çubuğunda 🔊 ses düzeyi (kaydırıcı, Sessiz, Arka plandayken sustur); ana makinenin karıştırıcısında QEMU sürecinin ses düzeyi ayarlanır (Windows Core Audio, Linux PulseAudio/PipeWire; macOS'ta uygulama başına ses düzeyi yok). Mikrofon girişi Ayarlar → Ses'ten, açarken izin sorulur (Intel HD Audio).
 - **Q186:** VM penceresi sağ tık → "Çözünürlük…": 640×480 … 1920×1080 ya da "Misafir seçsin"; ekran kartına önerilen çözünürlük olarak verilir (VGA/VirtIO), pencere boyutu buna göre ayarlanır.
 - **Q187:** VM pencerelerinde arama kutusunun yanında Durum / Sistem / Etiket filtreleri; filtre açıkken klasörün alt klasörlerindeki VM'ler de listelenir.
-- **Q188 (yapılacak):** Biçimli notlar ve nota ekran görüntüsü iliştirme.
+- **Q188:** Bilgi penceresinde biçimli notlar (kalın, italik, liste) ve son ekran görüntüsünü ya da bir resmi nota ekleme (VM klasöründe notlar/ altında saklanır; güvenli etiketler dışındakiler temizlenir).
 - **Q189:** Tepside Son Açılanlar, Tümünü duraklat/sürdür, bellek kullanımı özeti.
 - **Q190:** ISO tanıma (ISO 9660 birim adı + dosya adı; ~25 sistem): sihirbazda "ISO seç ve sistemi tanı…" ve ISO seçilince "Bu ISO X gibi görünüyor, profil değişsin mi?". Tek sayfalık hızlı mod (ISO, ad, sistem, şablon, bellek, disk); son seçilen mod hatırlanır.
 - **Q191 (yapılacak):** VM çalışırken ayarlar: canlı değişebilenler (ses, ağ kablosu, ISO, öncelik) hemen; diğerleri "yeniden başlatınca" işaretli.
-- **Q192 (yapılacak):** Zamanlı otomatik yedek (seçilen VM'ler, haftalık, seçilen klasöre, son 3 yedek).
+- **Q192:** Tercihler → Otomatik yedek: haftanın günü ve saati, klasör, tutulacak yedek sayısı (varsayılan 3), "Şimdi yedekle". Kapalı ve şifresiz makineler .retrovm olarak yedeklenir; kaçırılan yedek RetroVM açılınca yapılır.
 - **Q193 (yapılacak):** Eklenti mağazası: sahibi (yazar), puan ve indirme sayısı, eklenti güncelleme bildirimi, ekran görüntüleri.
 - **Q194 (yapılacak):** Yeni hazır eklentiler: Hatırlatıcı, Ekran Görüntüsü Galerisi, Retro Ses Paketi.
 - **Q195:** Menü çubuğu sağında: internet durumu (●/○), bilgisayarın işlemci ve bellek çubukları, çalışan VM sayısı (▶ 2; tıklayınca liste), saat.
