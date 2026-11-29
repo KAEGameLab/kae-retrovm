@@ -159,3 +159,8 @@
 - **Q150:** Kurulumlu sürüm yeni sürümü haber verir: "İndir ve yeniden başlat" → indirme yüzdesi gösterilir, bitince kurulur. "Sonra" denirse indirilmez. Taşınabilir sürüm indirme sayfasını açar. Yardım → "Güncellemeleri Denetle…".
 - **Q151:** Yardım → "Klavye Kısayolları…" (Ctrl+/): aranabilir liste, her kısayol tıklayıp yeni tuşa basarak değiştirilir; çakışma uyarısı, Esc vazgeç, Geri tuşu kaldır, "Varsayılanlara dön". VM penceresinin ana tuşu seçilebilir (Sağ Ctrl, Sağ Alt, Sol Ctrl, Sağ Windows, Scroll Lock, Pause); ana tuş+F tam ekran. Menülerdeki kısayol yazıları da güncellenir.
 - **Q152:** VM Ayarları → Sistem → Öncelik: Düşük / Normal / Yüksek. QEMU sürecine uygulanır, makine çalışırken değiştirilirse hemen etkili olur; yetki yoksa not düşülür.
+- **Q153 (yapılacak):** Mevcut zamanlayıcı geliştirilecek: haftanın günleri seçimi ve "bitince kapat / durumu kaydet" seçeneği.
+- **Q154 (yapılacak):** İkisi de: ana diskte 5 GB'tan az yer kalınca uyarı (VM başlatırken de) ve Tercihler'den "VM'ler en fazla X GB kullansın" sınırı.
+- **Q155 (yapılacak):** Taşıma için .retrovm dışa/içe aktarma yeterli; .retrovm dosyasına çift tıklayınca RetroVM açılıp içe aktarsın (dosya ilişkilendirme).
+- **Q156 (yapılacak):** VM simgesinin üstüne gelince baloncukta canlı küçük ekran; kapalıysa son ekran görüntüsü.
+- Kullanıcı isteği: kalan sorular (157–170) önce art arda sorulacak, hepsi en sonda topluca uygulanacak.
