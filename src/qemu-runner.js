@@ -75,6 +75,9 @@ class QmpClient extends EventEmitter {
   close() { try { this.sock && this.sock.destroy(); } catch { /* yoksay */ } }
 }
 
+// QEMU'nun ses arka ucunu açamadığını gösteren iletiler (PulseAudio/PipeWire/ALSA/DirectSound yok)
+const AUDIO_FAIL = /XDG_RUNTIME_DIR|Could not init `?(pa|pipewire|alsa|dsound|sdl|coreaudio)|audio: Could not|pulseaudio|Failed to (create|initialize) .*audio|audiodev/i;
+
 class QemuRunner extends EventEmitter {
   /** env: { qemuDir, firmware, accel, platform, hostArch, swtpm, store, audioBackend } */
   constructor(env) { super(); this.env = env; this.running = new Map(); }
@@ -107,6 +110,7 @@ class QemuRunner extends EventEmitter {
   /** opts.password: şifreli diskler için parola */
   async start(vm, opts = {}) {
     if (this.running.has(vm.id)) return this.info(vm.id);
+    if (this.env.accelReady) await this.env.accelReady; // hızlandırma denetimi bitmiş olsun
     if (vm.encrypted && !opts.password) { const e = new Error('Bu sanal makinenin diski şifreli; parola gerekli.'); e.code = 'PAROLA_GEREKLI'; throw e; }
     // Başlatmadan önce eksik zorunlu dosyaları anlaşılır şekilde bildir
     if (vm.arch === 'm68k' && !vm.rom) throw new Error('Bu Macintosh (68k) modeli için kendi Quadra 800 ROM dosyanız gerekli.\nAyarlar → Sistem → Macintosh ROM bölümünden seçin.');
@@ -137,7 +141,7 @@ class QemuRunner extends EventEmitter {
     const dropSecret = () => { if (secretFile) { try { fs.rmSync(secretFile, { force: true }); } catch { /* yoksay */ } secretFile = null; } };
     const cmd = buildQemuCommand(vm, {
       platform: this.env.platform, hostArch: this.env.hostArch, qemuDir: this.env.qemuDir, accel: this.env.accel,
-      firmware: this.env.firmware, vmDir, ports, tpmSocket, audioBackend: this.env.audioBackend,
+      firmware: this.env.firmware, vmDir, ports, tpmSocket, audioBackend: opts.sessiz ? 'none' : this.env.audioBackend,
       loadState: vm.savedState || vm.restoreTag || null, davPort: ports.dav || null, secretFile,
     });
     const log = fs.createWriteStream(path.join(vmDir, 'qemu.log'), { flags: 'w' });
@@ -146,6 +150,7 @@ class QemuRunner extends EventEmitter {
     let stderr = '';
     proc.stdout.pipe(log, { end: false });
     proc.stderr.on('data', (d) => { stderr += d; log.write(d); });
+    if (opts.sessiz) cmd.notes = [...(cmd.notes || []), 'Ses aygıtı açılamadı; makine sessiz başlatıldı.'];
     const rec = { proc, ports, state: 'running', notes: cmd.notes, qmp: null, tpmProc, cmd, vcpus: vm.cpus || 1, startedAt: Date.now() };
     this.running.set(vm.id, rec);
     try { fs.writeFileSync(this.runtimeFile(vm.id), JSON.stringify({ pid: proc.pid, owner: process.pid, ports, notes: cmd.notes, vcpus: vm.cpus || 1, at: new Date().toISOString() })); } catch { /* yoksay */ }
@@ -158,6 +163,8 @@ class QemuRunner extends EventEmitter {
       if (dav) dav.stop();
       if (rec.qmp) rec.qmp.close();
       log.end();
+      // Ses arka ucu açılamadıysa (ör. PulseAudio yok) hata gösterme; start() sessiz olarak yeniden dener
+      if (!opts.sessiz && code && !rec.qmp && AUDIO_FAIL.test(stderr)) { rec.audioFail = true; return; }
       this.emit('state', { id: vm.id, state: rec.finalState || 'off', code, error: code ? stderr.trim().split('\n').slice(-3).join('\n') : null });
     });
     proc.once('error', (e) => { stderr += e.message; });
@@ -176,6 +183,7 @@ class QemuRunner extends EventEmitter {
       try { proc.kill(); } catch { /* yoksay */ }
       if (dav) dav.stop();
       this.running.delete(vm.id);
+      if (rec.audioFail) return this.start(vm, { ...opts, sessiz: true }); // Q129 kararlılık: sessiz yeniden dene
       if (/Invalid password|cannot unlock any keyslot/i.test(e.message)) { const pe = new Error('Parola yanlış.'); pe.code = 'PAROLA_YANLIS'; throw pe; }
       throw e;
     }

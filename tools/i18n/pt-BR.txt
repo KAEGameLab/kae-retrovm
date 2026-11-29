@@ -814,3 +814,21 @@ Disco recomendado:
 Site oficial
 ✓ Verificado com a soma {a} oficial. O que fazer agora?
 Falha na verificação: o arquivo chegou corrompido (soma diferente). Baixe novamente.
+Não foi possível abrir o dispositivo de som; a máquina foi iniciada sem som.
+Verificando…
+Reduzir movimento (efeitos de janela)
+Não é possível iniciar “{a}”
+Avisos para “{a}”
+Abrir configurações
+Corrigir e iniciar
+· pode ser corrigido
+Arquivo do kernel não encontrado:\n{a}
+Arquivo initrd não encontrado:\n{a}
+Arquivo ISO não encontrado:\n{a}
+Imagem de disquete não encontrada:\n{a}
+A inicialização por disquete está selecionada, mas não há imagem de disquete.
+Nada para iniciar: adicione um disco, ISO, disquete ou kernel.
+Firmware UEFI não encontrado; será tentado o BIOS.
+Pasta compartilhada não encontrada (será ignorada):\n{a}
+A porta do host {a} está em uso; este redirecionamento não funcionará.
+Junto com as máquinas virtuais em execução serão necessários {a} MB de memória; este computador tem {b} MB. O computador pode ficar lento.

@@ -15,6 +15,7 @@ const portability = require('./src/portability');
 const logger = require('./src/logger');
 const { RetroTray, resolveLang } = require('./src/tray');
 const { makeLock, checkLock } = require('./src/applock');
+const { preflight, applyFix } = require('./src/preflight');
 
 /** Misafir Eklentileri ISO'su: paketlenmiş uygulamada resources/, geliştirmede vendor/ */
 function guestIsoPath() {
@@ -60,8 +61,18 @@ process.on('unhandledRejection', (e) => onFatal('unhandledRejection', e));
 async function initBackend() {
   const qemuDir = host.findQemuDir(__dirname, process.resourcesPath);
   const firmware = host.findFirmware(qemuDir);
-  const accel = await host.detectAccel(qemuDir);
+  // Q141: hızlandırma denetimi (Windows'ta QEMU'yu iki kez başlatır, ~3 sn) önbellekten gelir, arka planda tazelenir
+  if (!settings) settings = loadSettings();
+  const qemuKey = (() => { try { const b = path.join(qemuDir || '', process.platform === 'win32' ? 'qemu-system-x86_64.exe' : 'qemu-system-x86_64'); const st = fs.statSync(b); return `${process.platform}:${st.size}:${st.mtimeMs}`; } catch { return `${process.platform}:yok`; } })();
+  const cached = settings.accelCache && settings.accelCache.key === qemuKey ? settings.accelCache.value : null;
+  const accel = cached || { accel: 'tcg', label: 'Denetleniyor…' };
   env = { qemuDir, firmware, accel: accel.accel, accelLabel: accel.label, accelHint: accel.hint, platform: process.platform, hostArch: process.arch, swtpm: host.findSwtpm(qemuDir), audioBackend: process.env.RETROVM_AUDIO };
+  env.accelReady = host.detectAccel(qemuDir).then((a) => {
+    Object.assign(env, { accel: a.accel, accelLabel: a.label, accelHint: a.hint });
+    if (!cached || cached.accel !== a.accel || cached.label !== a.label) { saveSettings({ accelCache: { key: qemuKey, value: a } }); broadcast('host:changed', { accel: a.label, accelHint: a.hint || null }); }
+    return a;
+  }).catch(() => accel);
+  if (!cached) await env.accelReady; // ilk açılışta (önbellek yokken) gerçek sonucu bekle
   // VM dosyaları görünür bir yerde: Belgeler\RetroVM (ayarlar ise uygulama verisinde kalır)
   const vmRoot = process.env.RETROVM_DATA ? app.getPath('userData') : path.join(app.getPath('documents'), 'RetroVM');
   store = new VmStore(vmRoot, () => env.qemuDir, () => env.firmware);
@@ -202,7 +213,9 @@ function openVmWindow(id) {
 }
 
 // ---------------- IPC ----------------
+let backendReady; const backendPromise = new Promise((r) => { backendReady = r; });
 const handle = (ch, fn) => ipcMain.handle(ch, async (e, ...args) => {
+  await backendPromise; // Q141: pencere arka uçla birlikte açılır, istekler hazır olunca yanıtlanır
   try { return { ok: true, data: await fn(e, ...args) }; } catch (err) { return { ok: false, error: err.message || String(err) }; }
 });
 handle('lock:status', () => ({ enabled: !!(settings && settings.appLock), locked: !unlocked }));
@@ -245,6 +258,13 @@ handle('vm:command', (e, id) => {
 
 handle('vm:open', (e, id) => { openVmWindow(id); return true; });
 handle('vm:start', async (e, id, password) => runner.start(store.get(id), { password }));
+// Q143: başlatma öncesi denetim ve tek tıkla düzeltme
+handle('vm:preflight', (e, id) => { const vm = store.get(id); if (!vm) throw new Error('Sanal makine bulunamadı'); return preflight(vm, { env, store, runner }); });
+handle('vm:fix', (e, id, fixes) => {
+  let vm = store.get(id); if (!vm) throw new Error('Sanal makine bulunamadı');
+  for (const f of fixes || []) { const patch = applyFix(vm, f); if (patch) vm = store.update(id, patch); }
+  broadcast('vm:changed', { id }); return withState(vm);
+});
 handle('vm:runinfo', (e, id) => runner.info(id));
 handle('vm:pause', (e, id) => runner.pause(id));
 handle('vm:resume', (e, id) => runner.resume(id));
@@ -569,9 +589,11 @@ app.on('second-instance', (e, argv) => {
   const v = vmArg(argv); if (v && store.get(v)) openVmWindow(v);
 });
 app.whenReady().then(async () => {
+  if (!settings) settings = loadSettings();
+  createMainWindow(); // Q141: pencere hemen açılır
   await initBackend();
+  backendReady();
   unlocked = !settings.appLock;
-  createMainWindow();
   const first = pkgArg(process.argv);
   if (first) mainWin.webContents.once('did-finish-load', () => setTimeout(() => mainWin && mainWin.webContents.send('app:openFile', first), 1500));
   if (!DEV_SHOTS) require('./src/updater').init(mainWin, broadcast);

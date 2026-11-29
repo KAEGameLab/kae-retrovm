@@ -296,18 +296,23 @@
   async function startVM(vm) {
     if (!host.qemu) return dialog({ icon: 'stop', title: 'QEMU bulunamadı', text: 'RetroVM paketindeki QEMU klasörü eksik görünüyor. Uygulamayı yeniden kurmayı deneyin.' });
     if (host.accelHint && !accelWarned && ['windows', 'linux', 'macos', 'bsd'].includes(vm.os)) { accelWarned = true; const ok = await showAccelHelp(false); if (!ok) return; }
-    // Bellek kontrolü: çalışanlar + bu VM, ana makine belleğinin %80'ini aşıyorsa uyar (engelleme yok)
-    if (vm.state !== 'running' && vm.state !== 'paused' && host.ram) {
-      const running = vms.filter((v) => v.id !== vm.id && (v.state === 'running' || v.state === 'paused'));
-      const total = running.reduce((s, v) => s + (v.ram || 0), 0) + (vm.ram || 0);
-      if (total > host.ram * 0.8) {
-        const r = await dialog({
-          title: 'Bellek yetmeyebilir',
-          text: t('Çalışan sanal makinelerle birlikte {a} bellek gerekecek; bu bilgisayarda {b} var. Bilgisayar yavaşlayabilir.', { a: fmtRam(total), b: fmtRam(host.ram) }),
-          html: running.length ? `<div class="hint" data-notr style="margin-top:6px">${esc(running.map((v) => v.name).join(', '))}</div>` : '',
-          buttons: [{ label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Yine de başlat', value: 'go', default: true }],
-        });
-        if (r.button !== 'go') return;
+    // Q143: başlatma öncesi denetim — sorunlar tek pencerede, düzeltilebilenler tek tıkla
+    if (vm.state !== 'running' && vm.state !== 'paused' && api.preflight) {
+      let issues = []; try { issues = await api.preflight(vm.id); } catch { issues = []; }
+      if (issues.length) {
+        const blocking = issues.some((x) => x.seviye === 'hata');
+        const fixes = issues.filter((x) => x.duzelt).map((x) => x.duzelt);
+        const html = `<div class="pf-list">${issues.map((x) => `<div class="pf-item ${x.seviye}"><span class="pf-ic" aria-hidden="true">${x.seviye === 'hata' ? '⛔' : '⚠︎'}</span><span class="pf-tx">${esc(t(x.metin)).replace(/\n/g, '<br>')}${x.duzelt ? ' <span class="hint">· düzeltilebilir</span>' : ''}</span></div>`).join('')}</div>`;
+        const buttons = [{ label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Ayarları aç', value: 'settings' }];
+        if (fixes.length) buttons.push({ label: 'Düzelt ve başlat', value: 'fix', default: true });
+        else if (!blocking) buttons.push({ label: 'Yine de başlat', value: 'go', default: true });
+        const r = await dialog({ icon: blocking ? 'stop' : 'warn', title: blocking ? t('“{a}” başlatılamıyor', { a: vm.name }) : t('“{a}” için uyarılar', { a: vm.name }), html, buttons });
+        if (r.button === 'settings') return openSettings(vm);
+        if (r.button === 'fix') {
+          await api.fixVM(vm.id, fixes); await refresh();
+          const again = await api.preflight(vm.id);
+          if (again.some((x) => x.seviye === 'hata')) return dialog({ icon: 'stop', title: t('“{a}” başlatılamıyor', { a: vm.name }), html: `<div class="pf-list">${again.filter((x) => x.seviye === 'hata').map((x) => `<div class="pf-item hata"><span class="pf-ic">⛔</span><span class="pf-tx">${esc(t(x.metin)).replace(/\n/g, '<br>')}</span></div>`).join('')}</div>` });
+        } else if (r.button !== 'go') return;
       }
     }
     await api.openVM(vm.id);
@@ -424,7 +429,8 @@
       <div class="group"><span class="legend">Dil ve erişilebilirlik</span>
         <div class="row"><label style="width:110px">Dil:</label><select class="field" id="lng" style="width:220px"><option value="auto">Otomatik (sistem dili)</option>${L.map(([c, n]) => `<option value="${c}" data-notr>${n}</option>`).join('')}</select></div>
         <div class="row"><label style="width:110px">Yazı boyutu:</label><select class="field" id="scl" style="width:120px">${[[1, '%100'], [1.25, '%125'], [1.5, '%150']].map(([v, n]) => `<option value="${v}" ${(settings.uiScale || 1) == v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
-        <div class="row"><label style="width:auto"><input type="checkbox" id="bal" ${settings.balloons ? 'checked' : ''}> Balon ipuçlarını göster</label></div></div>
+        <div class="row"><label style="width:auto"><input type="checkbox" id="bal" ${settings.balloons ? 'checked' : ''}> Balon ipuçlarını göster</label></div>
+        <div class="row"><label style="width:auto"><input type="checkbox" id="rmo" ${settings.reduceMotion ? 'checked' : ''}> Hareketi azalt (pencere efektleri)</label></div></div>
       <div class="group"><span class="legend">Tema</span><div class="row" style="flex-wrap:wrap">${THEME_NAMES.map(([k, n]) => `<label class="choice"><input type="radio" name="thm" value="${k}" ${(settings.theme || 'platinum') === k ? 'checked' : ''}> ${n}</label>`).join('')}</div>
         <div class="row" style="flex-wrap:wrap"><span class="hint" style="width:70px">Vurgu:</span>${ACCENTS.map(([c, n]) => `<span data-acc="${c}" title="${n}" style="width:22px;height:18px;background:${c || '#000'};border:${(settings.accent || '') === c ? '3px solid var(--ink)' : '1px solid #000'};display:inline-block"></span>`).join('')}
         <input type="color" value="${esc(settings.accent || '#3355aa')}" id="acc"></div></div>
@@ -452,6 +458,7 @@
     $('#tips', win).addEventListener('change', async (e) => { settings = await api.setSettings({ tips: e.target.checked }); });
     $('#applock', win).addEventListener('change', async (e) => { e.target.checked = await toggleAppLock(e.target.checked); settings = await api.getSettings(); });
     $('#scl', win).addEventListener('change', async (e) => { settings = await api.setSettings({ uiScale: +e.target.value }); applySettings(); });
+    $('#rmo', win).addEventListener('change', async (e) => { settings = await api.setSettings({ reduceMotion: e.target.checked }); applySettings(); });
     $('#bal', win).addEventListener('change', async (e) => { settings = await api.setSettings({ balloons: e.target.checked }); applySettings(); });
     $$('[data-acc]', win).forEach((s) => s.addEventListener('click', () => { accent = s.dataset.acc; $$('[data-acc]', win).forEach((x) => (x.style.border = x === s ? '3px solid var(--ink)' : '1px solid #000')); save(); }));
     $('#acc', win).addEventListener('input', (e) => { accent = e.target.value; save(); });
@@ -1061,14 +1068,18 @@
     await openManager();
     const demoMode = !!new URLSearchParams(location.search).get('demo');
     if (!api.mock && !demoMode) {
-      await vboxImport(true); // bilgisayarda VirtualBox VM'leri varsa bir kez öner
-      if (!vms.length) openWizard(); // ilk açılış: doğrudan sihirbaz
-      else showTip();
+      // Q141: VirtualBox taraması açılışı bekletmez; masaüstü hemen kullanılabilir
+      setTimeout(async () => {
+        try { await vboxImport(true); } catch { /* yoksay */ } // bilgisayarda VirtualBox VM'leri varsa bir kez öner
+        if (!vms.length) openWizard(); // ilk açılış: doğrudan sihirbaz
+        else showTip();
+      }, 300);
     }
     if (api.onOpenFile) api.onOpenFile((f) => (/\.rvplugin$/i.test(f) ? window.RVPlugins.installFile(f) : importVMFile(f))); // .retrovm / .ova / .rvplugin çift tıklama
     window.RVPlugins.initMain({ setPluginMenus });
     window.RVPlugins.applyContributions();
     if (api.onStats) api.onStats(recordStats);
+    if (api.onHostChanged) api.onHostChanged((x) => { Object.assign(host, x); renderGrids(); }); // hızlandırma denetimi arka planda bitti
     if (api.onNotice) api.onNotice((n) => dialog({ icon: 'vm', title: n.title, text: n.text }));
     if (api.onUpdate) api.onUpdate(async (kind, p) => {
       if (kind === 'available' && p.portable) {
@@ -1093,7 +1104,7 @@
       $$('.vm-icon').forEach(() => {}); renderGrids();
     });
     if (!api.mock && settings.sounds !== false) RVSound.play('startup');
-    window.__rv = { installSample, openOStore: (k) => window.RVOStore.open(k), setIconSize, showTip, lockScreen, toggleAppLock, growDiskDialog, chooseFirstTheme, batchMenu, selectedList, get multi() { return multi; }, set multi(v) { multi = v; renderGrids(); }, createShortcut, openStore: () => window.RVPlugins.openStore(), openHelp: (id) => window.RVHelp.open(id), openActivityMonitor, vboxImport, exportVM, importVMFile, openWizard, openSettings, openInfo, openManager, openSnapshots, openDesktopPrefs, showAccelHelp, trashVM, get vms() { return vms; }, select(id) { selectedId = id; renderGrids(); } };
+    window.__rv = { startVM, installSample, openOStore: (k) => window.RVOStore.open(k), setIconSize, showTip, lockScreen, toggleAppLock, growDiskDialog, chooseFirstTheme, batchMenu, selectedList, get multi() { return multi; }, set multi(v) { multi = v; renderGrids(); }, createShortcut, openStore: () => window.RVPlugins.openStore(), openHelp: (id) => window.RVHelp.open(id), openActivityMonitor, vboxImport, exportVM, importVMFile, openWizard, openSettings, openInfo, openManager, openSnapshots, openDesktopPrefs, showAccelHelp, trashVM, get vms() { return vms; }, select(id) { selectedId = id; renderGrids(); } };
     demo();
   }
   function demo() {

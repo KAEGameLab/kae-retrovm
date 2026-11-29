@@ -814,3 +814,21 @@ Disque recommandé :
 Site officiel
 ✓ Vérifié avec la somme {a} officielle. Que faire maintenant ?
 Échec de la vérification : le fichier est arrivé endommagé (somme non conforme). Veuillez le télécharger à nouveau.
+Le périphérique audio n’a pas pu être ouvert ; la machine a démarré sans son.
+Vérification…
+Réduire les animations (effets de fenêtre)
+« {a} » ne peut pas démarrer
+Avertissements pour « {a} »
+Ouvrir les réglages
+Corriger et démarrer
+· peut être corrigé
+Fichier noyau introuvable :\n{a}
+Fichier initrd introuvable :\n{a}
+Fichier ISO introuvable :\n{a}
+Image de disquette introuvable :\n{a}
+Le démarrage sur disquette est choisi mais il n’y a pas d’image de disquette.
+Rien à démarrer : ajoutez un disque, une ISO, une disquette ou un noyau.
+Micrologiciel UEFI introuvable ; le BIOS sera essayé.
+Dossier partagé introuvable (ignoré) :\n{a}
+Le port hôte {a} est utilisé ; cette redirection ne fonctionnera pas.
+Avec les machines virtuelles en marche, {a} Mo de mémoire seront nécessaires ; cet ordinateur en a {b} Mo. L’ordinateur peut ralentir.

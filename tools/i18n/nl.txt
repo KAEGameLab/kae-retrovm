@@ -814,3 +814,21 @@ Aanbevolen schijf:
 Officiële website
 ✓ Gecontroleerd met de officiële {a}-controlesom. Wat moet er nu gebeuren?
 Controle mislukt: het bestand is beschadigd aangekomen (controlesom klopt niet). Download het opnieuw.
+Het geluidsapparaat kon niet worden geopend; de machine is zonder geluid gestart.
+Controleren…
+Beweging verminderen (venstereffecten)
+‘{a}’ kan niet worden gestart
+Waarschuwingen voor ‘{a}’
+Instellingen openen
+Herstellen en starten
+· kan worden hersteld
+Kernelbestand niet gevonden:\n{a}
+initrd-bestand niet gevonden:\n{a}
+ISO-bestand niet gevonden:\n{a}
+Diskettebeeld niet gevonden:\n{a}
+Opstarten vanaf diskette is gekozen, maar er is geen diskettebeeld.
+Niets om op te starten: voeg een schijf, ISO, diskette of kernel toe.
+UEFI-firmware niet gevonden; BIOS wordt geprobeerd.
+Gedeelde map niet gevonden (wordt overgeslagen):\n{a}
+Hostpoort {a} is in gebruik; deze doorsturing werkt niet.
+Samen met de actieve virtuele machines is {a} MB geheugen nodig; deze computer heeft {b} MB. De computer kan trager worden.

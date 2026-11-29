@@ -146,3 +146,8 @@
 - **Q139:** İndirme sonrası resmî SHA256/SHA512 özetiyle doğrulama (18 sistemin 13'ünde liste var); eşleşmezse dosya silinir ve uyarılır.
 - **Q140:** Yarım kalan indirme (internet kopması ya da Vazgeç) .part olarak kalır; sonraki denemede Range ile kaldığı yerden sürer. Sunucu desteklemiyorsa baştan.
 - Linux Mint için yedek resmî yansılar; bir yansı yanıt vermezse sıradaki denenir.
+- **Q141:** Açılış hızı: ana pencere arka uçla aynı anda açılır (istekler arka uç hazır olunca yanıtlanır); Windows'ta ~3 sn süren donanım hızlandırma denetimi önbellekten gelir (QEMU dosyası değişince yenilenir) ve arka planda tazelenir; VirtualBox taraması masaüstünü bekletmez.
+- **Q142:** VM açılış animasyonu değişmedi.
+- **Q143:** Başlatma öncesi denetim: QEMU, disk, ROM, çekirdek, OpenCore, ISO, disket, UEFI, TPM, paylaşılan klasör, dolu port, bellek. Engelleyici (⛔) ve uyarı (⚠︎) ayrı; "Düzelt ve başlat" eksik ISO/disketi çıkarır, dolu portu boş bir portla değiştirir.
+- **Q144:** Pencere açılırken klasik yakınlaşan çerçeve efekti (son tıklanan noktadan); Tercihler → "Hareketi azalt" ya da sistem ayarı ile kapanır.
+- Kararlılık düzeltmesi: ses arka ucu açılamazsa (ör. Linux'ta PulseAudio yok) QEMU çıkıyordu; artık makine sessiz olarak yeniden başlatılır ve not gösterilir.

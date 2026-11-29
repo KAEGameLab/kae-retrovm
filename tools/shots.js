@@ -111,6 +111,20 @@ module.exports = async function shots(app, ctx) {
     await js(main, `document.querySelector('#ostore [data-kat=alternatif]').click(); setTimeout(() => document.querySelector('#ostore .os-item[data-id=haiku] [data-a=detail]').click(), 300); 0`);
     await sleep(1200); await shot(main, '81-ostore-ayrinti.png');
   }
+  if (plan.includes('onkontrol')) {
+    const net = require('net'); const busy = net.createServer(); await new Promise((r) => busy.listen(0, '127.0.0.1', r));
+    const w11 = store.list().find((v) => v.name === 'Windows 11');
+    store.update(w11.id, { iso: 'C:\\Users\\Ayse\\Downloads\\Win11_24H2_Turkish_x64.iso', net: { mode: 'nat', model: 'e1000e', forwards: [{ proto: 'tcp', host: String(busy.address().port), guest: '3389' }] } });
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); location.reload(); 0`); await sleep(2500);
+    await js(main, `__rv.startVM(__rv.vms.find(v => v.name === 'Windows 11')); 0`); await sleep(1200);
+    if (await js(main, `/hızlandırma/i.test((document.querySelector('.modal-backdrop h3')||{}).textContent||'')`)) { await js(main, `document.querySelector('.modal-backdrop .btn.default').click(); 0`); await sleep(1500); }
+    await shot(main, '82-on-kontrol.png');
+    await js(main, `document.querySelector('.modal-backdrop [data-v=fix]').click(); 0`); await sleep(1500);
+    console.log('DUZELTILDI', JSON.stringify((({ iso, net: n }) => ({ iso, port: n.forwards[0].host }))(store.get(w11.id))));
+    busy.close();
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); setTimeout(() => __rv.openManager(), 50); 0`); await sleep(110);
+    await shot(main, '83-yakinlasan-cerceve.png');
+  }
   if (plan.includes('search')) {
     await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.setIconSize('kucuk').then(() => __rv.openManager()).then(() => { const s = document.querySelector('.vm-search'); s.value = 'win'; s.dispatchEvent(new Event('input')); }); 0`);
     await sleep(1200); await shot(main, '57-arama-kucuk-simge.png');

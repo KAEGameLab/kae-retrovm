@@ -26,6 +26,29 @@
     });
   }
   /** Masaüstü içinde Platinum pencere */
+  // ---- Q144: klasik "yakınlaşan çerçeve" pencere açılış efekti ----
+  let lastPoint = null;
+  addEventListener('pointerdown', (e) => { lastPoint = { x: e.clientX, y: e.clientY, t: Date.now() }; }, true);
+  const reduceMotion = () => document.body.classList.contains('reduce-motion') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function zoomRects(to) {
+    if (reduceMotion() || !to.width) return Promise.resolve();
+    const p = lastPoint && Date.now() - lastPoint.t < 1500 ? lastPoint : { x: to.left + to.width / 2, y: to.top + to.height / 2 };
+    const from = { x: p.x - 8, y: p.y - 6, w: 16, h: 12 };
+    const N = 7; const els = [];
+    return new Promise((res) => {
+      let i = 0;
+      const step = () => {
+        i++;
+        const k = i / N; const e = 1 - Math.pow(1 - k, 2);
+        const r = document.createElement('div'); r.className = 'zoom-rect';
+        Object.assign(r.style, { left: `${from.x + (to.left - from.x) * e}px`, top: `${from.y + (to.top - from.y) * e}px`, width: `${from.w + (to.width - from.w) * e}px`, height: `${from.h + (to.height - from.h) * e}px` });
+        document.body.appendChild(r); els.push(r);
+        if (els.length > 3) { const o = els.shift(); o.parentNode && o.parentNode.removeChild(o); }
+        if (i < N) setTimeout(step, 22); else setTimeout(() => { els.forEach((o) => o.parentNode && o.parentNode.removeChild(o)); res(); }, 22);
+      };
+      step();
+    });
+  }
   function makeWindow({ id, title, x, y, w, hgt, body, onClose, parent }) {
     const existing = id && document.getElementById(id);
     if (existing) { focusWin(existing); return existing; }
@@ -49,6 +72,7 @@
     });
     dragBy($('.titlebar', win), win);
     focusWin(win);
+    if (!reduceMotion()) { win.style.visibility = 'hidden'; zoomRects(win.getBoundingClientRect()).then(() => { win.style.visibility = ''; }); }
     window.RVSound && RVSound.play('open');
     return win;
   }
@@ -117,6 +141,7 @@
     if (window.RVSound) RVSound.setEnabled(s.sounds !== false);
     if (window.retrovm && window.retrovm.setZoom) window.retrovm.setZoom(s.uiScale || 1);
     b.classList.toggle('balloons-on', !!s.balloons);
+    b.classList.toggle('reduce-motion', !!s.reduceMotion);
     b.classList.toggle('kbd-focus', true);
     if (window.RVI18N && (s.lang || 'auto') !== applyTheme._lang) { applyTheme._lang = s.lang || 'auto'; RVI18N.setLang(s.lang || 'auto', applyTheme.locale); }
     if (window.RVI18N && RVI18N.isHebrew(s.lang)) freePalestine('dil');

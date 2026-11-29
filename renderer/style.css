@@ -534,3 +534,14 @@ body.vmwin.pip:hover #pipBar { opacity: 1; }
 .os-detail-box .os-box { transform: scale(1.6); transform-origin: top left; margin: 14px 80px 90px 6px; }
 .os-detail-info { flex: 1; min-width: 0; }
 .os-detail-info h2 { margin: 0 0 6px; }
+
+/* ---------- Başlatma öncesi denetim (Q143) ---------- */
+.pf-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; max-height: 260px; overflow: auto; }
+.pf-item { display: flex; gap: 8px; align-items: flex-start; padding: 5px 7px; border: 1px solid var(--plat-dark); background: rgba(255,255,255,.5); font-family: var(--font-small); font-size: 11px; }
+.pf-item.hata { border-color: #a00; background: #ffecec; }
+.pf-ic { flex: none; width: 16px; text-align: center; }
+.pf-tx { word-break: break-word; }
+
+/* ---------- Yakınlaşan çerçeve efekti (Q144) ---------- */
+.zoom-rect { position: fixed; z-index: 4000; border: 1px dotted #000; outline: 1px dotted #fff; outline-offset: -2px; pointer-events: none; }
+body.reduce-motion .zoom-rect { display: none; }

@@ -814,3 +814,21 @@ Kaldığı yerden devam ediyor…
 Resmî site
 ✓ Resmî {a} özetiyle doğrulandı. Ne yapılsın?
 Doğrulama başarısız: dosya bozuk indi (özet eşleşmedi). Lütfen yeniden indirin.
+Ses aygıtı açılamadı; makine sessiz başlatıldı.
+Denetleniyor…
+Hareketi azalt (pencere efektleri)
+“{a}” başlatılamıyor
+“{a}” için uyarılar
+Ayarları aç
+Düzelt ve başlat
+· düzeltilebilir
+Çekirdek dosyası bulunamadı:\n{a}
+initrd dosyası bulunamadı:\n{a}
+ISO dosyası bulunamadı:\n{a}
+Disket görüntüsü bulunamadı:\n{a}
+Disketten önyükleme seçili ama disket görüntüsü yok.
+Önyüklenecek bir şey yok: disk, ISO, disket veya çekirdek ekleyin.
+UEFI ürün yazılımı bulunamadı; BIOS ile denenecek.
+Paylaşılan klasör bulunamadı (atlanacak):\n{a}
+Ana makine portu {a} kullanımda; bu yönlendirme çalışmaz.
+Çalışan sanal makinelerle birlikte {a} MB bellek gerekecek; bu bilgisayarda {b} MB var. Bilgisayar yavaşlayabilir.

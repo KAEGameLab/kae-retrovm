@@ -814,3 +814,21 @@ Recommended disk:
 Official site
 ✓ Verified with the official {a} checksum. What should happen now?
 Verification failed: the file arrived damaged (checksum mismatch). Please download it again.
+The sound device could not be opened; the machine was started without sound.
+Checking…
+Reduce motion (window effects)
+“{a}” cannot be started
+Warnings for “{a}”
+Open settings
+Fix and start
+· can be fixed
+Kernel file not found:\n{a}
+initrd file not found:\n{a}
+ISO file not found:\n{a}
+Floppy image not found:\n{a}
+Boot from floppy is selected but there is no floppy image.
+Nothing to boot: add a disk, ISO, floppy or kernel.
+UEFI firmware not found; BIOS will be tried.
+Shared folder not found (will be skipped):\n{a}
+Host port {a} is in use; this forwarding will not work.
+Together with the running virtual machines, {a} MB of memory will be needed; this computer has {b} MB. The computer may slow down.

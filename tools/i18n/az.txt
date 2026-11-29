@@ -814,3 +814,21 @@ Tövsiyə olunan disk:
 Rəsmi sayt
 ✓ Rəsmi {a} cəmi ilə yoxlanıldı. İndi nə edilsin?
 Yoxlama alınmadı: fayl zədəli gəldi (cəm uyğun gəlmir). Yenidən yükləyin.
+Səs cihazı açıla bilmədi; maşın səssiz başladıldı.
+Yoxlanılır…
+Hərəkəti azalt (pəncərə effektləri)
+“{a}” başladıla bilmir
+“{a}” üçün xəbərdarlıqlar
+Parametrləri aç
+Düzəlt və başlat
+· düzəldilə bilər
+Nüvə faylı tapılmadı:\n{a}
+initrd faylı tapılmadı:\n{a}
+ISO faylı tapılmadı:\n{a}
+Disket təsviri tapılmadı:\n{a}
+Disketdən yükləmə seçilib, amma disket təsviri yoxdur.
+Yüklənəcək heç nə yoxdur: disk, ISO, disket və ya nüvə əlavə edin.
+UEFI mikroproqramı tapılmadı; BIOS sınanacaq.
+Paylaşılan qovluq tapılmadı (ötürüləcək):\n{a}
+Host portu {a} istifadədədir; bu yönləndirmə işləməyəcək.
+İşləyən virtual maşınlarla birlikdə {a} MB yaddaş lazım olacaq; bu kompüterdə {b} MB var. Kompüter yavaşlaya bilər.

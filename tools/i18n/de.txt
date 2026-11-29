@@ -814,3 +814,21 @@ Empfohlene Festplatte:
 Offizielle Website
 ✓ Mit der offiziellen {a}-Prüfsumme bestätigt. Was soll jetzt geschehen?
 Überprüfung fehlgeschlagen: Die Datei ist beschädigt angekommen (Prüfsumme stimmt nicht). Bitte erneut herunterladen.
+Das Audiogerät konnte nicht geöffnet werden; die Maschine wurde ohne Ton gestartet.
+Wird geprüft…
+Bewegung reduzieren (Fenstereffekte)
+„{a}“ kann nicht gestartet werden
+Warnungen für „{a}“
+Einstellungen öffnen
+Beheben und starten
+· behebbar
+Kernel-Datei nicht gefunden:\n{a}
+initrd-Datei nicht gefunden:\n{a}
+ISO-Datei nicht gefunden:\n{a}
+Diskettenabbild nicht gefunden:\n{a}
+Start von Diskette ist gewählt, aber es gibt kein Diskettenabbild.
+Nichts zum Starten: Fügen Sie eine Festplatte, ISO, Diskette oder einen Kernel hinzu.
+UEFI-Firmware nicht gefunden; BIOS wird versucht.
+Freigegebener Ordner nicht gefunden (wird übersprungen):\n{a}
+Host-Port {a} ist belegt; diese Weiterleitung funktioniert nicht.
+Zusammen mit den laufenden virtuellen Maschinen werden {a} MB Speicher benötigt; dieser Computer hat {b} MB. Der Computer kann langsamer werden.

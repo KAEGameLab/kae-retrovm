@@ -814,3 +814,21 @@ Disco consigliato:
 Sito ufficiale
 ✓ Verificato con il checksum {a} ufficiale. Cosa fare ora?
 Verifica non riuscita: il file è arrivato danneggiato (checksum diverso). Scaricalo di nuovo.
+Impossibile aprire il dispositivo audio; la macchina è stata avviata senza audio.
+Verifica…
+Riduci movimento (effetti finestra)
+Impossibile avviare “{a}”
+Avvisi per “{a}”
+Apri impostazioni
+Correggi e avvia
+· correggibile
+File del kernel non trovato:\n{a}
+File initrd non trovato:\n{a}
+File ISO non trovato:\n{a}
+Immagine floppy non trovata:\n{a}
+È selezionato l’avvio da floppy ma non c’è un’immagine floppy.
+Niente da avviare: aggiungi un disco, una ISO, un floppy o un kernel.
+Firmware UEFI non trovato; verrà provato il BIOS.
+Cartella condivisa non trovata (verrà saltata):\n{a}
+La porta host {a} è in uso; questo inoltro non funzionerà.
+Insieme alle macchine virtuali in esecuzione serviranno {a} MB di memoria; questo computer ne ha {b} MB. Il computer potrebbe rallentare.

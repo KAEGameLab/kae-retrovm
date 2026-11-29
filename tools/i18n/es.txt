@@ -814,3 +814,21 @@ Disco recomendado:
 Sitio oficial
 ✓ Verificado con la suma {a} oficial. ¿Qué hacemos ahora?
 Falló la verificación: el archivo llegó dañado (la suma no coincide). Descárguelo de nuevo.
+No se pudo abrir el dispositivo de sonido; la máquina se inició sin sonido.
+Comprobando…
+Reducir movimiento (efectos de ventana)
+No se puede iniciar «{a}»
+Advertencias para «{a}»
+Abrir ajustes
+Corregir e iniciar
+· se puede corregir
+No se encontró el archivo del núcleo:\n{a}
+No se encontró el archivo initrd:\n{a}
+No se encontró el archivo ISO:\n{a}
+No se encontró la imagen de disquete:\n{a}
+Está elegido arrancar desde disquete pero no hay imagen de disquete.
+No hay nada que arrancar: añada un disco, una ISO, un disquete o un núcleo.
+No se encontró el firmware UEFI; se probará con BIOS.
+No se encontró la carpeta compartida (se omitirá):\n{a}
+El puerto del anfitrión {a} está en uso; esta redirección no funcionará.
+Junto con las máquinas virtuales en ejecución se necesitarán {a} MB de memoria; este equipo tiene {b} MB. El equipo puede ir más lento.
