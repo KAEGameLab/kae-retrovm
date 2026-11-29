@@ -176,6 +176,7 @@ class QemuRunner extends EventEmitter {
       dropSecret();
       qmp.on('event', (ev) => {
         if (ev.event === 'STOP') this._set(vm.id, 'paused');
+        if (ev.event === 'RESET') this.emit('reset', { id: vm.id, guest: !!(ev.data && ev.data.guest) });
         if (ev.event === 'RESUME') this._set(vm.id, 'running');
       });
     } catch (e) {

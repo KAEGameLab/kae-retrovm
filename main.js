@@ -40,6 +40,8 @@ let env = null; let store = null; let runner = null; let settings = null; let pl
 const settingsFile = () => path.join(app.getPath('userData'), 'ayarlar.json');
 const DEFAULT_SETTINGS = { lang: 'auto', desktop: { kind: 'pattern', color: '#5f6b9c', pattern: 'dots', image: '' }, sounds: true, font: 'pixel', groups: [], view: 'icons' };
 function loadSettings() { try { return { ...DEFAULT_SETTINGS, ...JSON.parse(fs.readFileSync(settingsFile(), 'utf8')) }; } catch { return { ...DEFAULT_SETTINGS }; } }
+/** Seçilen uygulama simgesi (Q148) varsa onu, yoksa varsayılanı döndürür */
+function currentIconPath() { try { const p = path.join(app.getPath('userData'), 'uygulama-simgesi.png'); if (fs.existsSync(p)) return p; } catch { /* yoksay */ } return path.join(__dirname, 'build', 'icon.png'); }
 function saveSettings(s) { settings = { ...settings, ...s }; fs.writeFileSync(settingsFile(), JSON.stringify(settings, null, 2)); return settings; }
 
 // ---- Hata günlüğü: hiçbir şey otomatik gönderilmez ----
@@ -79,6 +81,7 @@ async function initBackend() {
   env.store = store;
   runner = new QemuRunner(env);
   runner.on('state', (s) => broadcast('vm:state', s));
+  runner.on('reset', (s) => broadcast('vm:reset', s));
   // Eklentiler
   plugins = new PluginManager(app.getPath('userData'));
   if (!settings) settings = loadSettings();
@@ -130,7 +133,7 @@ function createMainWindow() {
     width: 1280, height: 820, minWidth: 800, minHeight: 560,
     frame: false, // Windows çerçevesi yerine kendi Platinum başlık çubuğumuz
     backgroundColor: '#5f6b9c', title: 'RetroVM',
-    icon: path.join(__dirname, 'build', 'icon.png'),
+    icon: currentIconPath(),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false, backgroundThrottling: false },
   });
   mainWin.loadFile(path.join(__dirname, 'renderer', 'index.html'), { query: DEV_SHOTS ? { demo: process.env.RETROVM_DEMO || 'shots' } : {} });
@@ -162,7 +165,7 @@ function requestQuit() {
 function setupTray() {
   if (DEV_SHOTS && !process.env.RETROVM_TRAY) return;
   tray = new RetroTray({
-    iconPath: path.join(__dirname, 'build', 'icon.png'),
+    iconPath: currentIconPath(),
     getLang: () => resolveLang(settings.lang, app.getLocale()),
     listVMs: () => (unlocked ? store.list().map(withState) : []),
     show: showMain, openVM: (id) => openVmWindow(id),
@@ -198,7 +201,7 @@ function openVmWindow(id) {
   const vm = store.get(id);
   const w = new BrowserWindow({
     width: 900, height: 700, minWidth: 420, minHeight: 320, frame: false, backgroundColor: '#dddddd',
-    title: `${vm ? vm.name : 'VM'} — RetroVM`,
+    title: `${vm ? vm.name : 'VM'} — RetroVM`, icon: currentIconPath(),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false },
   });
   w.loadFile(path.join(__dirname, 'renderer', 'vm.html'), { query: { id } });
@@ -259,6 +262,22 @@ handle('vm:command', (e, id) => {
 handle('vm:open', (e, id) => { openVmWindow(id); return true; });
 handle('vm:start', async (e, id, password) => runner.start(store.get(id), { password }));
 // Q143: başlatma öncesi denetim ve tek tıkla düzeltme
+// VM penceresinden ana pencerede Ayarlar'ı aç (Q147)
+handle('app:openSettings', (e, id) => { if (mainWin && !mainWin.isDestroyed()) { mainWin.show(); mainWin.focus(); mainWin.webContents.send('app:openSettings', id); } return true; });
+// Uygulama simgesi (Q148): arayüzden gelen PNG tüm pencerelere ve tepsiye uygulanır, sonraki açılış için saklanır
+function appIconPath() { return path.join(app.getPath('userData'), 'uygulama-simgesi.png'); }
+function applyAppIcon(img) {
+  if (!img || img.isEmpty()) return;
+  for (const w of BrowserWindow.getAllWindows()) if (!w.isDestroyed()) { try { w.setIcon(img); } catch { /* yoksay */ } }
+  if (tray && tray.tray) { try { tray.tray.setImage(img.resize({ width: 16, height: 16 })); } catch { /* yoksay */ } }
+}
+handle('app:setIcon', (e, variant, dataUrl) => {
+  if (!['klasik', 'karanlik', 'fosfor', 'amber'].includes(variant)) throw new Error('Bilinmeyen simge');
+  if (variant === 'klasik') { try { fs.rmSync(appIconPath(), { force: true }); } catch { /* yoksay */ } applyAppIcon(nativeImage.createFromPath(path.join(__dirname, 'build', 'icon.png'))); saveSettings({ appIcon: 'klasik' }); return true; }
+  const img = nativeImage.createFromDataURL(String(dataUrl || ''));
+  if (img.isEmpty()) throw new Error('Simge okunamadı');
+  fs.writeFileSync(appIconPath(), img.toPNG()); applyAppIcon(img); saveSettings({ appIcon: variant }); return true;
+});
 handle('vm:preflight', (e, id) => { const vm = store.get(id); if (!vm) throw new Error('Sanal makine bulunamadı'); return preflight(vm, { env, store, runner }); });
 handle('vm:fix', (e, id, fixes) => {
   let vm = store.get(id); if (!vm) throw new Error('Sanal makine bulunamadı');

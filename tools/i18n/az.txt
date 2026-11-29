@@ -832,3 +832,50 @@ UEFI mikroproqramı tapılmadı; BIOS sınanacaq.
 Paylaşılan qovluq tapılmadı (ötürüləcək):\n{a}
 Host portu {a} istifadədədir; bu yönləndirmə işləməyəcək.
 İşləyən virtual maşınlarla birlikdə {a} MB yaddaş lazım olacaq; bu kompüterdə {b} MB var. Kompüter yavaşlaya bilər.
+Quraşdırma bitdi?
+Tətbiq nişanı:
+Qaranlıq
+Fosfor
+Kəhrəba
+CD/ISO…
+Naməlum nişan
+Nişan oxuna bilmədi
+Diski çıxar
+Taxılı qalsın
+Maşın yenidən başlayır və quraşdırma diski hələ taxılıdır. Quraşdırma bitibsə diski çıxarın; əks halda maşın quraşdırmanı yenidən başlada bilər.
+Siçanı buraxmaq üçün Sağ Ctrl düyməsini basın.
+Quraşdırma “Bu kompüter Windows 11-i işlədə bilmir” deyirsə: Shift+F10 ilə əmr sətrini açıb “reg add HKLM\\SYSTEM\\Setup\\LabConfig /v BypassTPMCheck /t REG_DWORD /d 1” yazın, sonra geri qayıdın.
+Onlayn hesab olmadan quraşdırmaq üçün şəbəkə ekranında Shift+F10 açıb “OOBE\\BYPASSNRO” yazın.
+Quraşdırma bitəndə CD/ISO → Qonaq əlavələrini taxın ilə mübadilə buferini və avtomatik çözünürlüyü açın.
+“Məhsul açarım yoxdur” ilə açarsız davam edə bilərsiniz.
+Bölmə ekranında “Sürücü seçimləri (təkmil)” ilə yeni bölmə yaradın.
+Quraşdırmadan sonra Qonaq əlavələri şəbəkə və ekran sürücülərini qurur.
+Quraşdırmanın mavi ekran hissəsində Enter ilə davam edin və diski NTFS kimi formatlayın.
+Səs üçün Sound Blaster / AC97 sürücüsü Windows XP ilə gəlir.
+Quraşdırma diskdən başlamırsa, əvvəlcə yükləmə disketini taxın və “Disketdən yüklə”ni açın.
+FDISK ilə diski bölün, yenidən başladın, sonra FORMAT C: yazın.
+Masaüstü açılanda “Install Ubuntu” nişanına iki dəfə klikləyin.
+“Diski sil və Ubuntu-nu qur” yalnız virtual diski silir; kompüterinizə toxunmur.
+Masaüstündəki “Install Linux Mint” nişanına iki dəfə klikləyin.
+“Diski sil və Linux Mint-i qur” yalnız virtual diski silir.
+Menyudan “Graphical install”u seçin; şəbəkə NAT ilə avtomatik hazırdır.
+Proqram seçimində bir masaüstü (məs. GNOME, Xfce) işarələyin.
+Açılanda “Install to Hard Drive”a klikləyin.
+“Avtomatik” bölmə yalnız virtual diskdən istifadə edir.
+Şəbəkə quraşdırmasıdır: paketlər internetdən enir, NAT bağlantısı kifayətdir.
+Konsolda “archinstall” yazıb bələdçili quraşdırmanı başladın.
+“root” ilə daxil olub “setup-alpine” yazın; diskə qurmaq üçün sonda “sys” seçin.
+Menyudan “Install”u seçin; disk üçün “Auto (ZFS)” və ya “Auto (UFS)” uyğundur.
+“I” (install) yazın və sualları Enter ilə standart dəyərlərlə keçin.
+“Install NetBSD to hard disk” seçimindən istifadə edin.
+Quraşdırmanın ilk hissəsi mətn ekranıdır; Enter ilə irəliləyin, sonra maşın özü yenidən başlayır.
+“Run Installer”ı seçin; diski əvvəlcə DriveSetup ilə “Initialize → Be File System” edin.
+Quraşdırma lazım deyil: sistem birbaşa CD-dən işləyir.
+Quraşdırma proqramı dili və diski soruşur; diski formatlamasına icazə verin.
+Sistem yaddaşda işləyir; daimi olması üçün masaüstündəki “Install” ilə diskə qurun.
+Masaüstündəki “Install antiX” ilə diskə qura bilərsiniz.
+Sistem yaddaşda işləyir; quraşdırmaq üçün menyudan “SliTaz Panel → Install” istifadə edin.
+Quraşdırma virtual diskdən istifadə edir; kompüterinizdəki disklərə toxunmur.
+Quraşdırmadan sonra Qonaq əlavələri mübadilə buferini və paylaşılan qovluqları açır.
+Şəbəkə NAT ilə avtomatik hazırdır.
+OpenCore menyusundan quraşdırma sürücüsünü seçin.

@@ -430,6 +430,7 @@
         <div class="row"><label style="width:110px">Dil:</label><select class="field" id="lng" style="width:220px"><option value="auto">Otomatik (sistem dili)</option>${L.map(([c, n]) => `<option value="${c}" data-notr>${n}</option>`).join('')}</select></div>
         <div class="row"><label style="width:110px">Yazı boyutu:</label><select class="field" id="scl" style="width:120px">${[[1, '%100'], [1.25, '%125'], [1.5, '%150']].map(([v, n]) => `<option value="${v}" ${(settings.uiScale || 1) == v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
         <div class="row"><label style="width:auto"><input type="checkbox" id="bal" ${settings.balloons ? 'checked' : ''}> Balon ipuçlarını göster</label></div>
+        <div class="row" style="align-items:center"><label style="width:auto;white-space:nowrap">Uygulama simgesi:</label><span class="appicon-pick">${[['klasik', 'Klasik'], ['karanlik', 'Karanlık'], ['fosfor', 'Fosfor'], ['amber', 'Amber']].map(([k, n]) => `<label class="appicon-opt ${(settings.appIcon || 'klasik') === k ? 'on' : ''}" title="${n}"><input type="radio" name="appicon" value="${k}" ${(settings.appIcon || 'klasik') === k ? 'checked' : ''}>${I.appIconSvg(k).replace('<svg ', '<svg width="28" height="28" ')}<span>${n}</span></label>`).join('')}</span></div>
         <div class="row"><label style="width:auto"><input type="checkbox" id="rmo" ${settings.reduceMotion ? 'checked' : ''}> Hareketi azalt (pencere efektleri)</label></div></div>
       <div class="group"><span class="legend">Tema</span><div class="row" style="flex-wrap:wrap">${THEME_NAMES.map(([k, n]) => `<label class="choice"><input type="radio" name="thm" value="${k}" ${(settings.theme || 'platinum') === k ? 'checked' : ''}> ${n}</label>`).join('')}</div>
         <div class="row" style="flex-wrap:wrap"><span class="hint" style="width:70px">Vurgu:</span>${ACCENTS.map(([c, n]) => `<span data-acc="${c}" title="${n}" style="width:22px;height:18px;background:${c || '#000'};border:${(settings.accent || '') === c ? '3px solid var(--ink)' : '1px solid #000'};display:inline-block"></span>`).join('')}
@@ -458,6 +459,18 @@
     $('#tips', win).addEventListener('change', async (e) => { settings = await api.setSettings({ tips: e.target.checked }); });
     $('#applock', win).addEventListener('change', async (e) => { e.target.checked = await toggleAppLock(e.target.checked); settings = await api.getSettings(); });
     $('#scl', win).addEventListener('change', async (e) => { settings = await api.setSettings({ uiScale: +e.target.value }); applySettings(); });
+    $$('input[name=appicon]', win).forEach((r) => r.addEventListener('change', async () => {
+      $$('.appicon-opt', win).forEach((x) => x.classList.toggle('on', x.contains(r)));
+      let png = null;
+      if (r.value !== 'klasik') {
+        const svg = I.appIconSvg(r.value).replace('<svg ', '<svg width="256" height="256" ');
+        const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+        const img = new Image(); await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = url; });
+        const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(img, 0, 0, 256, 256); URL.revokeObjectURL(url);
+        png = c.toDataURL('image/png');
+      }
+      try { await api.setAppIcon(r.value, png); settings = await api.getSettings(); } catch (e) { dialog({ icon: 'stop', title: 'Kaydedilemedi', text: e.message }); }
+    }));
     $('#rmo', win).addEventListener('change', async (e) => { settings = await api.setSettings({ reduceMotion: e.target.checked }); applySettings(); });
     $('#bal', win).addEventListener('change', async (e) => { settings = await api.setSettings({ balloons: e.target.checked }); applySettings(); });
     $$('[data-acc]', win).forEach((s) => s.addEventListener('click', () => { accent = s.dataset.acc; $$('[data-acc]', win).forEach((x) => (x.style.border = x === s ? '3px solid var(--ink)' : '1px solid #000')); save(); }));
@@ -1079,6 +1092,7 @@
     window.RVPlugins.initMain({ setPluginMenus });
     window.RVPlugins.applyContributions();
     if (api.onStats) api.onStats(recordStats);
+    if (api.onOpenSettings) api.onOpenSettings((id) => { const v = vms.find((x) => x.id === id); if (v) openSettings(v); });
     if (api.onHostChanged) api.onHostChanged((x) => { Object.assign(host, x); renderGrids(); }); // hızlandırma denetimi arka planda bitti
     if (api.onNotice) api.onNotice((n) => dialog({ icon: 'vm', title: n.title, text: n.text }));
     if (api.onUpdate) api.onUpdate(async (kind, p) => {

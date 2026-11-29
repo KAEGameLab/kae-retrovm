@@ -151,3 +151,7 @@
 - **Q143:** Başlatma öncesi denetim: QEMU, disk, ROM, çekirdek, OpenCore, ISO, disket, UEFI, TPM, paylaşılan klasör, dolu port, bellek. Engelleyici (⛔) ve uyarı (⚠︎) ayrı; "Düzelt ve başlat" eksik ISO/disketi çıkarır, dolu portu boş bir portla değiştirir.
 - **Q144:** Pencere açılırken klasik yakınlaşan çerçeve efekti (son tıklanan noktadan); Tercihler → "Hareketi azalt" ya da sistem ayarı ile kapanır.
 - Kararlılık düzeltmesi: ses arka ucu açılamazsa (ör. Linux'ta PulseAudio yok) QEMU çıkıyordu; artık makine sessiz olarak yeniden başlatılır ve not gösterilir.
+- **Q145:** Kurulum ipuçları VM penceresinde: kurulum ISO'su takılıyken araç çubuğunun altında sarı şerit; seçilen sisteme göre (22 profil + aile varsayılanları) kısa adımlar, "Sonraki ipucu" ve × ile kapatma (kapatınca o makinede bir daha görünmez).
+- **Q146:** Kurulum diski sorusu: misafir yeniden başlarken (QMP RESET) kurulum ISO'su hâlâ takılı ve sanal diske kurulum yapılmışsa (>150 MB) "Kurulum bitti mi?" diye sorulur: "Diski çıkar" / "Takılı kalsın". Cevap o ISO için hatırlanır.
+- **Q147:** VM penceresinde araç çubuğu ve durum çubuğunda sağ tık hızlı menü: anlık görüntü, ekran görüntüsü, CD/ISO, küçük pencere, tam ekran, Ayarlar (ana pencerede açılır).
+- **Q148:** Uygulama simgesi Tercihler'den: Klasik, Karanlık, Fosfor, Amber. Seçilen simge tüm pencerelere ve tepsiye hemen uygulanır, sonraki açılışlarda da kullanılır.

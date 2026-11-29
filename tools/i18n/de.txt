@@ -832,3 +832,50 @@ UEFI-Firmware nicht gefunden; BIOS wird versucht.
 Freigegebener Ordner nicht gefunden (wird übersprungen):\n{a}
 Host-Port {a} ist belegt; diese Weiterleitung funktioniert nicht.
 Zusammen mit den laufenden virtuellen Maschinen werden {a} MB Speicher benötigt; dieser Computer hat {b} MB. Der Computer kann langsamer werden.
+Ist die Installation abgeschlossen?
+App-Symbol:
+Dunkel
+Phosphor
+Bernstein
+CD/ISO…
+Unbekanntes Symbol
+Das Symbol konnte nicht gelesen werden
+Medium auswerfen
+Eingelegt lassen
+Die Maschine startet neu und das Installationsmedium ist noch eingelegt. Ist die Installation fertig, werfen Sie es aus; sonst startet die Maschine womöglich die Installation erneut.
+Drücken Sie die rechte Strg-Taste, um die Maus freizugeben.
+Meldet das Setup „Auf diesem PC kann Windows 11 nicht ausgeführt werden“: Mit Umschalt+F10 die Eingabeaufforderung öffnen, “reg add HKLM\\SYSTEM\\Setup\\LabConfig /v BypassTPMCheck /t REG_DWORD /d 1” eingeben und zurückgehen.
+Um ohne Online-Konto zu installieren, drücken Sie im Netzwerkbildschirm Umschalt+F10 und geben “OOBE\\BYPASSNRO” ein.
+Nach der Installation aktivieren Sie über CD/ISO → Gasterweiterungen einlegen die Zwischenablage und die automatische Auflösung.
+Mit „Ich habe keinen Product Key“ können Sie ohne Schlüssel fortfahren.
+Erstellen Sie im Partitionierungsbildschirm über „Laufwerkoptionen (erweitert)“ eine neue Partition.
+Nach der Installation richten die Gasterweiterungen Netzwerk- und Grafiktreiber ein.
+Drücken Sie im blauen Teil des Setups Enter und formatieren Sie die Festplatte mit NTFS.
+Der Sound-Blaster-/AC97-Treiber ist in Windows XP enthalten.
+Startet das Setup nicht vom Medium, legen Sie zuerst die Startdiskette ein und aktivieren „Von Diskette starten“.
+Partitionieren Sie die Festplatte mit FDISK, starten Sie neu und geben Sie FORMAT C: ein.
+Doppelklicken Sie auf dem Desktop auf „Install Ubuntu“.
+„Festplatte löschen und Ubuntu installieren“ löscht nur die virtuelle Festplatte; Ihr Computer bleibt unberührt.
+Doppelklicken Sie auf dem Desktop auf „Install Linux Mint“.
+„Festplatte löschen und Linux Mint installieren“ löscht nur die virtuelle Festplatte.
+Wählen Sie im Menü „Graphical install“; das Netzwerk ist über NAT automatisch bereit.
+Wählen Sie bei der Softwareauswahl einen Desktop (z. B. GNOME, Xfce).
+Klicken Sie nach dem Start auf „Install to Hard Drive“.
+Die „automatische“ Partitionierung verwendet nur die virtuelle Festplatte.
+Dies ist eine Netzinstallation: Pakete werden aus dem Internet geladen; die NAT-Verbindung reicht aus.
+Geben Sie in der Konsole „archinstall“ ein, um die geführte Installation zu starten.
+Melden Sie sich als „root“ an und geben Sie „setup-alpine“ ein; wählen Sie am Ende „sys“, um auf die Festplatte zu installieren.
+Wählen Sie im Menü „Install“; für die Festplatte passt „Auto (ZFS)“ oder „Auto (UFS)“.
+Geben Sie „I“ (install) ein und übernehmen Sie die Vorgaben mit Enter.
+Verwenden Sie die Option „Install NetBSD to hard disk“.
+Der erste Teil des Setups ist ein Textbildschirm; fahren Sie mit Enter fort, danach startet die Maschine von selbst neu.
+Wählen Sie „Run Installer“; bereiten Sie die Festplatte zuerst in DriveSetup mit „Initialize → Be File System“ vor.
+Keine Installation nötig: Das System läuft direkt von der CD.
+Das Installationsprogramm fragt nach Sprache und Festplatte; lassen Sie es die Festplatte formatieren.
+Das System läuft im Arbeitsspeicher; für dauerhafte Änderungen installieren Sie es über „Install“ auf dem Desktop.
+Über „Install antiX“ auf dem Desktop können Sie es installieren.
+Das System läuft im Arbeitsspeicher; zur Installation nutzen Sie „SliTaz Panel → Install“ im Menü.
+Die Installation verwendet die virtuelle Festplatte; die Laufwerke Ihres Computers bleiben unberührt.
+Nach der Installation aktivieren die Gasterweiterungen Zwischenablage und freigegebene Ordner.
+Das Netzwerk ist über NAT automatisch bereit.
+Wählen Sie im OpenCore-Menü das Installationslaufwerk.

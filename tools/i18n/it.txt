@@ -832,3 +832,50 @@ Firmware UEFI non trovato; verrà provato il BIOS.
 Cartella condivisa non trovata (verrà saltata):\n{a}
 La porta host {a} è in uso; questo inoltro non funzionerà.
 Insieme alle macchine virtuali in esecuzione serviranno {a} MB di memoria; questo computer ne ha {b} MB. Il computer potrebbe rallentare.
+L’installazione è terminata?
+Icona dell’app:
+Scuro
+Fosfori
+Ambra
+CD/ISO…
+Icona sconosciuta
+Impossibile leggere l’icona
+Espelli il disco
+Lascialo inserito
+La macchina si sta riavviando e il disco di installazione è ancora inserito. Se l’installazione è finita, espellilo; altrimenti la macchina potrebbe riavviare l’installazione.
+Premi Ctrl destro per rilasciare il mouse.
+Se l’installazione dice “Questo PC non può eseguire Windows 11”: apri il prompt con Maiusc+F10, digita “reg add HKLM\\SYSTEM\\Setup\\LabConfig /v BypassTPMCheck /t REG_DWORD /d 1” e torna indietro.
+Per installare senza account online, premi Maiusc+F10 nella schermata di rete e digita “OOBE\\BYPASSNRO”.
+Al termine, usa CD/ISO → Inserisci aggiunte guest per attivare gli appunti e la risoluzione automatica.
+Puoi continuare senza chiave con “Non ho un codice Product Key”.
+Nella schermata delle partizioni usa “Opzioni unità (avanzate)” per creare una partizione.
+Dopo l’installazione, le aggiunte guest installano i driver di rete e video.
+Nella parte a schermo blu premi Invio per continuare e formatta il disco in NTFS.
+Il driver audio Sound Blaster / AC97 è incluso in Windows XP.
+Se non parte dal disco, inserisci prima il floppy di avvio e attiva “Avvia da floppy”.
+Partiziona il disco con FDISK, riavvia, poi digita FORMAT C:.
+Quando appare il desktop, fai doppio clic su “Install Ubuntu”.
+“Cancella il disco e installa Ubuntu” cancella solo il disco virtuale; il tuo computer non viene toccato.
+Fai doppio clic su “Install Linux Mint” sul desktop.
+“Cancella il disco e installa Linux Mint” cancella solo il disco virtuale.
+Scegli “Graphical install” dal menu; la rete è pronta automaticamente tramite NAT.
+Nella selezione del software, spunta un desktop (es. GNOME, Xfce).
+All’avvio, fai clic su “Install to Hard Drive”.
+Il partizionamento “automatico” usa solo il disco virtuale.
+È un’installazione di rete: i pacchetti vengono scaricati da internet; basta la connessione NAT.
+Digita “archinstall” nella console per avviare l’installazione guidata.
+Accedi come “root” e digita “setup-alpine”; alla fine scegli “sys” per installare su disco.
+Scegli “Install” dal menu; per il disco va bene “Auto (ZFS)” o “Auto (UFS)”.
+Digita “I” (install) e accetta i valori predefiniti con Invio.
+Usa l’opzione “Install NetBSD to hard disk”.
+La prima parte è una schermata di testo; procedi con Invio, poi la macchina si riavvia da sola.
+Scegli “Run Installer”; prima prepara il disco in DriveSetup con “Initialize → Be File System”.
+Non serve installare: il sistema funziona direttamente dal CD.
+Il programma chiede lingua e disco; lascia che formatti il disco.
+Il sistema gira in memoria; per renderlo permanente installalo con “Install” sul desktop.
+Puoi installarlo con “Install antiX” sul desktop.
+Il sistema gira in memoria; per installarlo usa “SliTaz Panel → Install” dal menu.
+L’installazione usa il disco virtuale; i dischi del tuo computer non vengono toccati.
+Dopo l’installazione, le aggiunte guest attivano appunti e cartelle condivise.
+La rete è pronta automaticamente tramite NAT.
+Scegli l’unità di installazione dal menu di OpenCore.

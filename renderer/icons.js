@@ -181,4 +181,13 @@ function stopIcon() {
   </svg>`;
 }
 
-window.RVIcons = { ostoreIcon, storeIcon, logoMark, brandBlock, folderIcon, warnIcon, stopIcon, LABEL_COLORS, LABEL_NAMES, computerIcon, logoIcon, discIcon, newVmIcon, trashIcon, snapshotIcon, toolIcon, OS_BADGES };
+/** Uygulama simgesi varyantları (Q148) */
+function appIconSvg(variant = 'klasik') {
+  let s = logoMark('ai' + variant, 'vm'); // her varyantın degrade kimliği ayrı olsun
+  const swap = (pairs) => { for (const [a, b] of pairs) s = s.split(a).join(b); };
+  if (variant === 'karanlik') swap([['#e9e0c9', '#3a3f4b'], ['#fffaf0', '#5a6070'], ['#b9ab88', '#23262e'], ['#8a7f66', '#15171c'], ['#cbbf9f', '#2c3038'], ['#55503f', '#9aa3b5']]);
+  if (variant === 'fosfor') swap([['#2a3f9e', '#062612'], ['#14205a', '#000'], ['#ffd23f', '#3dff6e']]);
+  if (variant === 'amber') swap([['#2a3f9e', '#2a1600'], ['#14205a', '#0c0600'], ['#ffd23f', '#ffb000'], ['#e9e0c9', '#d8c7a4']]);
+  return s;
+}
+window.RVIcons = { appIconSvg, ostoreIcon, storeIcon, logoMark, brandBlock, folderIcon, warnIcon, stopIcon, LABEL_COLORS, LABEL_NAMES, computerIcon, logoIcon, discIcon, newVmIcon, trashIcon, snapshotIcon, toolIcon, OS_BADGES };

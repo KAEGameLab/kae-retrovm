@@ -832,3 +832,50 @@ UEFI firmware not found; BIOS will be tried.
 Shared folder not found (will be skipped):\n{a}
 Host port {a} is in use; this forwarding will not work.
 Together with the running virtual machines, {a} MB of memory will be needed; this computer has {b} MB. The computer may slow down.
+Is the installation finished?
+App icon:
+Dark
+Phosphor
+Amber
+CD/ISO…
+Unknown icon
+The icon could not be read
+Eject the disc
+Keep it inserted
+The machine is restarting and the installation disc is still inserted. If the installation is finished, eject the disc; otherwise the machine may start the installer again.
+Press Right Ctrl to release the mouse.
+If setup says “This PC can’t run Windows 11”: press Shift+F10 to open a command prompt, type “reg add HKLM\\SYSTEM\\Setup\\LabConfig /v BypassTPMCheck /t REG_DWORD /d 1”, then go back.
+To install without an online account, press Shift+F10 on the network screen and type “OOBE\\BYPASSNRO”.
+When setup is done, use CD/ISO → Insert Guest Additions to enable the clipboard and automatic resolution.
+You can continue without a key by choosing “I don’t have a product key”.
+On the partitioning screen, use “Drive options (advanced)” to create a new partition.
+After setup, Guest Additions install the network and display drivers.
+In the blue-screen part of setup, press Enter to continue and format the disk as NTFS.
+The Sound Blaster / AC97 sound driver comes with Windows XP.
+If setup won’t start from the disc, insert the boot floppy first and turn on “Boot from floppy”.
+Partition the disk with FDISK, restart, then type FORMAT C:.
+When the desktop appears, double-click the “Install Ubuntu” icon.
+“Erase disk and install Ubuntu” only erases the virtual disk; your computer is not touched.
+Double-click the “Install Linux Mint” icon on the desktop.
+“Erase disk and install Linux Mint” only erases the virtual disk.
+Choose “Graphical install” from the menu; networking is ready automatically through NAT.
+In software selection, tick a desktop (e.g. GNOME, Xfce).
+Once it starts, click “Install to Hard Drive”.
+“Automatic” partitioning only uses the virtual disk.
+This is a network install: packages are downloaded from the internet; the NAT connection is enough.
+Type “archinstall” in the console to start the guided installer.
+Log in as “root” and type “setup-alpine”; choose “sys” at the end to install to disk.
+Choose “Install” from the menu; “Auto (ZFS)” or “Auto (UFS)” is fine for the disk.
+Type “I” (install) and accept the defaults by pressing Enter.
+Use the “Install NetBSD to hard disk” option.
+The first part of setup is a text screen; press Enter to proceed, then the machine restarts by itself.
+Choose “Run Installer”; first prepare the disk in DriveSetup with “Initialize → Be File System”.
+No installation needed: the system runs straight from the CD.
+The installer asks for the language and disk; let it format the disk.
+The system runs in memory; to keep changes, install it to disk with “Install” on the desktop.
+You can install it to disk with “Install antiX” on the desktop.
+The system runs in memory; to install, use “SliTaz Panel → Install” from the menu.
+Setup uses the virtual disk; the disks in your computer are not touched.
+After setup, Guest Additions enable the clipboard and shared folders.
+Networking is ready automatically through NAT.
+Choose the installer drive from the OpenCore menu.

@@ -176,6 +176,25 @@ module.exports = async function shots(app, ctx) {
     await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openWizard(1); 0`); await sleep(900);
     await shot(main, '48-sihirbaz-ram.png');
   }
+  if (plan.includes('q145')) {
+    // Kurulum ipuçları, sağ tık hızlı menü, kurulum diski sorusu, simge varyantları
+    const tv = store.list().find((v) => v.name === 'İpucu Alpine') || await store.create({ name: 'İpucu Alpine', version: 'Alpine', iso, disk: { size: 1, format: 'qcow2' } });
+    store.update(tv.id, { tipsDone: false, isoAskFor: null, iso });
+    require('child_process').execFileSync('qemu-io', ['-f', 'qcow2', '-c', 'write -P 7 0 200M', tv.disks[0].path]);
+    ctx.openVmWindow(tv.id); await sleep(+(process.env.RETROVM_BOOTWAIT || 25000));
+    const vw = ctx.vmWindows.get(tv.id); vw.setSize(860, 640); await sleep(800);
+    await shot(vw, '84-kurulum-ipucu.png');
+    await js(vw, `document.querySelector('#status').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 300, clientY: 600 })); 0`); await sleep(500);
+    await shot(vw, '85-hizli-menu.png');
+    await js(vw, `document.querySelectorAll('.dropdown.show').forEach(d => d.remove()); window.__vm.askEject(); 0`); await sleep(1200);
+    await shot(vw, '86-kurulum-diski-sorusu.png');
+    await js(vw, `[...document.querySelectorAll('.modal-backdrop .btn')].find(b => /çıkar|Eject/i.test(b.textContent)).click(); 0`); await sleep(1200);
+    console.log('EJECT', JSON.stringify(store.get(tv.id).iso || '(boş)'), store.get(tv.id).isoAskFor ? 'hatırlandı' : 'hatırlanmadı');
+    main.focus(); await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openDesktopPrefs(); 0`); await sleep(800);
+    await js(main, `document.querySelector('input[name=appicon][value=fosfor]').click(); 0`); await sleep(1500);
+    await shot(main, '87-uygulama-simgesi.png');
+    console.log('ICON', JSON.stringify(require('fs').existsSync(require('path').join(app.getPath('userData'), 'uygulama-simgesi.png'))), JSON.stringify((await js(main, 'window.retrovm.getSettings()')).appIcon));
+  }
   if (plan.includes('main')) { await js(main, `__rv.openManager('Oyun')`); await sleep(400); await shot(main, '03-electron-masaustu.png'); }
   if (plan.includes('settings')) { await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openSettings(__rv.vms.find(v=>v.name==='Windows 11'), 1)`); await sleep(600); await shot(main, '06-ayarlar-sistem.png');
     await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openSettings(__rv.vms.find(v=>v.name==='Windows 11'), 8)`); await sleep(900); await shot(main, '07-ayarlar-gelismis.png'); }

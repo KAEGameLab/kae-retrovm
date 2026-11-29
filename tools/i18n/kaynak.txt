@@ -832,3 +832,50 @@ UEFI ürün yazılımı bulunamadı; BIOS ile denenecek.
 Paylaşılan klasör bulunamadı (atlanacak):\n{a}
 Ana makine portu {a} kullanımda; bu yönlendirme çalışmaz.
 Çalışan sanal makinelerle birlikte {a} MB bellek gerekecek; bu bilgisayarda {b} MB var. Bilgisayar yavaşlayabilir.
+Kurulum bitti mi?
+Uygulama simgesi:
+Karanlık
+Fosfor
+Amber
+CD/ISO…
+Bilinmeyen simge
+Simge okunamadı
+Diski çıkar
+Takılı kalsın
+Makine yeniden başlıyor ve kurulum diski hâlâ takılı. Kurulum bittiyse diski çıkarın; yoksa makine kurulumu yeniden başlatabilir.
+Fareyi bırakmak için Sağ Ctrl tuşuna basın.
+Kurulum “Bu bilgisayar Windows 11’i çalıştıramaz” derse: Shift+F10 ile komut satırını açıp “reg add HKLM\\SYSTEM\\Setup\\LabConfig /v BypassTPMCheck /t REG_DWORD /d 1” yazın, sonra geri dönün.
+İnternet hesabı istemeden kurmak için ağ ekranında Shift+F10 açıp “OOBE\\BYPASSNRO” yazın.
+Kurulum bitince CD/ISO → Misafir Eklentilerini Tak ile pano ve otomatik çözünürlüğü açın.
+“Ürün anahtarım yok” ile anahtarsız devam edebilirsiniz.
+Diski bölümlendirme ekranında “Sürücü seçenekleri (gelişmiş)” ile yeni bölüm oluşturun.
+Kurulumdan sonra Misafir Eklentileri ağ ve ekran sürücülerini kurar.
+Kurulumun mavi ekran bölümünde Enter ile devam edin ve diski NTFS olarak biçimlendirin.
+Ses için Sound Blaster / AC97 sürücüsü Windows XP içinde gelir.
+Kurulum diskten başlamazsa önce önyükleme disketini takın ve “Disketten önyükle”yi açın.
+FDISK ile diski bölümlendirip yeniden başlatın, sonra FORMAT C: yazın.
+Masaüstü açılınca “Install Ubuntu” simgesine çift tıklayın.
+“Diski sil ve Ubuntu’yu kur” yalnızca sanal diski siler; bilgisayarınıza dokunmaz.
+Masaüstündeki “Install Linux Mint” simgesine çift tıklayın.
+“Diski sil ve Linux Mint’i kur” yalnızca sanal diski siler.
+Menüden “Graphical install”u seçin; ağ NAT ile kendiliğinden hazırdır.
+Yazılım seçiminde bir masaüstü (ör. GNOME, Xfce) işaretleyin.
+Açılınca “Install to Hard Drive”a tıklayın.
+“Otomatik” bölümlendirme yalnızca sanal diski kullanır.
+Ağ kurulumudur: paketler internetten iner, NAT bağlantısı yeterlidir.
+Konsolda “archinstall” yazıp rehberli kurulumu başlatın.
+“root” ile giriş yapıp “setup-alpine” yazın; diske kurmak için sonunda “sys” seçin.
+Menüden “Install”u seçin; disk için “Auto (ZFS)” ya da “Auto (UFS)” uygundur.
+“I” (install) yazın ve soruları Enter ile varsayılanlarla geçin.
+“Install NetBSD to hard disk” seçeneğini kullanın.
+Kurulumun ilk bölümü metin ekranıdır; Enter ile ilerleyin, sonra makine kendiliğinden yeniden başlar.
+“Run Installer”ı seçin; diski önce DriveSetup ile “Initialize → Be File System” yapın.
+Kurulum gerekmez: sistem doğrudan CD’den çalışır.
+Kurulum programı dili ve diski sorar; diski biçimlendirmesine izin verin.
+Sistem bellekte çalışır; kalıcı olması için masaüstündeki “Install” ile diske kurun.
+Masaüstündeki “Install antiX” ile diske kurabilirsiniz.
+Sistem bellekte çalışır; kurulum için menüden “SliTaz Panel → Install” kullanın.
+Kurulum sanal diski kullanır; bilgisayarınızdaki disklere dokunmaz.
+Kurulumdan sonra Misafir Eklentileri pano ve paylaşılan klasörleri açar.
+Ağ, NAT ile kendiliğinden hazırdır.
+OpenCore menüsünden kurulum sürücüsünü seçin.

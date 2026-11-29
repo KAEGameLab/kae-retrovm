@@ -95,7 +95,7 @@
   }
   function popup(anchor, items) {
     const dd = h('<div class="dropdown show"></div>');
-    const r = anchor.getBoundingClientRect(); Object.assign(dd.style, { left: r.left + 'px', top: r.bottom + 2 + 'px' });
+    const r = anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : { left: anchor.x, top: anchor.y, bottom: anchor.y - 2 }; Object.assign(dd.style, { left: r.left + 'px', top: r.bottom + 2 + 'px' });
     items.forEach((it) => {
       if (it === '-') return dd.appendChild(h('<div class="sep"></div>'));
       const el = h(`<div class="item ${it.disabled ? 'disabled' : ''}"><span>${esc(it.label)}</span></div>`);
@@ -398,6 +398,46 @@
     scale = (vm.display && vm.display.scale) || 'fit';
     if (vm.display && vm.display.crt) $('#screen').classList.add('crt');
     buildTitle(); buildToolbar();
+    // Q147: araç çubuğu / durum çubuğunda sağ tık hızlı menü
+    const quickMenu = (e) => {
+      e.preventDefault(); const on = state === 'running' || state === 'paused';
+      popup({ x: e.clientX, y: e.clientY }, [
+        { label: 'Anlık görüntü al', disabled: !on, fn: () => takeSnapshot() },
+        { label: 'Ekran görüntüsü al (PNG)', disabled: !on, fn: () => screenshotPng().catch((err) => dialog({ icon: 'stop', title: 'Kaydedilemedi', text: err.message })) }, '-',
+        { label: 'CD/ISO…', disabled: !on, fn: () => isoMenu({ x: e.clientX, y: e.clientY }) },
+        { label: 'Küçük pencere', fn: () => api.win('pip') },
+        { label: 'Tam ekran', fn: () => (document.fullscreenElement ? document.exitFullscreen() : $('#screen').requestFullscreen()) }, '-',
+        { label: 'Ayarlar…', fn: () => api.openSettingsInMain && api.openSettingsInMain(id) },
+      ]);
+    };
+    $('#toolbar').addEventListener('contextmenu', quickMenu); $('#status').addEventListener('contextmenu', quickMenu);
+    // Q145: kurulum ipuçları şeridi
+    const tipBar = h('<div class="tip-bar" id="tipBar" role="status"><span aria-hidden="true">💡</span><span class="tip-tx"></span><button class="btn" data-tip="next">Sonraki ipucu</button><button class="btn" data-tip="close" aria-label="Kapat">×</button></div>');
+    $('#toolbar').after(tipBar);
+    let tipI = 0; const tips = (window.RVInstallTips && vm && vm.iso && !vm.tipsDone) ? window.RVInstallTips.tipsFor(vm) : [];
+    const showTip = () => { $('.tip-tx', tipBar).textContent = window.t(tips[tipI % tips.length]); tipBar.classList.add('show'); };
+    tipBar.addEventListener('click', async (e) => {
+      const a = e.target.dataset.tip; if (!a) return;
+      if (a === 'next') { tipI++; showTip(); }
+      if (a === 'close') { tipBar.classList.remove('show'); vm.tipsDone = true; await api.updateVM(id, { tipsDone: true }); }
+    });
+    if (tips.length) showTip();
+    // Q146: kurulumdan sonra yeniden başlarken kurulum diski hâlâ takılıysa sor
+    let askingEject = false;
+    const maybeAskEject = async () => {
+      if (askingEject || !vm.iso || vm.isoAskFor === vm.iso) return;
+      let size = 0; try { size = (await api.diskInfo(id, 0)).actual || 0; } catch { return; }
+      if (size < 150 * 1048576) return; // diske henüz kurulum yapılmamış
+      askingEject = true;
+      const r = await dialog({ icon: 'vm', title: 'Kurulum bitti mi?', text: 'Makine yeniden başlıyor ve kurulum diski hâlâ takılı. Kurulum bittiyse diski çıkarın; yoksa makine kurulumu yeniden başlatabilir.',
+        buttons: [{ label: 'Takılı kalsın', value: 'keep', cancel: true }, { label: 'Diski çıkar', value: 'eject', default: true }] });
+      const iso = vm.iso; vm.isoAskFor = iso;
+      if (r.button === 'eject') { try { if (state === 'running' || state === 'paused') await api.changeIso(id, ''); else await api.updateVM(id, { iso: '' }); vm.iso = ''; } catch (err) { dialog({ icon: 'stop', title: 'Takılamadı', text: err.message }); } }
+      await api.updateVM(id, { isoAskFor: iso });
+      askingEject = false;
+    };
+    if (api.onReset) api.onReset((x) => { if (x.id === id && x.guest) maybeAskEject(); });
+    window.__vm_askEject = maybeAskEject;
     $('#screen').addEventListener('wheel', (e) => { if (!e.ctrlKey) return; e.preventDefault(); e.stopPropagation(); setZoom(zoom + (e.deltaY < 0 ? 0.25 : -0.25), e); }, { capture: true, passive: false });
     window.addEventListener('resize', () => { if (zoom > 1) applyScale(); });
     if (api.onPip) api.onPip((on) => { document.body.classList.toggle('pip', on); if (!on) return; if (!$('#pipBar')) document.body.appendChild(h('<div id="pipBar"><span class="pip-drag"></span><button class="btn" id="pipBack" title="Büyük pencereye dön">⤢</button></div>')); $('#pipBack').onclick = () => api.win('pip'); });
@@ -418,6 +458,6 @@
     if (ri) { info = ri; state = ri.state; $('#boot').style.display = 'none'; connect(); updateToolbar(); }
     else boot();
   }
-  window.__vm = { showCrash, updateStatus, setZoom };
+  window.__vm = { showCrash, updateStatus, setZoom, askEject: () => window.__vm_askEject && window.__vm_askEject() };
   init();
 })();

@@ -832,3 +832,50 @@ Micrologiciel UEFI introuvable ; le BIOS sera essayé.
 Dossier partagé introuvable (ignoré) :\n{a}
 Le port hôte {a} est utilisé ; cette redirection ne fonctionnera pas.
 Avec les machines virtuelles en marche, {a} Mo de mémoire seront nécessaires ; cet ordinateur en a {b} Mo. L’ordinateur peut ralentir.
+L’installation est-elle terminée ?
+Icône de l’app :
+Sombre
+Phosphore
+Ambre
+CD/ISO…
+Icône inconnue
+L’icône n’a pas pu être lue
+Éjecter le disque
+Le laisser inséré
+La machine redémarre et le disque d’installation est toujours inséré. Si l’installation est terminée, éjectez-le ; sinon la machine risque de relancer l’installation.
+Appuyez sur Ctrl droite pour libérer la souris.
+Si l’installation indique « Ce PC ne peut pas exécuter Windows 11 » : ouvrez une invite de commandes avec Maj+F10, tapez “reg add HKLM\\SYSTEM\\Setup\\LabConfig /v BypassTPMCheck /t REG_DWORD /d 1”, puis revenez en arrière.
+Pour installer sans compte en ligne, appuyez sur Maj+F10 à l’écran réseau et tapez “OOBE\\BYPASSNRO”.
+Une fois l’installation terminée, utilisez CD/ISO → Insérer les additions invité pour activer le presse-papiers et la résolution automatique.
+Vous pouvez continuer sans clé avec « Je n’ai pas de clé de produit ».
+À l’écran de partitionnement, utilisez « Options de lecteur (avancées) » pour créer une partition.
+Après l’installation, les additions invité installent les pilotes réseau et d’affichage.
+Dans la partie écran bleu de l’installation, appuyez sur Entrée et formatez le disque en NTFS.
+Le pilote audio Sound Blaster / AC97 est fourni avec Windows XP.
+Si l’installation ne démarre pas depuis le disque, insérez d’abord la disquette de démarrage et activez « Démarrer sur disquette ».
+Partitionnez le disque avec FDISK, redémarrez, puis tapez FORMAT C:.
+Une fois le bureau affiché, double-cliquez sur l’icône « Install Ubuntu ».
+« Effacer le disque et installer Ubuntu » n’efface que le disque virtuel ; votre ordinateur n’est pas touché.
+Double-cliquez sur l’icône « Install Linux Mint » du bureau.
+« Effacer le disque et installer Linux Mint » n’efface que le disque virtuel.
+Choisissez « Graphical install » dans le menu ; le réseau est prêt automatiquement via NAT.
+Dans la sélection des logiciels, cochez un bureau (p. ex. GNOME, Xfce).
+Au démarrage, cliquez sur « Install to Hard Drive ».
+Le partitionnement « automatique » n’utilise que le disque virtuel.
+C’est une installation réseau : les paquets sont téléchargés ; la connexion NAT suffit.
+Tapez « archinstall » dans la console pour lancer l’installation guidée.
+Connectez-vous en « root » et tapez « setup-alpine » ; choisissez « sys » à la fin pour installer sur le disque.
+Choisissez « Install » dans le menu ; « Auto (ZFS) » ou « Auto (UFS) » convient pour le disque.
+Tapez « I » (install) et acceptez les valeurs par défaut avec Entrée.
+Utilisez l’option « Install NetBSD to hard disk ».
+La première partie est un écran texte ; avancez avec Entrée, puis la machine redémarre d’elle-même.
+Choisissez « Run Installer » ; préparez d’abord le disque dans DriveSetup avec « Initialize → Be File System ».
+Aucune installation nécessaire : le système fonctionne directement depuis le CD.
+Le programme d’installation demande la langue et le disque ; laissez-le formater le disque.
+Le système fonctionne en mémoire ; pour le rendre permanent, installez-le avec « Install » sur le bureau.
+Vous pouvez l’installer avec « Install antiX » sur le bureau.
+Le système fonctionne en mémoire ; pour l’installer, utilisez « SliTaz Panel → Install » dans le menu.
+L’installation utilise le disque virtuel ; les disques de votre ordinateur ne sont pas touchés.
+Après l’installation, les additions invité activent le presse-papiers et les dossiers partagés.
+Le réseau est prêt automatiquement via NAT.
+Choisissez le lecteur d’installation dans le menu OpenCore.

@@ -545,3 +545,16 @@ body.vmwin.pip:hover #pipBar { opacity: 1; }
 /* ---------- Yakınlaşan çerçeve efekti (Q144) ---------- */
 .zoom-rect { position: fixed; z-index: 4000; border: 1px dotted #000; outline: 1px dotted #fff; outline-offset: -2px; pointer-events: none; }
 body.reduce-motion .zoom-rect { display: none; }
+
+/* ---------- Uygulama simgesi seçimi (Q148) ---------- */
+.appicon-pick { display: flex; gap: 6px; flex-wrap: nowrap; }
+.row .appicon-pick label.appicon-opt { width: auto; min-width: 0; text-align: center; }
+.appicon-opt { display: flex; flex-direction: column; align-items: center; gap: 2px; width: auto; padding: 3px 5px; border: 1px solid transparent; font-family: var(--font-small); font-size: 10px; cursor: pointer; }
+.appicon-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.appicon-opt.on, .appicon-opt:focus-within { border-color: var(--ink); background: var(--accent-hi); }
+/* ---------- Kurulum ipucu şeridi (Q145) ---------- */
+.tip-bar { display: none; align-items: center; gap: 8px; padding: 4px 8px; background: #ffffe0; color: #000; border-bottom: 1px solid #000; font-family: var(--font-small); font-size: 11px; }
+.tip-bar.show { display: flex; }
+.tip-bar .tip-tx { flex: 1; }
+.tip-bar .btn { padding: 0 8px; min-width: 0; height: 18px; line-height: 16px; }
+body.vmwin.pip .tip-bar { display: none !important; }

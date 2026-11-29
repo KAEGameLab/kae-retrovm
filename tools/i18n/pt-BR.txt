@@ -832,3 +832,50 @@ Firmware UEFI não encontrado; será tentado o BIOS.
 Pasta compartilhada não encontrada (será ignorada):\n{a}
 A porta do host {a} está em uso; este redirecionamento não funcionará.
 Junto com as máquinas virtuais em execução serão necessários {a} MB de memória; este computador tem {b} MB. O computador pode ficar lento.
+A instalação terminou?
+Ícone do app:
+Escuro
+Fósforo
+Âmbar
+CD/ISO…
+Ícone desconhecido
+Não foi possível ler o ícone
+Ejetar o disco
+Manter inserido
+A máquina está reiniciando e o disco de instalação ainda está inserido. Se a instalação terminou, ejete o disco; caso contrário, a máquina pode iniciar o instalador de novo.
+Pressione Ctrl direito para liberar o mouse.
+Se a instalação disser “Este PC não pode executar o Windows 11”: abra o prompt com Shift+F10, digite “reg add HKLM\\SYSTEM\\Setup\\LabConfig /v BypassTPMCheck /t REG_DWORD /d 1” e volte.
+Para instalar sem conta online, pressione Shift+F10 na tela de rede e digite “OOBE\\BYPASSNRO”.
+Ao terminar, use CD/ISO → Inserir adicionais do convidado para ativar a área de transferência e a resolução automática.
+Você pode continuar sem chave com “Não tenho a chave do produto”.
+Na tela de partições, use “Opções da unidade (avançadas)” para criar uma partição.
+Após a instalação, os adicionais do convidado instalam os drivers de rede e vídeo.
+Na parte de tela azul, pressione Enter para continuar e formate o disco como NTFS.
+O driver de som Sound Blaster / AC97 vem com o Windows XP.
+Se não iniciar pelo disco, insira primeiro o disquete de inicialização e ative “Iniciar pelo disquete”.
+Particione o disco com FDISK, reinicie e digite FORMAT C:.
+Quando a área de trabalho abrir, clique duas vezes em “Install Ubuntu”.
+“Apagar disco e instalar o Ubuntu” apaga só o disco virtual; seu computador não é afetado.
+Clique duas vezes em “Install Linux Mint” na área de trabalho.
+“Apagar disco e instalar o Linux Mint” apaga só o disco virtual.
+Escolha “Graphical install” no menu; a rede fica pronta automaticamente via NAT.
+Na seleção de software, marque um ambiente (ex.: GNOME, Xfce).
+Ao iniciar, clique em “Install to Hard Drive”.
+O particionamento “automático” usa só o disco virtual.
+É uma instalação pela rede: os pacotes são baixados da internet; a conexão NAT basta.
+Digite “archinstall” no console para iniciar a instalação guiada.
+Entre como “root” e digite “setup-alpine”; escolha “sys” no fim para instalar no disco.
+Escolha “Install” no menu; para o disco, “Auto (ZFS)” ou “Auto (UFS)” serve.
+Digite “I” (install) e aceite os padrões com Enter.
+Use a opção “Install NetBSD to hard disk”.
+A primeira parte é uma tela de texto; avance com Enter e depois a máquina reinicia sozinha.
+Escolha “Run Installer”; antes prepare o disco no DriveSetup com “Initialize → Be File System”.
+Não precisa instalar: o sistema roda direto do CD.
+O instalador pergunta o idioma e o disco; deixe-o formatar o disco.
+O sistema roda na memória; para ficar permanente, instale no disco com “Install” na área de trabalho.
+Você pode instalar com “Install antiX” na área de trabalho.
+O sistema roda na memória; para instalar, use “SliTaz Panel → Install” no menu.
+A instalação usa o disco virtual; os discos do seu computador não são afetados.
+Após a instalação, os adicionais do convidado ativam a área de transferência e as pastas compartilhadas.
+A rede fica pronta automaticamente via NAT.
+Escolha a unidade de instalação no menu do OpenCore.

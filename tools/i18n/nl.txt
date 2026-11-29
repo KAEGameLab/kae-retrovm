@@ -832,3 +832,50 @@ UEFI-firmware niet gevonden; BIOS wordt geprobeerd.
 Gedeelde map niet gevonden (wordt overgeslagen):\n{a}
 Hostpoort {a} is in gebruik; deze doorsturing werkt niet.
 Samen met de actieve virtuele machines is {a} MB geheugen nodig; deze computer heeft {b} MB. De computer kan trager worden.
+Is de installatie klaar?
+App-pictogram:
+Donker
+Fosfor
+Amber
+CD/ISO…
+Onbekend pictogram
+Het pictogram kon niet worden gelezen
+Schijf uitwerpen
+Laten zitten
+De machine start opnieuw en de installatieschijf zit er nog in. Is de installatie klaar, werp de schijf dan uit; anders kan de machine de installatie opnieuw starten.
+Druk op rechter Ctrl om de muis vrij te geven.
+Meldt de installatie ‘Deze pc kan Windows 11 niet uitvoeren’: open met Shift+F10 een opdrachtprompt, typ “reg add HKLM\\SYSTEM\\Setup\\LabConfig /v BypassTPMCheck /t REG_DWORD /d 1” en ga terug.
+Om zonder online-account te installeren, druk op het netwerkscherm op Shift+F10 en typ “OOBE\\BYPASSNRO”.
+Na de installatie zet u via CD/ISO → Gast-toevoegingen plaatsen het klembord en de automatische resolutie aan.
+Met ‘Ik heb geen productcode’ kunt u zonder sleutel verder.
+Gebruik in het partitiescherm ‘Stationsopties (geavanceerd)’ om een nieuwe partitie te maken.
+Na de installatie installeren de gast-toevoegingen de netwerk- en beeldstuurprogramma’s.
+Druk in het blauwe deel van de installatie op Enter en formatteer de schijf als NTFS.
+Het Sound Blaster/AC97-stuurprogramma zit in Windows XP.
+Start de installatie niet vanaf de schijf, plaats dan eerst de opstartdiskette en zet ‘Opstarten vanaf diskette’ aan.
+Partitioneer de schijf met FDISK, herstart en typ dan FORMAT C:.
+Dubbelklik op het bureaublad op ‘Install Ubuntu’.
+‘Schijf wissen en Ubuntu installeren’ wist alleen de virtuele schijf; uw computer blijft onaangeroerd.
+Dubbelklik op het bureaublad op ‘Install Linux Mint’.
+‘Schijf wissen en Linux Mint installeren’ wist alleen de virtuele schijf.
+Kies ‘Graphical install’ in het menu; het netwerk is via NAT automatisch klaar.
+Vink bij de softwarekeuze een bureaublad aan (bijv. GNOME, Xfce).
+Klik na het opstarten op ‘Install to Hard Drive’.
+‘Automatisch’ partitioneren gebruikt alleen de virtuele schijf.
+Dit is een netwerkinstallatie: pakketten komen van internet; de NAT-verbinding volstaat.
+Typ ‘archinstall’ in de console om de begeleide installatie te starten.
+Log in als ‘root’ en typ ‘setup-alpine’; kies aan het eind ‘sys’ om op schijf te installeren.
+Kies ‘Install’ in het menu; voor de schijf is ‘Auto (ZFS)’ of ‘Auto (UFS)’ prima.
+Typ ‘I’ (install) en accepteer de standaardwaarden met Enter.
+Gebruik de optie ‘Install NetBSD to hard disk’.
+Het eerste deel is een tekstscherm; ga verder met Enter, daarna herstart de machine vanzelf.
+Kies ‘Run Installer’; bereid de schijf eerst voor in DriveSetup met ‘Initialize → Be File System’.
+Installeren is niet nodig: het systeem draait direct vanaf de cd.
+Het installatieprogramma vraagt naar taal en schijf; laat het de schijf formatteren.
+Het systeem draait in het geheugen; installeer het via ‘Install’ op het bureaublad om het blijvend te maken.
+U kunt het installeren via ‘Install antiX’ op het bureaublad.
+Het systeem draait in het geheugen; gebruik ‘SliTaz Panel → Install’ in het menu om te installeren.
+De installatie gebruikt de virtuele schijf; de schijven van uw computer blijven onaangeroerd.
+Na de installatie zetten de gast-toevoegingen het klembord en gedeelde mappen aan.
+Het netwerk is via NAT automatisch klaar.
+Kies het installatiestation in het OpenCore-menu.
