@@ -171,6 +171,10 @@ function setupTray() {
     listVMs: () => (unlocked ? store.list().map(withState) : []),
     show: showMain, openVM: (id) => openVmWindow(id),
     acpi: (id) => runner.acpiShutdown(id).catch(() => {}), save: (id) => runner.saveState(id).catch(() => {}),
+    recent: () => (unlocked ? (settings.recent || []).map((id) => store.get(id)).filter(Boolean).map(withState) : []),
+    pauseAll: () => { for (const id of runner.running.keys()) runner.pause(id).catch(() => {}); },
+    resumeAll: () => { for (const id of runner.running.keys()) runner.resume(id).catch(() => {}); },
+    memSummary: () => { const used = [...runner.running.keys()].reduce((s, id) => s + ((store.get(id) || {}).ram || 0), 0); return { usedMB: used, totalMB: Math.round(require('os').totalmem() / 1048576) }; },
     quit: requestQuit,
   });
   if (!tray.create()) tray = null;
@@ -197,6 +201,7 @@ async function quitWith(mode) {
 let unlocked = true; const pendingVms = new Set();
 function openVmWindow(id) {
   if (!unlocked) { pendingVms.add(id); showMain(); return; } // kilit açılınca açılır
+  if (store.get(id)) { const recent = [id, ...(settings.recent || []).filter((x) => x !== id)].slice(0, 5); if (String(recent) !== String(settings.recent || [])) { saveSettings({ recent }); broadcast('settings', settings); } }
   const existing = vmWindows.get(id);
   if (existing && !existing.isDestroyed()) { existing.focus(); return; }
   const vm = store.get(id);

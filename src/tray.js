@@ -68,12 +68,22 @@ class RetroTray {
       };
     });
     const running = vms.filter((v) => v.state === 'running' || v.state === 'paused').length;
+    // Q189: son açılanlar, tümünü duraklat/sürdür, bellek özeti
+    const recent = (this.o.recent ? this.o.recent() : []).map((vm) => ({ label: vm.name, click: () => this.o.openVM(vm.id) }));
+    const mem = this.o.memSummary ? this.o.memSummary() : null;
+    const anyRunning = vms.some((v) => v.state === 'running'); const anyPaused = vms.some((v) => v.state === 'paused');
+    const extra = [
+      ...(recent.length ? [{ label: t('Son Açılanlar'), submenu: recent }] : []),
+      ...(running ? [{ label: t('Tümünü duraklat'), enabled: anyRunning, click: () => this.o.pauseAll() }, { label: t('Tümünü sürdür'), enabled: anyPaused, click: () => this.o.resumeAll() }] : []),
+      ...(mem ? [{ label: t('Bellek: {a} / {b} MB sanal makinelerde', { a: mem.usedMB, b: mem.totalMB }), enabled: false }] : []),
+    ];
     this.tray.setToolTip(running ? `RetroVM — ${t('{a} sanal makine çalışıyor', { a: running })}` : 'RetroVM');
     this.tray.setContextMenu(Menu.buildFromTemplate([
       { label: t('RetroVM’i göster'), click: () => this.o.show() },
       { type: 'separator' },
       ...(vmItems.length ? vmItems : [{ label: t('Henüz sanal makine yok'), enabled: false }]),
       { type: 'separator' },
+      ...(extra.length ? [...extra, { type: 'separator' }] : []),
       { label: t('Çıkış'), click: () => this.o.quit() },
     ]));
   }

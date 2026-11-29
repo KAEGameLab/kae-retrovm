@@ -1,6 +1,6 @@
 // Renderer'a güvenli API köprüsü (contextIsolation açık)
 'use strict';
-const { contextBridge, ipcRenderer, webFrame } = require('electron');
+const { contextBridge, ipcRenderer, webFrame, webUtils } = require('electron');
 
 async function call(ch, ...args) {
   const r = await ipcRenderer.invoke(ch, ...args);
@@ -39,6 +39,7 @@ contextBridge.exposeInMainWorld('retrovm', {
   osVersions: () => call('os:versions'),
   onHostChanged: on('host:changed'),
   preflight: (id) => call('vm:preflight', id),
+  pathForFile: (f) => { try { return webUtils ? webUtils.getPathForFile(f) : f.path; } catch { return f.path; } },
   diskUsage: () => call('disk:usage'),
   onReset: on('vm:reset'),
   openSettingsInMain: (id) => call('app:openSettings', id),

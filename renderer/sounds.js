@@ -21,7 +21,8 @@
 
   const SOUNDS = {
     // Açılış akoru: kendi bestemiz (majör yedili arpej)
-    startup() { [261.6, 329.6, 392, 493.9].forEach((f, i) => tone(f, 1.6 - i * 0.1, { type: 'triangle', vol: 0.05, at: i * 0.03 })); tone(130.8, 1.8, { type: 'sine', vol: 0.06 }); },
+    // Q160: kısa özgün açılış sesi — yükselen üç nota, ardından yumuşak akor (kendi bestemiz)
+    startup() { [392, 523.3, 659.3].forEach((f, i) => tone(f, 0.12, { type: 'square', vol: 0.025, at: i * 0.07 })); [261.6, 329.6, 392, 493.9].forEach((f, i) => tone(f, 1.5 - i * 0.1, { type: 'triangle', vol: 0.045, at: 0.24 + i * 0.03 })); tone(130.8, 1.7, { type: 'sine', vol: 0.06, at: 0.24 }); },
     open() { tone(520, 0.06, { slide: 1.6 }); },
     close() { tone(780, 0.06, { slide: 0.5 }); },
     click() { noise(0.015, 0.08); },

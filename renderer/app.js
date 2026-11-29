@@ -25,7 +25,7 @@
   }
 
   const MENUS = {
-    dosya: [['Yeni Sanal Makine…', '@yeni', () => openWizard()], ['OStore…', '@ostore', () => window.RVOStore.open()], ['Yeni Klasör', '', () => newGroup()], ['Disk İçe Aktar…', '', () => importDisk()], '-', ['Sanal Makine İçe Aktar (.retrovm / .ova)…', '', () => importVMFile()], ['VirtualBox’tan Aktar…', '', () => vboxImport(false)], '-', ['Masaüstü Arka Planı…', '', () => openDesktopPrefs()], ['Tercihler…', '@tercihler', () => openDesktopPrefs()], '-', ['Çıkış', 'Ctrl+Q', () => (api.requestQuit ? api.requestQuit() : api.win('close'))]],
+    dosya: [['Yeni Sanal Makine…', '@yeni', () => openWizard()], ['OStore…', '@ostore', () => window.RVOStore.open()], '@recent', ['Yeni Klasör', '', () => newGroup()], ['Disk İçe Aktar…', '', () => importDisk()], '-', ['Sanal Makine İçe Aktar (.retrovm / .ova)…', '', () => importVMFile()], ['VirtualBox’tan Aktar…', '', () => vboxImport(false)], '-', ['Masaüstü Arka Planı…', '', () => openDesktopPrefs()], ['Tercihler…', '@tercihler', () => openDesktopPrefs()], '-', ['Çıkış', 'Ctrl+Q', () => (api.requestQuit ? api.requestQuit() : api.win('close'))]],
     duzen: [['Geri Al', 'Ctrl+Z', null, true], '-', ['Kes', 'Ctrl+X', null, true], ['Kopyala', 'Ctrl+C', null, true], ['Yapıştır', 'Ctrl+V', null, true], ['Tümünü Seç', 'Ctrl+A', null, true]],
     makine: [['Başlat', '@baslat', () => selected() && startVM(selected())], ['Ayarlar…', '@ayarlar', () => selected() && openSettings(selected())], ['Bilgi Al', '@bilgi', () => selected() && openInfo(selected())], '-',
       ['Klonla…', '', () => selected() && cloneVM(selected())], ['Dışa Aktar…', '', () => selected() && exportVM(selected())], ['Etiket', '', () => selected() && pickLabel(selected())], ['Klasöre Taşı…', '', () => selected() && moveToGroup(selected())], '-', ['Çöp Kutusuna At', '@sil', () => selected() && trashVM(selected())]],
@@ -40,6 +40,7 @@
       const dd = h('<div class="dropdown"></div>');
       MENUS[m.dataset.menu].forEach((it) => {
         if (it === '-') return dd.appendChild(h('<div class="sep"></div>'));
+        if (it === '@recent') return dd.appendChild(h('<div class="recent-slot" style="display:contents"></div>'));
         const [label, key, fn, disabled] = it;
         const sc = key && key[0] === '@' ? key.slice(1) : '';
         const el = h(`<div class="item ${disabled ? 'disabled' : ''}"><span>${esc(label)}</span><span class="key" data-notr ${sc ? `data-sc="${sc}"` : ''}>${esc(sc ? window.RVKeys.label(sc) : key)}</span></div>`);
@@ -51,6 +52,11 @@
       m.addEventListener('mouseenter', () => { if (openMenu && openMenu !== m) { closeMenus(); openDropdown(m); } });
     });
     addEventListener('mousedown', (e) => { if (!(e.target.closest && e.target.closest('.dropdown'))) closeMenus(); });
+    // Q165: Ctrl+1…5 son açılan makineyi başlatır
+    addEventListener('keydown', (e) => {
+      if (!e.ctrlKey || e.altKey || e.shiftKey || !/^[1-5]$/.test(e.key) || capturingKey) return;
+      const vm = vms.find((v) => v.id === (settings.recent || [])[+e.key - 1]); if (vm) { e.preventDefault(); startVM(vm); }
+    });
     // Q151: kısayollar kullanıcı tarafından değiştirilebilir (RVKeys)
     addEventListener('keydown', (e) => {
       if (capturingKey) return;
@@ -127,7 +133,7 @@
     const trash = deskIcon('Çöp Kutusu', I.trashIcon(), () => {});
     trash.id = 'trashIcon'; makeDropTarget(trash, (id) => trashVM(vms.find((v) => v.id === id)));
     box.appendChild(trash);
-    renderDeskFolders();
+    renderDeskFolders(); setupDesktopDrop(); renderDeskAliases();
   }
   function deskIcon(label, icon, fn) {
     const el = h(`<div class="desk-icon">${icon}<span class="label">${esc(label)}</span></div>`);
@@ -146,8 +152,47 @@
       box.appendChild(el);
     });
   }
+  async function dropIso(vm, file) {
+    const name = file.split(/[\\/]/).pop();
+    try {
+      if (vm.state === 'running' || vm.state === 'paused') await api.changeIso(vm.id, file); else await api.updateVM(vm.id, { iso: file });
+      RVSound.play('click'); await refresh();
+      dialog({ icon: 'vm', title: t('{a} takıldı', { a: name }), text: t('“{a}” sanal makinesinin CD/DVD sürücüsüne takıldı.', { a: vm.name }) });
+    } catch (err) { dialog({ icon: 'stop', title: 'Takılamadı', text: err.message }); }
+  }
+  // Q159: VM'i masaüstüne bırak → RetroVM masaüstünde kısayol simgesi
+  function renderDeskAliases() {
+    const box = $('#deskAliases'); if (!box) return;
+    box.innerHTML = '';
+    for (const a of settings.desktopAliases || []) {
+      const vm = vms.find((v) => v.id === a.id); if (!vm) continue;
+      const el = h(`<div class="desk-icon alias" style="left:${a.x}px;top:${a.y}px" data-id="${esc(vm.id)}" draggable="true" title="${esc(t('{a} (kısayol)', { a: vm.name }))}">${I.computerIcon(vm.os, vm.state)}<span class="alias-arrow" aria-hidden="true">↗</span><span class="label">${esc(vm.name)}</span></div>`);
+      el.addEventListener('mousedown', () => { $$('.desk-icon').forEach((d) => d.classList.remove('selected')); el.classList.add('selected'); });
+      el.addEventListener('dblclick', () => startVM(vm));
+      el.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/x-alias', vm.id); e.dataTransfer.effectAllowed = 'move'; });
+      el.addEventListener('contextmenu', (e) => { e.preventDefault(); showMenuAt(e.clientX, e.clientY, [[t('Başlat'), () => startVM(vm)], [t('Kısayolu kaldır'), () => removeAlias(vm.id)]]); });
+      box.appendChild(el);
+    }
+  }
+  async function removeAlias(id) { settings = await api.setSettings({ desktopAliases: (settings.desktopAliases || []).filter((a) => a.id !== id) }); renderDeskAliases(); }
+  function setupDesktopDrop() {
+    const desk = $('#desktop'); if (!desk || desk._drop) return; desk._drop = true;
+    if (!$('#deskAliases')) desk.appendChild(h('<div id="deskAliases" class="desk-aliases"></div>'));
+    desk.addEventListener('dragover', (e) => { const ty = [...e.dataTransfer.types]; if ((ty.includes('text/x-vm') || ty.includes('text/x-alias')) && (e.target === desk || e.target.id === 'deskAliases')) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } });
+    desk.addEventListener('drop', async (e) => {
+      const id = e.dataTransfer.getData('text/x-vm') || e.dataTransfer.getData('text/x-alias'); if (!id) return;
+      if (!(e.target === desk || e.target.id === 'deskAliases')) return;
+      e.preventDefault();
+      const r = desk.getBoundingClientRect(); const pos = { id, x: Math.max(4, Math.round(e.clientX - r.left - 36)), y: Math.max(4, Math.round(e.clientY - r.top - 30)) };
+      settings = await api.setSettings({ desktopAliases: [...(settings.desktopAliases || []).filter((a) => a.id !== id), pos] });
+      renderDeskAliases();
+    });
+    // Kısayolu Çöp Kutusu'na bırakmak yalnızca kısayolu kaldırır
+    const trash = $('#trashIcon');
+    if (trash) trash.addEventListener('drop', (e) => { const id = e.dataTransfer.getData('text/x-alias'); if (id) { e.preventDefault(); e.stopPropagation(); trash.classList.remove('selected'); removeAlias(id); } }, true);
+  }
   function makeDropTarget(el, onDrop) {
-    el.addEventListener('dragover', (e) => { e.preventDefault(); el.classList.add('selected'); });
+    el.addEventListener('dragover', (e) => { const ty = [...e.dataTransfer.types]; if (!ty.includes('text/x-vm') && !ty.includes('text/x-alias')) return; e.preventDefault(); el.classList.add('selected'); });
     el.addEventListener('dragleave', () => el.classList.remove('selected'));
     el.addEventListener('drop', (e) => { e.preventDefault(); el.classList.remove('selected'); const id = e.dataTransfer.getData('text/x-vm'); if (id) onDrop(id); });
   }
@@ -172,6 +217,7 @@
     return q.split(/\s+/).every((w) => hay.includes(w));
   }
   function renderGrids() {
+    refreshRecent(); renderDeskAliases();
     $$('.vm-grid').forEach((grid) => {
       const group = grid.dataset.group || null;
       const win = grid.closest('.window');
@@ -221,7 +267,17 @@
       if (multi.size > 1 && multi.has(vm.id)) return batchMenu(e.clientX, e.clientY, selectedList());
       multi.clear(); selectedId = vm.id; renderGrids(); contextMenu(e.clientX, e.clientY, vm);
     });
-    el.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/x-vm', vm.id); e.dataTransfer.effectAllowed = 'move'; });
+    el.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/x-vm', vm.id); e.dataTransfer.effectAllowed = 'copyMove'; peekHide(); });
+    // Q159: bilgisayardan .iso dosyasını VM simgesine bırak → takılır
+    el.addEventListener('dragover', (e) => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); e.stopPropagation(); el.classList.add('drop-iso'); } });
+    el.addEventListener('dragleave', () => el.classList.remove('drop-iso'));
+    el.addEventListener('drop', (e) => {
+      if (![...e.dataTransfer.types].includes('Files')) return;
+      e.preventDefault(); e.stopPropagation(); el.classList.remove('drop-iso');
+      const f = [...e.dataTransfer.files].map((x) => (api.pathForFile ? api.pathForFile(x) : x.path)).find((p) => /\.(iso|img|cdr)$/i.test(p || ''));
+      if (!f) return dialog({ icon: 'warn', title: 'ISO dosyası değil', text: 'Sanal makineye yalnızca .iso, .img veya .cdr disk görüntüsü bırakılabilir.' });
+      dropIso(vm, f);
+    });
     return el;
   }
   function listView(list) {
@@ -434,6 +490,20 @@
 
   // ================= Klavye kısayolları (Q151) =================
   let capturingKey = false;
+  // Q165: Dosya menüsünde son açılan 5 sanal makine
+  function refreshRecent() {
+    const slot = $('#dropdowns .recent-slot'); if (!slot) return;
+    const list = (settings.recent || []).map((id) => vms.find((v) => v.id === id)).filter(Boolean);
+    slot.innerHTML = '';
+    if (!list.length) return;
+    slot.appendChild(h('<div class="sep"></div>'));
+    slot.appendChild(h(`<div class="item disabled"><span>${esc(t('Son Açılanlar'))}</span><span class="key"></span></div>`));
+    list.forEach((vm, i) => {
+      const el = h(`<div class="item recent-item"><span><span class="state-dot ${vm.state}"></span> <span data-notr>${esc(vm.name)}</span></span><span class="key" data-notr>${i < 9 ? 'Ctrl+' + (i + 1) : ''}</span></div>`);
+      el.addEventListener('mouseup', () => { closeMenus(); startVM(vm); });
+      slot.appendChild(el);
+    });
+  }
   function refreshMenuKeys() { $$('#dropdowns .key[data-sc]').forEach((k) => { k.textContent = window.RVKeys.label(k.dataset.sc); }); }
   function openShortcuts() {
     const K = window.RVKeys;
@@ -568,7 +638,7 @@
       <div class="group"><span class="legend">Renk</span><div class="row">${COLORS.map((c) => `<span data-c="${c}" style="width:26px;height:20px;background:${c};border:${c === d.color ? '3px solid #000' : '1px solid #000'};display:inline-block"></span>`).join('')}
         <input type="color" value="${esc(d.color || '#5f6b9c')}" id="pc"></div></div>
       <div class="group"><span class="legend">Diğer</span>
-        <div class="row"><label style="width:auto"><input type="checkbox" id="snd" ${settings.sounds !== false ? 'checked' : ''}> Retro ses efektleri</label></div>
+        <div class="row"><label style="width:auto"><input type="checkbox" id="snd" ${settings.sounds !== false ? 'checked' : ''}> Retro ses efektleri</label> <label style="width:auto"><input type="checkbox" id="chime" ${settings.startupSound !== false ? 'checked' : ''}> Açılış sesi</label></div>
         <div class="row"><label style="width:auto"><input type="checkbox" id="pix" ${settings.font !== 'system' ? 'checked' : ''}> Piksel yazı tipi</label></div>
         <div class="row"><label style="width:auto"><input type="checkbox" id="login" ${settings.openAtLogin ? 'checked' : ''}> Oturum açılınca RetroVM'i başlat (zamanlamalar için)</label></div>
         <div class="row"><label style="width:auto"><input type="checkbox" id="applock" ${settings.appLock ? 'checked' : ''}> Açılışta parola sor (uygulama kilidi)</label></div>
@@ -600,6 +670,7 @@
     }));
     $('#dlim', win).addEventListener('change', async (e) => { settings = await api.setSettings({ diskLimitGB: Math.max(0, Math.round(+e.target.value || 0)) }); });
     if (api.diskUsage) api.diskUsage().then((u) => { const el = $('#dlimInfo', win); if (el) el.textContent = t('0 = sınırsız · şu an {a} GB kullanılıyor, {b} GB boş', { a: u.usedGB.toFixed(1), b: u.freeGB == null ? '?' : u.freeGB.toFixed(0) }); }).catch(() => {});
+    $('#chime', win).addEventListener('change', async (e) => { settings = await api.setSettings({ startupSound: e.target.checked }); if (e.target.checked) RVSound.play('startup'); });
     $('#rmo', win).addEventListener('change', async (e) => { settings = await api.setSettings({ reduceMotion: e.target.checked }); applySettings(); });
     $('#bal', win).addEventListener('change', async (e) => { settings = await api.setSettings({ balloons: e.target.checked }); applySettings(); });
     $$('[data-acc]', win).forEach((s) => s.addEventListener('click', () => { accent = s.dataset.acc; $$('[data-acc]', win).forEach((x) => (x.style.border = x === s ? '3px solid var(--ink)' : '1px solid #000')); save(); }));
@@ -1227,7 +1298,7 @@
     if (api.onHostChanged) api.onHostChanged((x) => { Object.assign(host, x); renderGrids(); }); // hızlandırma denetimi arka planda bitti
     if (api.onNotice) api.onNotice((n) => dialog({ icon: 'vm', title: n.title, text: n.text }));
     window.RVKeys.set(settings.shortcuts); refreshMenuKeys();
-    api.onSettings && api.onSettings((x) => { if (x && x.shortcuts !== undefined) { window.RVKeys.set(x.shortcuts); refreshMenuKeys(); } });
+    api.onSettings && api.onSettings((x) => { if (!x) return; if (x.shortcuts !== undefined) { window.RVKeys.set(x.shortcuts); refreshMenuKeys(); } if (x.recent) { settings.recent = x.recent; refreshRecent(); } });
     // Q149: güncellemeden sonraki ilk açılışta küçük bildirim (ilk kurulumda gösterilmez)
     if (host.version && settings.lastVersion !== host.version) {
       if (settings.lastVersion) setTimeout(updatedNotice, 1500);
@@ -1254,7 +1325,7 @@
       liveThumbs[id] = dataUrl; peekRefresh(id);
       $$('.vm-icon').forEach(() => {}); renderGrids();
     });
-    if (!api.mock && settings.sounds !== false) RVSound.play('startup');
+    if (!api.mock && settings.sounds !== false && settings.startupSound !== false) RVSound.play('startup'); // Q160
     window.__rv = { startVM, installSample, openOStore: (k) => window.RVOStore.open(k), setIconSize, showTip, lockScreen, toggleAppLock, growDiskDialog, chooseFirstTheme, batchMenu, selectedList, get multi() { return multi; }, set multi(v) { multi = v; renderGrids(); }, createShortcut, openStore: () => window.RVPlugins.openStore(), openHelp: (id) => window.RVHelp.open(id), openActivityMonitor, vboxImport, exportVM, importVMFile, openWizard, openSettings, openInfo, openManager, openSnapshots, openDesktopPrefs, showAccelHelp, trashVM, get vms() { return vms; }, select(id) { selectedId = id; renderGrids(); } };
     demo();
   }

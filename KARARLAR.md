@@ -166,13 +166,13 @@
 - Kullanıcı isteği: kalan sorular (157–170) önce art arda sorulacak, hepsi en sonda topluca uygulanacak.
 - **Q157 (yapılacak):** Saat: hepsi — otomatik (Windows misafirde yerel saat, Linux/BSD'de UTC), ayarlardan "yerel / UTC" değiştirilebilir ve VM elle seçilen geçmiş bir tarihte (ör. 1999) başlatılabilir.
 - **Q158 (yapılacak):** Tuş gönder menüsü: hazır liste (Ctrl+Alt+Del, Alt+Tab, Win, Ctrl+Alt+F1…F7…) + kullanıcının kaydettiği kendi kombinasyonları.
-- **Q159 (yapılacak):** Sürükle-bırak: VM → klasör (taşı), VM → Çöp Kutusu (silme onayı), .iso dosyası → VM simgesi (takılır), VM → masaüstü (kısayol oluşturur).
-- **Q160 (yapılacak):** Açılışta kısa, özgün retro açılış sesi; Tercihler'den kapatılabilir.
+- **Q159:** Sürükle-bırak: VM → klasör (taşı), VM → Çöp Kutusu (silme onayı), .iso/.img dosyası → VM simgesi (takılır; çalışıyorsa hemen), VM → RetroVM masaüstü (kısayol simgesi; sağ tık veya Çöp Kutusu'na bırakarak kaldırılır).
+- **Q160:** Açılışta kısa, özgün retro açılış sesi (yükselen üç nota + akor); Tercihler'de ayrı "Açılış sesi" seçeneği.
 - **Q161 (yapılacak):** Kayıt menüsüne GIF'in yanında "Video (WebM, sesli)".
 - **Q162 (yapılacak):** Yerel hata günlüğü; Sorun Bildir bunu GitHub sorununa ekler. Hiçbir şey kendiliğinden gönderilmez.
 - **Q163:** Aynı anda çalışan VM sayısına sınır yok; yalnızca bellek uyarısı (mevcut ön kontrol).
 - **Q164 (yapılacak):** Renkli klasörler ve iç içe klasörler.
-- **Q165 (yapılacak):** Dosya menüsünde ve tepside "Son Açılanlar" (son 5 VM, tek tıkla başlat).
+- **Q165:** Dosya menüsünde ve tepside "Son Açılanlar" (son 5 VM, tek tıkla başlat; Ctrl+1…5).
 - **Q166 (yapılacak):** VM ayarlarında "Geçmiş": son 10 değişiklik, tarihli, tek tıkla eski ayara dön.
 - **Q167 (yapılacak):** Donanım şablonları: hazır ("1995 ofis PC", "1998 oyun PC", "2005 XP makinesi"…) + bir VM'in ayarlarını kendi şablonu olarak kaydetme; sihirbazda seçilir.
 - **Q168 (yapılacak):** Latin harflerde piksel yazı tipi; Arapça ve özel harflerde okunaklı uyumlu yedek yazı tipi otomatik.
@@ -196,7 +196,7 @@
 - **Q186 (yapılacak):** VM penceresi menüsünde hazır çözünürlükler (640×480 … 1920×1080).
 - **Q187 (yapılacak):** Ana pencerede durum / sistem / etiket filtreleri.
 - **Q188 (yapılacak):** Biçimli notlar ve nota ekran görüntüsü iliştirme.
-- **Q189 (yapılacak):** Tepside Son Açılanlar, Tümünü duraklat/sürdür, bellek kullanımı özeti.
+- **Q189:** Tepside Son Açılanlar, Tümünü duraklat/sürdür, bellek kullanımı özeti.
 - **Q190 (yapılacak):** Sihirbaz: ISO'yu tanıyıp profili otomatik seçme + tek sayfalık hızlı mod.
 - **Q191 (yapılacak):** VM çalışırken ayarlar: canlı değişebilenler (ses, ağ kablosu, ISO, öncelik) hemen; diğerleri "yeniden başlatınca" işaretli.
 - **Q192 (yapılacak):** Zamanlı otomatik yedek (seçilen VM'ler, haftalık, seçilen klasöre, son 3 yedek).

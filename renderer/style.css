@@ -582,3 +582,11 @@ body.vmwin.pip .tip-bar { display: none !important; }
 body.theme-dark .vm-icon .disksz { color: #aaa; }
 .daypresets { font-size: 10px; margin-bottom: 2px; }
 .vm-peek .peek-empty svg { width: 64px; height: 64px; }
+
+/* ---------- Sürükle-bırak (Q159) ---------- */
+.vm-icon.drop-iso { outline: 2px dashed var(--ink); outline-offset: 2px; background: var(--accent-hi); }
+.desk-aliases { position: absolute; inset: 0; pointer-events: none; }
+.desk-aliases .desk-icon.alias { position: absolute; pointer-events: auto; }
+.desk-icon.alias svg { width: 48px; height: 48px; }
+.desk-icon.alias .alias-arrow { position: absolute; left: 14px; top: 34px; background: #fff; border: 1px solid #000; font-size: 10px; line-height: 10px; padding: 0 1px; }
+.recent-item .state-dot { display: inline-block; }

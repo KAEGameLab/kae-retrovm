@@ -232,6 +232,16 @@ module.exports = async function shots(app, ctx) {
     await shot(main, '96-disk-uyarisi.png');
     await js(main, `document.querySelectorAll('.modal-backdrop').forEach(b=>b.remove()); window.retrovm.setSettings({ diskLimitGB: 0 }); 0`); await sleep(300);
   }
+  if (plan.includes('g2')) {
+    // Q165 son açılanlar, Q159 masaüstü kısayolu + ISO bırakma vurgusu
+    const ids = ['Windows 98 SE', 'FreeDOS', 'Alpine Linux'].map((n) => (store.list().find((v) => v.name === n) || {}).id).filter(Boolean);
+    await js(main, `window.retrovm.setSettings({ recent: ${JSON.stringify(ids)}, desktopAliases: [{ id: ${JSON.stringify(ids[0])}, x: 700, y: 520 }, { id: ${JSON.stringify(ids[1])}, x: 800, y: 520 }] }).then(() => location.reload()); 0`); await sleep(3500);
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); document.querySelector('#menubar .menu[data-menu=dosya]').dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); 0`); await sleep(600);
+    await shot(main, '97-son-acilanlar.png');
+    await js(main, `document.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); document.querySelectorAll('.dropdown.show').forEach(d=>d.classList.remove('show')); __rv.openManager(); 0`); await sleep(900);
+    await js(main, `[...document.querySelectorAll('.vm-icon')].find(e => e.querySelector('.label').textContent === 'Alpine Linux').classList.add('drop-iso'); 0`); await sleep(300);
+    await shot(main, '98-iso-birak-ve-kisayol.png');
+  }
   if (plan.includes('main')) { await js(main, `__rv.openManager('Oyun')`); await sleep(400); await shot(main, '03-electron-masaustu.png'); }
   if (plan.includes('settings')) { await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openSettings(__rv.vms.find(v=>v.name==='Windows 11'), 1)`); await sleep(600); await shot(main, '06-ayarlar-sistem.png');
     await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openSettings(__rv.vms.find(v=>v.name==='Windows 11'), 8)`); await sleep(900); await shot(main, '07-ayarlar-gelismis.png'); }
