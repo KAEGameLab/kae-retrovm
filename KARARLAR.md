@@ -178,3 +178,33 @@
 - **Q168 (yapılacak):** Latin harflerde piksel yazı tipi; Arapça ve özel harflerde okunaklı uyumlu yedek yazı tipi otomatik.
 - **Q169 (yapılacak):** v1.0.0R GitHub yayın notu 10 dilde.
 - **Q170:** 170'ten sonra da sorulara devam.
+- **Q171:** Sorular 200'e kadar; sonra hepsi topluca uygulanacak.
+- **Q172 (yapılacak):** Pano: metin + resim + dosya (Misafir Eklentileri ile).
+- **Q173 (yapılacak):** USB: yeni cihaz takılınca açık VM'de "Bu VM'e bağlansın mı?" diye sor.
+- **Q174 (yapılacak):** Gamepad: modern sistemlere USB ile geçir; DOS/Win9x için gamepad tuşlarını klavye tuşlarına eşleştirme ekranı.
+- **Q175 (yapılacak):** Ağ: VM'ler arası özel iç ağ (aynı ad), VM penceresinde "ağ kablosunu çek/tak", hız sınırlama (ör. 56k modem).
+- **Q176 (yapılacak):** VM kartında kaplanan disk boyutu.
+- **Q177 (yapılacak):** Çöp kutusu: silinen VM'ler geri alınabilir; kalıcı silme süresi seçilebilir (7 / 30 / 90 gün / hiç).
+- **Q178:** VM başına kilit yok; uygulama kilidi + disk şifreleme yeterli.
+- **Q179 (yapılacak):** Ekran filtreleri: geliştirilmiş CRT (eğrilik, parlama), yumuşatma (bilinear), LCD / Game Boy yeşili.
+- **Q180 (yapılacak):** VM açılışında BIOS yazıları yerine kısa RetroVM açılış logosu (ESC ile açılış menüsü).
+- **Q181:** Çoklu masaüstü yok; klasörler yeterli.
+- **Q182 (yapılacak):** CLI: --json çıktı, anlık görüntü komutları (al/geri yükle/sil), OStore'dan indirme.
+- **Q183 (yapılacak):** Etkinlik Monitörü'nde son 5 dakikalık CPU/bellek/disk/ağ geçmiş grafikleri.
+- **Q184 (yapılacak):** İlk açılışta atlanabilir 5 adımlık tanıtım turu; Yardım'dan yeniden açılır.
+- **Q185 (yapılacak):** VM başına ses düzeyi ve sessiz düğmesi; arka plandayken sustur seçeneği; mikrofon girişi (izinle).
+- **Q186 (yapılacak):** VM penceresi menüsünde hazır çözünürlükler (640×480 … 1920×1080).
+- **Q187 (yapılacak):** Ana pencerede durum / sistem / etiket filtreleri.
+- **Q188 (yapılacak):** Biçimli notlar ve nota ekran görüntüsü iliştirme.
+- **Q189 (yapılacak):** Tepside Son Açılanlar, Tümünü duraklat/sürdür, bellek kullanımı özeti.
+- **Q190 (yapılacak):** Sihirbaz: ISO'yu tanıyıp profili otomatik seçme + tek sayfalık hızlı mod.
+- **Q191 (yapılacak):** VM çalışırken ayarlar: canlı değişebilenler (ses, ağ kablosu, ISO, öncelik) hemen; diğerleri "yeniden başlatınca" işaretli.
+- **Q192 (yapılacak):** Zamanlı otomatik yedek (seçilen VM'ler, haftalık, seçilen klasöre, son 3 yedek).
+- **Q193 (yapılacak):** Eklenti mağazası: sahibi (yazar), puan ve indirme sayısı, eklenti güncelleme bildirimi, ekran görüntüleri.
+- **Q194 (yapılacak):** Yeni hazır eklentiler: Hatırlatıcı, Ekran Görüntüsü Galerisi, Retro Ses Paketi.
+- **Q195 (yapılacak):** Menü çubuğu sağında: saat, çalışan VM sayısı, CPU/bellek mini gösterge, internet durumu.
+- **Q196 (yapılacak):** Tema "Otomatik": sistem karanlık moddaysa Karanlık Platinum.
+- **Q197 (yapılacak):** Ekran okuyucu iyileştirmeleri, renk körlüğü dostu etiketler (şekil/desen), büyük imleç.
+- **Q198 (yapılacak):** Uygulama ayarlarını dışa/içe aktarma (tema, kısayollar, klasörler, eklenti listesi).
+- **Q199:** Q153–198'in hepsi v1.0.0R'ye girecek, tek sürüm.
+- **Q200:** Uygularken her 4–5 özellikte bir ekran görüntüsü atılacak, durmadan devam edilecek.
