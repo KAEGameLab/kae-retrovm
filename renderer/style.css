@@ -608,3 +608,8 @@ body.theme-dark .vm-icon .disksz { color: #aaa; }
 .hist-ch { font-family: var(--font-small); font-size: 11px; padding-left: 8px; }
 .infobar .count { white-space: nowrap; }
 .infobar .ib-info { margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1 1 0; text-align: right; }
+
+/* ---------- Ses düzeyi (Q185) ---------- */
+.led2.snd { cursor: pointer; white-space: nowrap; }
+.led2.snd.muted { opacity: .7; }
+.vol-panel input[type=range] { width: 100%; }

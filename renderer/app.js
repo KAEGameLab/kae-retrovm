@@ -1133,6 +1133,9 @@
       { label: 'Sistem', render: () => `<div class="group"><span class="legend">Anakart</span>
           <div class="row"><label>Bellek (MB):</label>${inp('ram', vm.ram, 90, 'number')}</div>
           <div class="row"><label>İşlemci sayısı:</label>${inp('cpus', vm.cpus, 60, 'number')}</div>
+          <div class="row"><label>Saat:</label>${sel('clock', [['auto', 'Otomatik (Windows/DOS yerel, diğerleri UTC)'], ['local', 'Yerel saat'], ['utc', 'UTC']], vm.clock || 'auto')}</div>
+          <div class="row"><label>Başlangıç tarihi:</label><input class="field" type="date" data-k="clockDate" value="${esc(vm.clockDate || '')}" min="1980-01-01" max="2099-12-31" style="width:150px"> <input class="field" type="time" data-k="clockTime" value="${esc(vm.clockTime || '09:00')}" style="width:90px"> <a href="#" data-act="clearclock">${esc(t('bugün'))}</a></div>
+          <div class="hint" style="margin:-2px 0 6px 0">Boş bırakılırsa gerçek tarih kullanılır. Eski yazılımlar için ör. 1999 seçebilirsiniz; tarih her açılışta yeniden bu güne döner.</div>
           <div class="row"><label>Öncelik:</label>${sel('priority', [['dusuk', 'Düşük (arka planda)'], ['normal', 'Normal'], ['yuksek', 'Yüksek (daha akıcı)']], vm.priority || 'normal')}</div>
           <div class="row"><label>İşlemci modeli:</label>${sel('cpuModel', [['', 'Otomatik'], ['max', 'En yeni (max)'], ['qemu64', 'Genel 64-bit'], ['pentium', 'Pentium'], ['486', '486'], ['Penryn', 'Intel Penryn (macOS)'], ['cortex-a72', 'ARM Cortex-A72']], vm.cpuModel || '')}</div>
           <div class="row"><label>Yonga seti:</label>${sel('machine', [['q35', 'Q35 (modern)'], ['pc', 'i440FX (klasik)'], ['isapc', 'ISA PC (çok eski)'], ['virt', 'virt (ARM/RISC-V)'], ['mac99,via=pmu', 'Mac99 (PowerPC)'], ['q800', 'Quadra 800 (68k)']], vm.machine)}</div>
@@ -1149,13 +1152,18 @@
           <div class="row"><label>Ölçekleme:</label>${sel('display.scale', [['fit', 'Pencereye sığdır'], ['1', 'Piksel-kusursuz 1x'], ['2', 'Piksel-kusursuz 2x'], ['auto', 'Otomatik çözünürlük (misafir)']], vm.display.scale || 'fit')}</div>
           <div class="row"><label></label>${chk('display.crt', vm.display.crt, 'CRT efekti (tarama çizgileri)')}</div>` },
       { label: 'Ses', render: () => `<div class="row"><label>Ses kartı:</label>${sel('audio', [['none', 'Yok'], ['hda', 'Intel HD Audio'], ['ac97', 'AC\'97'], ['sb16', 'Sound Blaster 16 + AdLib']], vm.audio || 'none')}</div>
-          <div class="hint">Ses doğrudan bilgisayarınızın hoparlöründen çalar.</div>` },
+          <div class="row"><label></label>${chk('mic', vm.mic, 'Mikrofon girişi (yalnızca Intel HD Audio)')}</div>
+          <div class="row"><label></label>${chk('bgMute', vm.bgMute, 'Pencere arka plandayken sustur')}</div>
+          <div class="row"><label>Ses düzeyi:</label><input type="range" min="0" max="100" step="5" data-k="volume" value="${vm.volume === undefined ? 100 : vm.volume}" style="width:200px"></div>
+          <div class="hint">Ses doğrudan bilgisayarınızın hoparlöründen çalar. Mikrofon açıksa misafir sistem mikrofonunuzu duyabilir.</div>` },
       { label: 'Depolama', render: () => `<table class="mini-table"><thead><tr><th>Disk</th><th>Biçim</th><th>Veri yolu</th><th></th></tr></thead><tbody>
           ${(vm.disks || []).map((d, i) => `<tr><td>${esc(d.path)}</td><td>${esc(d.format)}</td><td><select data-k="disks.${i}.bus">${[['ide', 'IDE'], ['sata', 'SATA'], ['virtio', 'VirtIO'], ['nvme', 'NVMe'], ['scsi', 'SCSI']].map(([v, n]) => `<option value="${v}" ${d.bus === v ? 'selected' : ''}>${n}</option>`).join('')}</select></td><td><a href="#" data-act="growdisk" data-i="${i}">Boyutu artır…</a></td></tr>`).join('') || '<tr><td colspan="3" class="hint">Disk yok</td></tr>'}
           </tbody></table><div class="row"><button class="btn" data-act="adddisk">Disk ekle…</button></div>
           ${fileRow('iso', vm.iso, 'iso', 'CD/DVD (ISO):')}${fileRow('floppy', vm.floppy, 'floppy', 'Disket (A:):')}
           <div class="row"><label></label>${chk('bootFloppy', vm.bootFloppy, 'Disketten önyükle')}</div>` },
-      { label: 'Ağ', render: () => `<div class="row"><label>Bağlantı:</label>${sel('net.mode', [['nat', 'NAT'], ['bridge', 'Köprü (TAP)'], ['none', 'Bağlı değil']], vm.net.mode)}</div>
+      { label: 'Ağ', render: () => `<div class="row"><label>Bağlantı:</label>${sel('net.mode', [['nat', 'NAT'], ['internal', 'İç ağ (VM\'ler arası)'], ['bridge', 'Köprü (TAP)'], ['none', 'Bağlı değil']], vm.net.mode)}</div>
+          ${vm.net.mode === 'internal' ? `<div class="row"><label>Ağ adı:</label>${inp('net.internal', vm.net.internal || 'retrovm', 160)}</div><div class="hint">Aynı ağ adını seçen sanal makineler birbirini görür (ör. eski LAN oyunları). İnternete çıkış yoktur.</div>` : ''}
+          <div class="row"><label>Yavaş ağ:</label>${sel('net.slow', [['', 'Kapalı'], ['isdn', 'ISDN (~40 ms gecikme)'], ['modem', '56k modem (~150 ms gecikme)'], ['uydu', 'Uydu (~600 ms gecikme)']], vm.net.slow || '')}</div>
           <div class="row"><label>Ağ kartı:</label>${sel('net.model', [['e1000', 'Intel PRO/1000 (e1000)'], ['e1000e', 'Intel 82574 (e1000e)'], ['virtio', 'VirtIO'], ['rtl8139', 'Realtek 8139'], ['ne2k_pci', 'NE2000 PCI'], ['pcnet', 'AMD PCnet'], ['vmxnet3', 'VMware vmxnet3']], vm.net.model)}</div>
           <div class="group"><span class="legend">Port yönlendirme (NAT)</span><table class="mini-table"><thead><tr><th>Protokol</th><th>Ana port</th><th>VM portu</th><th></th></tr></thead><tbody>
           ${vm.net.forwards.map((f, i) => `<tr><td><select data-k="net.forwards.${i}.proto"><option ${f.proto === 'tcp' ? 'selected' : ''}>tcp</option><option ${f.proto === 'udp' ? 'selected' : ''}>udp</option></select></td><td><input data-k="net.forwards.${i}.host" value="${esc(f.host)}"></td><td><input data-k="net.forwards.${i}.guest" value="${esc(f.guest)}"></td><td><a href="#" data-act="delfwd" data-i="${i}">sil</a></td></tr>`).join('')}
@@ -1195,10 +1203,10 @@
         <span><button class="btn" data-s="cancel">Vazgeç</button> <button class="btn default" data-s="ok">Tamam</button></span></div></div>`);
     const win = makeWindow({ id: 'set-' + vm.id, title: `${vm.name} — Ayarlar`, x: 110, y: 40, w: 640, body });
     const original = JSON.stringify((({ state, thumb, ...p }) => p)(vm));
-    const t = tabs($('#setBody', win), defs, tabIndex);
+    const tabsCtl = tabs($('#setBody', win), defs, tabIndex);
     let current = tabIndex;
     $$('.tab', win).forEach((tb, i) => tb.addEventListener('click', () => (current = i)));
-    const rerender = () => t.show(current);
+    const rerender = () => tabsCtl.show(current);
     win.addEventListener('input', (e) => {
       if (e.target.dataset.day) { // zamanlama gün seçimi
         const [ri, d] = e.target.dataset.day.split(',').map(Number); const days = new Set(vm.schedule.rules[ri].days || []);
@@ -1206,11 +1214,17 @@
       }
       const k = e.target.dataset.k; if (!k) return;
       let v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
-      if (['ram', 'cpus', 'display.vram'].includes(k) || /\.keep$/.test(k)) v = Number(v);
+      if (['ram', 'cpus', 'display.vram', 'volume'].includes(k) || /\.(keep|after)$/.test(k)) v = Number(v);
       if (k === 'cpuModel' && !v) v = null;
       set(k, v);
     });
-    win.addEventListener('change', (e) => { if (e.target.dataset.k) { e.target.dispatchEvent(new Event('input', { bubbles: true })); if (/schedule\.rules\.\d+\.(action|then)$/.test(e.target.dataset.k)) rerender(); } });
+    win.addEventListener('change', async (e) => {
+      if (e.target.dataset.k === 'mic' && e.target.checked) {
+        const r = await dialog({ icon: 'warn', title: 'Mikrofon izni', text: 'Bu sanal makinedeki sistem bilgisayarınızın mikrofonunu duyabilecek. İzin verilsin mi?', buttons: [{ label: 'İzin verme', value: 'no', cancel: true }, { label: 'İzin ver', value: 'yes', default: true }] });
+        if (r.button !== 'yes') { e.target.checked = false; vm.mic = false; return; }
+      }
+    });
+    win.addEventListener('change', (e) => { if (e.target.dataset.k) { e.target.dispatchEvent(new Event('input', { bubbles: true })); if (/schedule\.rules\.\d+\.(action|then)$|^net\.mode$/.test(e.target.dataset.k)) rerender(); } });
     win.addEventListener('click', (e) => { const p = e.target.closest('[data-preset]'); if (!p) return; e.preventDefault(); const [ri, rng] = p.dataset.preset.split(','); const [a, b] = rng.split('-').map(Number); vm.schedule.rules[+ri].days = Array.from({ length: b - a + 1 }, (_, k) => a + k); rerender(); });
     win.addEventListener('click', async (e) => {
       const pick = e.target.dataset.pick;
@@ -1224,6 +1238,7 @@
         if (act === 'delusb') vm.usb.devices.splice(i, 1);
         if (act === 'addfolder') { const f = await api.pickFile('folder'); if (f) vm.sharing.folders.push({ path: f, tag: f.split(/[\\/]/).pop() || 'paylasim', readonly: false }); }
         if (act === 'delfolder') vm.sharing.folders.splice(i, 1);
+        if (act === 'clearclock') { vm.clockDate = ''; }
         if (act === 'addrule') vm.schedule.rules.push({ time: '09:00', days: [1, 2, 3, 4, 5], action: 'start' });
         if (act === 'delrule') vm.schedule.rules.splice(i, 1);
         if (act === 'growdisk') { await growDiskDialog(vm, i); return; }

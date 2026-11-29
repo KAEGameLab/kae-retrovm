@@ -266,6 +266,30 @@ module.exports = async function shots(app, ctx) {
     await shot(main, '102-cop-kutusu.png');
     console.log('TRASH', JSON.stringify(store.trashList().map((x) => x.name)));
   }
+  if (plan.includes('g4')) {
+    // Q158 tuş gönder, Q185 ses, Q175 ağ kablosu, Q186 çözünürlük, Q157 saat
+    const tv = store.list().find((v) => v.name === 'İpucu Alpine');
+    store.update(tv.id, { audio: 'hda', volume: 60, tipsDone: true, isoAskFor: tv.iso });
+    await js(main, `window.retrovm.setSettings({ customKeys: [{ label: 'Ctrl+Alt+F3', keys: ['ctrl', 'alt', 'f3'] }] }); 0`);
+    ctx.openVmWindow(tv.id); await sleep(+(process.env.RETROVM_BOOTWAIT || 15000));
+    const vw = ctx.vmWindows.get(tv.id); vw.setSize(860, 640); await sleep(800);
+    await js(vw, `document.querySelector('.tbtn[data-t=cad]').click(); 0`); await sleep(500);
+    await shot(vw, '103-tus-gonder.png');
+    await js(vw, `document.querySelectorAll('.dropdown.show').forEach(d=>d.remove()); document.querySelector('#led-snd').click(); 0`); await sleep(500);
+    await shot(vw, '104-ses-duzeyi.png');
+    await js(vw, `document.querySelectorAll('.vol-panel').forEach(d=>d.remove()); document.querySelector('#led-net').click(); 0`); await sleep(400);
+    await js(vw, `[...document.querySelectorAll('.dropdown.show .item')].find(i => /kablo/i.test(i.textContent)).dispatchEvent(new MouseEvent('mouseup')); 0`); await sleep(1200);
+    await js(vw, `document.querySelector('#led-net').click(); 0`); await sleep(400);
+    await shot(vw, '105-ag-kablosu.png');
+    console.log('LINK', JSON.stringify(ctx.runner ? ctx.runner.info(tv.id) : null));
+    await js(vw, `document.querySelectorAll('.dropdown.show').forEach(d=>d.remove()); document.querySelector('#status').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 300, clientY: 600 })); 0`); await sleep(300);
+    await js(vw, `[...document.querySelectorAll('.dropdown.show .item')].find(i => /Çözünürlük/.test(i.textContent)).dispatchEvent(new MouseEvent('mouseup')); 0`); await sleep(500);
+    await shot(vw, '106-cozunurluk.png');
+    await js(vw, `document.querySelectorAll('.dropdown.show').forEach(d=>d.remove()); 0`);
+    main.focus(); await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openSettings(__rv.vms.find(v=>v.name==='Windows 98 SE'), 1); 0`); await sleep(600);
+    await js(main, `const d = document.querySelector('input[data-k=clockDate]'); d.value = '1999-12-31'; d.dispatchEvent(new Event('change', { bubbles: true })); 0`); await sleep(400);
+    await shot(main, '107-saat-tarih.png');
+  }
   if (plan.includes('main')) { await js(main, `__rv.openManager('Oyun')`); await sleep(400); await shot(main, '03-electron-masaustu.png'); }
   if (plan.includes('settings')) { await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openSettings(__rv.vms.find(v=>v.name==='Windows 11'), 1)`); await sleep(600); await shot(main, '06-ayarlar-sistem.png');
     await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openSettings(__rv.vms.find(v=>v.name==='Windows 11'), 8)`); await sleep(900); await shot(main, '07-ayarlar-gelismis.png'); }

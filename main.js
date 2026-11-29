@@ -82,6 +82,7 @@ async function initBackend() {
   runner = new QemuRunner(env);
   runner.on('state', (s) => broadcast('vm:state', s));
   runner.on('reset', (s) => broadcast('vm:reset', s));
+  runner.on('state', (s) => { if (s.state !== 'running') return; const v = store.get(s.id); if (!v || ((v.volume === undefined || +v.volume === 100) && !v.muted)) return; let n = 0; const tick = async () => { if (await applyVolume(s.id).catch(() => false) || ++n > 6) return; setTimeout(tick, 4000); }; setTimeout(tick, 3000); });
   // Eklentiler
   plugins = new PluginManager(app.getPath('userData'));
   if (!settings) settings = loadSettings();
@@ -212,6 +213,9 @@ function openVmWindow(id) {
   });
   w.loadFile(path.join(__dirname, 'renderer', 'vm.html'), { query: { id } });
   vmWindows.set(id, w);
+  // Q185: arka plandayken sustur; ses oturumu geç oluştuğu için birkaç kez dene
+  const bgApply = (bg) => { const v = store.get(id); if (!v || !v.bgMute) return; volState.set(id, { bg }); applyVolume(id, { bgMuted: bg }).catch(() => {}); };
+  w.on('blur', () => bgApply(true)); w.on('focus', () => bgApply(false));
   w.on('closed', () => vmWindows.delete(id));
   // Alt+F4 / görev çubuğundan kapatma: VM çalışıyorsa 3 seçenekli diyaloğu göster
   w.on('close', (e) => {
@@ -310,6 +314,17 @@ handle('app:setIcon', (e, variant, dataUrl) => {
   if (img.isEmpty()) throw new Error('Simge okunamadı');
   fs.writeFileSync(appIconPath(), img.toPNG()); applyAppIcon(img); saveSettings({ appIcon: variant }); return true;
 });
+// Q175: ağ kablosu
+handle('vm:link', async (e, id, up) => { const r = await runner.setLink(id, up); broadcast('vm:changed', { id }); return r; });
+// Q185: VM başına ses düzeyi (ana makine karıştırıcısında QEMU sürecinin oturumu)
+const mixer = require('./src/mixer');
+const volState = new Map(); // id → { bg: arka planda susturuldu mu }
+async function applyVolume(id, { bgMuted = false } = {}) {
+  const vm = store.get(id); const pid = runner.pidOf(id); if (!vm || !pid) return false;
+  const lv = vm.volume === undefined ? 100 : +vm.volume;
+  return mixer.setVolume(pid, lv, !!vm.muted || bgMuted);
+}
+handle('vm:volume', async (e, id, volume, muted) => { store.update(id, { volume: Math.max(0, Math.min(100, Math.round(+volume))), muted: !!muted }); return applyVolume(id, { bgMuted: !!(volState.get(id) || {}).bg }); });
 handle('vm:preflight', (e, id) => { const vm = store.get(id); if (!vm) throw new Error('Sanal makine bulunamadı'); return preflight(vm, { env, store, runner, limitGB: +settings.diskLimitGB || 0 }); });
 // Q154: VM'lerin kapladığı alan ve boş yer (Tercihler'de gösterilir)
 handle('disk:usage', () => { const { dirSize, freeGB } = require('./src/preflight'); return { usedGB: dirSize(store.root) / 1073741824, freeGB: freeGB(store.root) }; });
@@ -585,8 +600,9 @@ handle('cli:install', async () => {
 });
 
 // Pencere kontrolleri (çerçevesiz pencereler için Platinum düğmeleri)
-ipcMain.on('win', (e, action) => {
+ipcMain.on('win', (e, action, arg) => {
   const w = BrowserWindow.fromWebContents(e.sender); if (!w) return;
+  if (action === 'fit' && arg && +arg.w > 0) { const { screen } = require('electron'); const wa = screen.getDisplayMatching(w.getBounds()).workArea; w.setContentSize(Math.min(+arg.w, wa.width), Math.min(+arg.h, wa.height)); } // Q186
   if (action === 'close') { w.forceClose = true; w.close(); }
   if (action === 'minimize') w.minimize();
   if (action === 'zoom') (w.isMaximized() ? w.unmaximize() : w.maximize());

@@ -164,8 +164,8 @@
 - **Q155:** Taşıma için .retrovm dışa/içe aktarma yeterli; .retrovm dosyasına çift tıklayınca RetroVM açılıp içe aktarır (dosya ilişkilendirmesi zaten vardı, denetlendi).
 - **Q156:** VM simgesinin üstüne gelince baloncukta canlı küçük ekran; kapalıysa son ekran görüntüsü.
 - Kullanıcı isteği: kalan sorular (157–170) önce art arda sorulacak, hepsi en sonda topluca uygulanacak.
-- **Q157 (yapılacak):** Saat: hepsi — otomatik (Windows misafirde yerel saat, Linux/BSD'de UTC), ayarlardan "yerel / UTC" değiştirilebilir ve VM elle seçilen geçmiş bir tarihte (ör. 1999) başlatılabilir.
-- **Q158 (yapılacak):** Tuş gönder menüsü: hazır liste (Ctrl+Alt+Del, Alt+Tab, Win, Ctrl+Alt+F1…F7…) + kullanıcının kaydettiği kendi kombinasyonları.
+- **Q157:** VM Ayarları → Sistem → Saat: Otomatik (Windows/DOS yerel, diğerleri UTC) / Yerel / UTC; ayrıca isteğe bağlı başlangıç tarihi ve saati (ör. 31.12.1999 09:00) — her açılışta o ana döner.
+- **Q158:** Tuş gönder menüsü: hazır liste + "Kendi kombinasyonum…" (tuşlara sırayla basarak en fazla 4 tuş, ad verilir, tüm VM'lerde menüde görünür; en fazla 12 kayıt).
 - **Q159:** Sürükle-bırak: VM → klasör (taşı), VM → Çöp Kutusu (silme onayı), .iso/.img dosyası → VM simgesi (takılır; çalışıyorsa hemen), VM → RetroVM masaüstü (kısayol simgesi; sağ tık veya Çöp Kutusu'na bırakarak kaldırılır).
 - **Q160:** Açılışta kısa, özgün retro açılış sesi (yükselen üç nota + akor); Tercihler'de ayrı "Açılış sesi" seçeneği.
 - **Q161 (yapılacak):** Kayıt menüsüne GIF'in yanında "Video (WebM, sesli)".
@@ -182,7 +182,7 @@
 - **Q172 (yapılacak):** Pano: metin + resim + dosya (Misafir Eklentileri ile).
 - **Q173 (yapılacak):** USB: yeni cihaz takılınca açık VM'de "Bu VM'e bağlansın mı?" diye sor.
 - **Q174 (yapılacak):** Gamepad: modern sistemlere USB ile geçir; DOS/Win9x için gamepad tuşlarını klavye tuşlarına eşleştirme ekranı.
-- **Q175 (yapılacak):** Ağ: VM'ler arası özel iç ağ (aynı ad), VM penceresinde "ağ kablosunu çek/tak", hız sınırlama (ör. 56k modem).
+- **Q175:** Ağ: "İç ağ (VM'ler arası)" — aynı ağ adını seçen VM'ler birbirini görür, internet yok; VM penceresinde NET ışığından veya sağ tık menüsünden "Ağ kablosunu çek/tak"; "Yavaş ağ" ISDN / 56k modem / uydu. Not: QEMU bant genişliğini sınırlayamıyor, yavaş ağ gecikme ekleyerek benzetilir.
 - **Q176:** VM kartında kaplanan disk boyutu.
 - **Q177:** Silerken varsayılan "Çöp Kutusu'na taşı" (geri alınabilir). Çöp Kutusu simgesine çift tık: liste, Geri al, Kalıcı sil, Çöpü Boşalt; kalıcı silme süresi 7 / 30 / 90 gün / hiç (varsayılan 30).
 - **Q178:** VM başına kilit yok; uygulama kilidi + disk şifreleme yeterli.
@@ -192,8 +192,8 @@
 - **Q182 (yapılacak):** CLI: --json çıktı, anlık görüntü komutları (al/geri yükle/sil), OStore'dan indirme.
 - **Q183 (yapılacak):** Etkinlik Monitörü'nde son 5 dakikalık CPU/bellek/disk/ağ geçmiş grafikleri.
 - **Q184 (yapılacak):** İlk açılışta atlanabilir 5 adımlık tanıtım turu; Yardım'dan yeniden açılır.
-- **Q185 (yapılacak):** VM başına ses düzeyi ve sessiz düğmesi; arka plandayken sustur seçeneği; mikrofon girişi (izinle).
-- **Q186 (yapılacak):** VM penceresi menüsünde hazır çözünürlükler (640×480 … 1920×1080).
+- **Q185:** Durum çubuğunda 🔊 ses düzeyi (kaydırıcı, Sessiz, Arka plandayken sustur); ana makinenin karıştırıcısında QEMU sürecinin ses düzeyi ayarlanır (Windows Core Audio, Linux PulseAudio/PipeWire; macOS'ta uygulama başına ses düzeyi yok). Mikrofon girişi Ayarlar → Ses'ten, açarken izin sorulur (Intel HD Audio).
+- **Q186:** VM penceresi sağ tık → "Çözünürlük…": 640×480 … 1920×1080 ya da "Misafir seçsin"; ekran kartına önerilen çözünürlük olarak verilir (VGA/VirtIO), pencere boyutu buna göre ayarlanır.
 - **Q187:** VM pencerelerinde arama kutusunun yanında Durum / Sistem / Etiket filtreleri; filtre açıkken klasörün alt klasörlerindeki VM'ler de listelenir.
 - **Q188 (yapılacak):** Biçimli notlar ve nota ekran görüntüsü iliştirme.
 - **Q189:** Tepside Son Açılanlar, Tümünü duraklat/sürdür, bellek kullanımı özeti.

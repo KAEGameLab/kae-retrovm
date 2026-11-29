@@ -83,6 +83,9 @@ class QemuRunner extends EventEmitter {
   /** env: { qemuDir, firmware, accel, platform, hostArch, swtpm, store, audioBackend } */
   constructor(env) { super(); this.env = env; this.running = new Map(); }
 
+  /** Q175: ağ kablosunu çek / tak */
+  async setLink(id, up) { await this._withQmp(id, (q) => q.exec('set_link', { name: 'n0', up: !!up })); const r = this.running.get(id); if (r) r.linkDown = !up; return !!up; }
+  pidOf(id) { const r = this.running.get(id); if (r && r.proc) return r.proc.pid; const x = this.external(id); return x ? x.pid : null; }
   /** Q152: QEMU sürecinin işlemci önceliği (dusuk / normal / yuksek). Yetki yoksa not düşer. */
   setPriority(id, p = 'normal') {
     const r = this.running.get(id); if (!r || !r.proc || !r.proc.pid) return false;
@@ -97,7 +100,7 @@ class QemuRunner extends EventEmitter {
   isRunning(id) { return this.running.has(id) || !!this.external(id); }
   info(id) {
     const r = this.running.get(id);
-    if (r) return { wsPort: r.ports.ws, serialPort: r.ports.serial, gdbPort: r.ports.gdb, state: r.state, notes: r.notes, startedAt: r.startedAt };
+    if (r) return { wsPort: r.ports.ws, serialPort: r.ports.serial, gdbPort: r.ports.gdb, state: r.state, notes: r.notes, startedAt: r.startedAt, linkDown: !!r.linkDown };
     const x = this.external(id);
     return x ? { wsPort: x.ports.ws, serialPort: x.ports.serial, gdbPort: x.ports.gdb, state: 'running', notes: x.notes || [], external: true, startedAt: x.at ? Date.parse(x.at) : null } : null;
   }

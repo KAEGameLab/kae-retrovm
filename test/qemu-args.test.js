@@ -82,3 +82,22 @@ test('Disk biçimleri ve argüman ayrıştırma', () => {
   assert.strictEqual(formatFor('a.img'), 'raw');
   assert.deepStrictEqual(splitArgs(`-a 'b c' d`), ['-a', 'b c', 'd']);
 });
+
+test('Q157 saat: otomatik / UTC / sabit tarih', () => {
+  assert.doesNotMatch(argStr(buildQemuCommand(vmFor('Ubuntu'), ctx())), /-rtc base=localtime/);
+  assert.doesNotMatch(argStr(buildQemuCommand(vmFor('Windows 10', { clock: 'utc' }), ctx())), /-rtc base=localtime/);
+  assert.match(argStr(buildQemuCommand(vmFor('Ubuntu', { clock: 'local' }), ctx())), /-rtc base=localtime/);
+  assert.match(argStr(buildQemuCommand(vmFor('Windows 98', { clockDate: '1999-12-31', clockTime: '23:58' }), ctx())), /-rtc base=1999-12-31T23:58:00,clock=vm/);
+});
+
+test('Q175 iç ağ ve yavaş ağ, Q185 mikrofon, Q186 çözünürlük', () => {
+  const a = argStr(buildQemuCommand(vmFor('Windows 98', { net: { mode: 'internal', internal: 'lan', model: 'ne2k_pci' } }), ctx()));
+  const b = argStr(buildQemuCommand(vmFor('Windows XP', { net: { mode: 'internal', internal: 'lan', model: 'rtl8139' } }), ctx()));
+  const mc = (s) => /-netdev socket,id=n0,mcast=([\d.:]+)/.exec(s)[1];
+  assert.strictEqual(mc(a), mc(b), 'aynı ağ adı aynı grup');
+  assert.notStrictEqual(mc(a), mc(argStr(buildQemuCommand(vmFor('Windows XP', { net: { mode: 'internal', internal: 'baska' } }), ctx()))));
+  assert.match(argStr(buildQemuCommand(vmFor('Ubuntu', { net: { mode: 'nat', model: 'e1000', slow: 'modem' } }), ctx())), /filter-buffer,id=yavas0,netdev=n0,queue=all,interval=150000/);
+  assert.match(argStr(buildQemuCommand(vmFor('Ubuntu', { audio: 'hda' }), ctx())), /hda-output,audiodev=snd0/);
+  assert.match(argStr(buildQemuCommand(vmFor('Ubuntu', { audio: 'hda', mic: true }), ctx())), /hda-duplex,audiodev=snd0/);
+  assert.match(argStr(buildQemuCommand(vmFor('Ubuntu', { display: { vga: 'std', xres: 1024, yres: 768 } }), ctx())), /-device VGA[^ ]*,xres=1024,yres=768/);
+});

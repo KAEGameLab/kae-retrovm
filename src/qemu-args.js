@@ -105,7 +105,8 @@ function buildQemuCommand(vm, ctx) {
     a.push('-vga', vga === 'cirrus' ? 'cirrus' : 'std');
   } else {
     const vram = vm.display && vm.display.vram && ['std', 'cirrus', 'vmware'].includes(vga) ? `,vgamem_mb=${vm.display.vram}` : '';
-    a.push('-vga', 'none', '-device', (VGA_DEVICES[vga] || 'VGA') + vram);
+    const d = vm.display || {}; const edid = d.xres && d.yres && ['std', 'virtio', 'virtio-gpu'].includes(vga) ? `,xres=${+d.xres},yres=${+d.yres}` : ''; // Q186
+    a.push('-vga', 'none', '-device', (VGA_DEVICES[vga] || 'VGA') + vram + edid);
   }
   a.push('-display', 'none');
   a.push('-vnc', `127.0.0.1:${ctx.ports.vnc},websocket=127.0.0.1:${ctx.ports.ws},lossy=off`);
@@ -117,7 +118,7 @@ function buildQemuCommand(vm, ctx) {
     a.push('-audiodev', `${vm.audio === 'none' ? 'none' : backend},id=snd0`, '-machine', 'audiodev=snd0');
   } else if (vm.audio && vm.audio !== 'none') {
     a.push('-audiodev', `${backend},id=snd0`);
-    if (vm.audio === 'hda') a.push('-device', q35 ? 'ich9-intel-hda' : 'intel-hda', '-device', 'hda-duplex,audiodev=snd0');
+    if (vm.audio === 'hda') a.push('-device', q35 ? 'ich9-intel-hda' : 'intel-hda', '-device', `${vm.mic ? 'hda-duplex' : 'hda-output'},audiodev=snd0`);
     else if (vm.audio === 'ac97') a.push('-device', 'AC97,audiodev=snd0');
     else if (vm.audio === 'sb16') {
       a.push('-device', 'sb16,audiodev=snd0', '-device', 'adlib,audiodev=snd0');
@@ -197,6 +198,11 @@ function buildQemuCommand(vm, ctx) {
     if (net.mode === 'bridge') {
       a.push('-netdev', `tap,id=n0,ifname=${net.tap || 'RetroVM-TAP'}${ctx.platform === 'win32' ? '' : ',script=no,downscript=no'}`);
       if (ctx.platform === 'win32') notes.push('Köprü modu için TAP-Windows bağdaştırıcısı gerekir.');
+    } else if (net.mode === 'internal') {
+      // Aynı ağ adı → aynı çok noktaya yayın grubu (ana makine dışına çıkmaz)
+      const name = String(net.internal || 'retrovm');
+      let h = 0; for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      a.push('-netdev', `socket,id=n0,mcast=230.0.${(h >> 8) & 255}.${(h & 255) || 1}:${20000 + (h % 20000)},localaddr=127.0.0.1`);
     } else {
       const fwd = (net.forwards || [])
         .filter((f) => f.host && f.guest)
@@ -207,6 +213,9 @@ function buildQemuCommand(vm, ctx) {
     }
     if (arch === 'm68k') a.push('-nic', 'user,model=dp83932');
     else a.push('-device', `${model},netdev=n0`);
+    // Q175: yavaş ağ benzetimi — paketler aralıklarla bırakılır (gecikme ekler)
+    const DELAY = { isdn: 40000, modem: 150000, uydu: 600000 };
+    if (arch !== 'm68k' && DELAY[net.slow]) a.push('-object', `filter-buffer,id=yavas0,netdev=n0,queue=all,interval=${DELAY[net.slow]}`);
   }
 
   // --- USB + giriş aygıtları ---
@@ -244,7 +253,11 @@ function buildQemuCommand(vm, ctx) {
   }
 
   // --- Saat ---
-  if (['windows', 'dos'].includes(vm.os)) a.push('-rtc', 'base=localtime');
+  // Q157: otomatik (Windows/DOS yerel saat, diğerleri UTC), elle yerel/UTC ya da sabit başlangıç tarihi
+  const clock = vm.clock || 'auto';
+  const local = clock === 'local' || (clock === 'auto' && ['windows', 'dos'].includes(vm.os));
+  if (vm.clockDate && /^\d{4}-\d{2}-\d{2}$/.test(vm.clockDate)) a.push('-rtc', `base=${vm.clockDate}T${/^\d{2}:\d{2}$/.test(vm.clockTime || '') ? vm.clockTime : '09:00'}:00,clock=vm`);
+  else if (local) a.push('-rtc', 'base=localtime');
 
   // --- Kontrol kanalları ---
   a.push('-qmp', `tcp:127.0.0.1:${ctx.ports.qmp},server=on,wait=off`);

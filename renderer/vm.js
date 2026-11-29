@@ -121,6 +121,11 @@
   }
   // Ana bilgisayarın yakaladığı tuş birleşimleri (Win, Alt+Tab…) için "Tuşlar" menüsü
   const K = { ctrl: [0xffe3, 'ControlLeft'], alt: [0xffe9, 'AltLeft'], del: [0xffff, 'Delete'], win: [0xffeb, 'MetaLeft'], tab: [0xff09, 'Tab'], esc: [0xff1b, 'Escape'], f4: [0xffc1, 'F4'], prt: [0xff61, 'PrintScreen'], f1: [0xffbe, 'F1'], f2: [0xffbf, 'F2'], f7: [0xffc4, 'F7'], bsp: [0xff08, 'Backspace'] };
+  // Q158: kendi kombinasyonlar için tüm F tuşları, harfler, rakamlar ve birkaç özel tuş
+  for (let i = 1; i <= 12; i++) K['f' + i] = [0xffbe + i - 1, 'F' + i];
+  for (let c = 97; c <= 122; c++) K[String.fromCharCode(c)] = [c, 'Key' + String.fromCharCode(c - 32)];
+  for (let d = 0; d <= 9; d++) K[String(d)] = [0x30 + d, 'Digit' + d];
+  Object.assign(K, { shift: [0xffe1, 'ShiftLeft'], enter: [0xff0d, 'Enter'], space: [0x20, 'Space'] });
   function combo(...names) {
     if (!rfb) return;
     names.forEach((n) => rfb.sendKey(K[n][0], K[n][1], true));
@@ -139,7 +144,80 @@
       { label: 'Ctrl+Alt+F2 (Linux konsol 2)', fn: () => combo('ctrl', 'alt', 'f2') },
       { label: 'Ctrl+Alt+F7 (Linux masaüstü)', fn: () => combo('ctrl', 'alt', 'f7') },
       { label: 'Ctrl+Alt+Backspace', fn: () => combo('ctrl', 'alt', 'bsp') },
+      ...(customKeys().length ? ['-', ...customKeys().map((c) => ({ label: c.label, fn: () => combo(...c.keys) }))] : []),
+      '-', { label: 'Kendi kombinasyonum…', fn: () => customKeyDialog() },
     ]);
+  }
+  // Q158: kullanıcının kaydettiği tuş kombinasyonları (tüm VM'lerde ortak, settings.customKeys)
+  let appSettings = {};
+  const customKeys = () => (appSettings.customKeys || []).filter((c) => (c.keys || []).every((k) => K[k]));
+  const KEYNAME = { ctrl: 'Ctrl', alt: 'Alt', shift: 'Shift', win: 'Win', esc: 'Esc', tab: 'Tab', bsp: 'Backspace', del: 'Delete', prt: 'Print Screen' };
+  const keyLabel = (k) => KEYNAME[k] || k.toUpperCase();
+  function keyFromEvent(e) {
+    const m = { Control: 'ctrl', Alt: 'alt', Shift: 'shift', Meta: 'win', OS: 'win', Escape: 'esc', Tab: 'tab', Backspace: 'bsp', Delete: 'del', PrintScreen: 'prt', Enter: 'enter', ' ': 'space' };
+    let k = m[e.key] || (/^F\d{1,2}$/.test(e.key) ? e.key.toLowerCase() : e.key.length === 1 ? e.key.toLowerCase() : null);
+    return k && K[k] ? k : null;
+  }
+  async function customKeyDialog() {
+    const keys = [];
+    const html = `<div class="hint">${esc(t('Göndermek istediğiniz tuşlara sırayla basın (en fazla 4). Kaydedince menüde görünür.'))}</div><div class="ck-show" style="margin:10px 0;padding:8px;border:1px solid #000;background:#fff;min-height:20px;font-weight:bold" data-notr>—</div>
+      <div class="row"><label style="width:60px">${esc(t('Ad:'))}</label><input class="field" data-in="label" placeholder="${esc(t('ör. Ctrl+Alt+F3'))}"></div>
+      ${customKeys().length ? `<div class="hint" style="margin-top:6px">${esc(t('Kayıtlı:'))} <span data-notr>${customKeys().map((c) => esc(c.label)).join(' · ')}</span> <a href="#" class="ck-clear">${esc(t('hepsini sil'))}</a></div>` : ''}`;
+    const onKey = (e) => {
+      if (e.target.matches && e.target.matches('input')) return;
+      e.preventDefault(); e.stopPropagation(); const k = keyFromEvent(e); if (!k || keys.includes(k) || keys.length >= 4) return;
+      keys.push(k); const s = $('.ck-show'); if (s) s.textContent = keys.map(keyLabel).join('+'); const l = $('[data-in=label]'); if (l && !l.dataset.touched) l.value = keys.map(keyLabel).join('+');
+    };
+    addEventListener('keydown', onKey, true);
+    setTimeout(() => { const l = $('[data-in=label]'); if (l) { l.addEventListener('input', () => { l.dataset.touched = 1; }); l.blur(); } const c = $('.ck-clear'); if (c) c.addEventListener('click', async (e) => { e.preventDefault(); appSettings = await api.setSettings({ customKeys: [] }); c.parentElement.remove(); }); }, 50);
+    const r = await dialog({ icon: 'none', title: 'Kendi tuş kombinasyonum', html, buttons: [{ label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Kaydet ve gönder', value: 'ok', default: true }] });
+    removeEventListener('keydown', onKey, true);
+    if (r.button !== 'ok' || !keys.length) return;
+    const label = (r.inputs.label || '').trim() || keys.map(keyLabel).join('+');
+    appSettings = await api.setSettings({ customKeys: [...(appSettings.customKeys || []).filter((c) => c.label !== label), { label, keys }].slice(-12) });
+    combo(...keys);
+  }
+  // Q186: hazır çözünürlükler
+  const RESOLUTIONS = [[640, 480], [800, 600], [1024, 768], [1280, 720], [1280, 1024], [1920, 1080]];
+  function resMenu(anchor) {
+    const d = vm.display || {}; const cur = d.xres ? `${d.xres}×${d.yres}` : '';
+    popup(anchor, [
+      { label: t('Çözünürlük (misafir destekliyorsa)'), disabled: true },
+      ...RESOLUTIONS.map(([w, hh]) => ({ label: `${cur === `${w}×${hh}` ? '✓ ' : ''}${w}×${hh}`, fn: () => setResolution(w, hh) })),
+      '-', { label: `${!cur ? '✓ ' : ''}${t('Misafir seçsin')}`, fn: () => setResolution(0, 0) },
+    ]);
+  }
+  async function setResolution(w, hh) {
+    const display = { ...(vm.display || {}), xres: w || null, yres: hh || null };
+    vm.display = display; await api.updateVM(id, { display });
+    const live = (display.vga === 'virtio' || display.vga === 'virtio-gpu') && rfb && w;
+    if (w) { scale = '1'; applyScale && applyScale(); api.win && api.win('fit', { w, h: hh + 90 }); }
+    if (!live && (state === 'running' || state === 'paused')) dialog({ icon: 'vm', title: t('{a}×{b} seçildi', { a: w || '—', b: hh || '—' }), text: w ? 'Ekran kartına bu çözünürlük önerilir; makine yeniden başlatılınca geçerli olur. Misafirin içinden de seçebilirsiniz.' : 'Çözünürlüğü yeniden misafir seçecek (yeniden başlatınca).' });
+  }
+  // Q185: ses düzeyi paneli
+  function volumePanel(anchor) {
+    document.querySelectorAll('.vol-panel').forEach((x) => x.remove());
+    const v = vm.volume === undefined ? 100 : vm.volume;
+    const p = h(`<div class="dropdown show vol-panel" style="padding:8px 10px;width:190px"><div style="display:flex;align-items:center;gap:6px"><span aria-hidden="true">🔈</span><input type="range" min="0" max="100" step="5" value="${v}" aria-label="${esc(t('Ses düzeyi'))}" style="flex:1"><span class="vol-v" data-notr>${v}%</span></div>
+      <label style="display:flex;gap:4px;margin-top:6px"><input type="checkbox" class="vol-mute" ${vm.muted ? 'checked' : ''}> ${esc(t('Sessiz'))}</label>
+      <label style="display:flex;gap:4px"><input type="checkbox" class="vol-bg" ${vm.bgMute ? 'checked' : ''}> ${esc(t('Arka plandayken sustur'))}</label><div class="hint vol-msg"></div></div>`);
+    document.body.appendChild(p);
+    const r = anchor.getBoundingClientRect(); Object.assign(p.style, { left: Math.min(r.left, innerWidth - 200) + 'px', top: Math.max(0, r.top - p.offsetHeight - 4) + 'px' });
+    const apply = async () => {
+      const lv = +$('input[type=range]', p).value; const m = $('.vol-mute', p).checked; $('.vol-v', p).textContent = lv + '%';
+      vm.volume = lv; vm.muted = m; updateStatus();
+      const ok = await api.setVolume(id, lv, m).catch(() => false);
+      $('.vol-msg', p).textContent = ok || state !== 'running' ? '' : t('Misafir ses çalmaya başlayınca uygulanır.');
+    };
+    let tm = null; $('input[type=range]', p).addEventListener('input', () => { clearTimeout(tm); $('.vol-v', p).textContent = $('input[type=range]', p).value + '%'; tm = setTimeout(apply, 250); });
+    $('.vol-mute', p).addEventListener('change', apply);
+    $('.vol-bg', p).addEventListener('change', async (e) => { vm.bgMute = e.target.checked; await api.updateVM(id, { bgMute: vm.bgMute }); });
+    setTimeout(() => addEventListener('mousedown', function rm(e) { if (!p.contains(e.target)) { p.remove(); removeEventListener('mousedown', rm); } }), 0);
+  }
+  // Q175: ağ kablosu
+  async function toggleCable() {
+    const down = !(info && info.linkDown);
+    try { await api.setLink(id, down ? false : true); info = { ...(info || {}), linkDown: down }; updateStatus(); } catch (err) { dialog({ icon: 'stop', title: 'İşlem başarısız', text: err.message }); }
   }
   function usbMenu(anchor) {
     const devs = (vm.usb && vm.usb.devices) || [];
@@ -195,10 +273,10 @@
   // ---------- Durum çubuğu ----------
   function updateStatus() {
     const notes = (info && info.notes) || [];
-    const netOn = vm.net && vm.net.mode !== 'none' && state === 'running';
+    const netOn = vm.net && vm.net.mode !== 'none' && state === 'running' && !(info && info.linkDown);
     const usbOn = !!(vm.usb && vm.usb.devices && vm.usb.devices.length) && state === 'running';
     const led = (k, label, on, tip) => `<span class="led2 ${on ? 'on' : ''}" data-led="${k}" id="led-${k}" title="${tip}" role="button" tabindex="0"><i></i>${label}</span>`;
-    $('#status').innerHTML = `${led('hd', 'HD', false, 'Disk etkinliği')}${led('cd', 'CD', !!vm.iso, 'CD/ISO')}${led('net', 'NET', netOn, 'Ağ')}${led('usb', 'USB', usbOn, 'USB cihazları')}${led('mouse', 'FARE', $('#capHint') && $('#capHint').classList.contains('show'), 'Fare yakalandı')}
+    $('#status').innerHTML = `${led('hd', 'HD', false, 'Disk etkinliği')}${led('cd', 'CD', !!vm.iso, 'CD/ISO')}${led('net', 'NET', netOn, 'Ağ')}${led('usb', 'USB', usbOn, 'USB cihazları')}${vm.audio && vm.audio !== 'none' ? `<span class="led2 snd ${vm.muted ? 'muted' : ''}" data-led="snd" id="led-snd" title="${esc(t('Ses düzeyi'))}" role="button" tabindex="0">${vm.muted ? '🔇' : '🔊'} <span data-notr>${vm.muted ? '' : (vm.volume === undefined ? 100 : vm.volume) + '%'}</span></span>` : ''}${led('mouse', 'FARE', $('#capHint') && $('#capHint').classList.contains('show'), 'Fare yakalandı')}
       <span class="perf"><span class="m">CPU <span class="bar cpu"><i id="pfCpu" style="width:0"></i></span></span><span class="m">RAM <span class="bar ram"><i id="pfRam" style="width:0"></i></span></span><span class="m" id="pfDisk">Disk 0 KB/s</span></span>
       <span class="grow" title="${esc(notes.join('\n'))}">${notes.length ? '⚠︎ ' + esc(notes[0]) : ''}</span>
       <span>${fmtRam(vm.ram)} · ${vm.cpus} CPU · ${esc(vm.arch)} · ${esc(host.accel || '')}</span><span>${esc(t('{a}: klavyeyi bırak', { a: t(window.RVKeys.label('birak')) }))}</span>`;
@@ -221,7 +299,8 @@
     if (k === 'cd') return isoMenu(l);
     if (k === 'usb') return usbMenu(l);
     if (k === 'hd') return popup(l, (vm.disks || []).map((d) => ({ label: `${d.path.split(/[\\/]/).pop()} · ${d.format || ''}`, disabled: true })).concat(vm.disks && vm.disks.length ? [] : [{ label: 'Disk yok', disabled: true }]));
-    if (k === 'net') return popup(l, [{ label: `${t('Ağ:')} ${(vm.net && vm.net.mode || 'nat').toUpperCase()}`, disabled: true }]);
+    if (k === 'net') return popup(l, [{ label: `${t('Ağ:')} ${(vm.net && vm.net.mode || 'nat').toUpperCase()}${vm.net && vm.net.slow ? ' · ' + t('yavaş ağ') : ''}`, disabled: true }, ...(state === 'running' || state === 'paused') && vm.net && vm.net.mode !== 'none' ? [{ label: info && info.linkDown ? t('Ağ kablosunu tak') : t('Ağ kablosunu çek'), fn: toggleCable }] : []]);
+    if (k === 'snd') return volumePanel(l);
     if (k === 'mouse') return popup(l, [{ label: t('{a}: klavyeyi bırak', { a: t(window.RVKeys.label('birak')) }), disabled: true }]);
   }
 
@@ -393,10 +472,10 @@
   async function init() {
     [vm, host] = await Promise.all([api.getVM(id), api.hostInfo()]);
     if (!vm) { document.body.textContent = 'VM bulunamadı'; return; }
-    const settings = await api.getSettings();
+    const settings = await api.getSettings(); appSettings = settings;
     window.RVUI.applyTheme.locale = host.locale;
     window.RVUI.applyTheme(settings); window.RVKeys.set(settings.shortcuts);
-    api.onSettings((s) => { window.RVUI.applyTheme(s); window.RVKeys.set(s.shortcuts); updateStatus && updateStatus(); });
+    api.onSettings((s) => { appSettings = s; window.RVUI.applyTheme(s); window.RVKeys.set(s.shortcuts); updateStatus && updateStatus(); });
     window.RVPlugins.applyContributions();
     if (api.onStats) api.onStats(onStats);
     scale = (vm.display && vm.display.scale) || 'fit';
@@ -410,7 +489,9 @@
         { label: 'Ekran görüntüsü al (PNG)', disabled: !on, fn: () => screenshotPng().catch((err) => dialog({ icon: 'stop', title: 'Kaydedilemedi', text: err.message })) }, '-',
         { label: 'CD/ISO…', disabled: !on, fn: () => isoMenu({ x: e.clientX, y: e.clientY }) },
         { label: 'Küçük pencere', fn: () => api.win('pip') },
-        { label: 'Tam ekran', fn: () => (document.fullscreenElement ? document.exitFullscreen() : $('#screen').requestFullscreen()) }, '-',
+        { label: 'Tam ekran', fn: () => (document.fullscreenElement ? document.exitFullscreen() : $('#screen').requestFullscreen()) },
+        { label: 'Çözünürlük…', fn: () => resMenu({ x: e.clientX, y: e.clientY }) },
+        ...(on && vm.net && vm.net.mode !== 'none' ? [{ label: info && info.linkDown ? 'Ağ kablosunu tak' : 'Ağ kablosunu çek', fn: toggleCable }] : []), '-',
         { label: 'Ayarlar…', fn: () => api.openSettingsInMain && api.openSettingsInMain(id) },
       ]);
     };
