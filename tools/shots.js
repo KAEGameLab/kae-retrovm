@@ -242,6 +242,30 @@ module.exports = async function shots(app, ctx) {
     await js(main, `[...document.querySelectorAll('.vm-icon')].find(e => e.querySelector('.label').textContent === 'Alpine Linux').classList.add('drop-iso'); 0`); await sleep(300);
     await shot(main, '98-iso-birak-ve-kisayol.png');
   }
+  if (plan.includes('g3')) {
+    // Q164 renkli/iç içe klasörler, Q187 filtreler, Q177 çöp kutusu, Q166 ayar geçmişi
+    const byName = (n) => store.list().find((v) => v.name === n);
+    store.update(byName('FreeDOS').id, { group: 'Oyun/DOS' });
+    await js(main, `window.retrovm.setSettings({ groups: ['İş', 'Oyun', 'Oyun/DOS', 'Oyun/Windows 9x'], groupColors: { 'Oyun': '#e07a3f', 'Oyun/DOS': '#4cae4c', 'İş': '#4a8fe0' }, desktopAliases: [] }).then(() => location.reload()); 0`); await sleep(3500);
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openManager('Oyun'); 0`); await sleep(900);
+    await shot(main, '99-renkli-ic-ice-klasorler.png');
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openManager(); 0`); await sleep(700);
+    await js(main, `const f = document.querySelector('.vm-filter[data-f=os]'); f.value = 'linux'; f.dispatchEvent(new Event('change')); 0`); await sleep(500);
+    await shot(main, '100-filtreler.png');
+    // Ayar geçmişi: iki değişiklik kaydet
+    const w98 = byName('Windows 98 SE');
+    await js(main, `(async () => { const id = ${JSON.stringify(w98.id)}; await window.retrovm.updateVM(id, { ram: 128 }, { history: true }); await window.retrovm.updateVM(id, { ram: 256, cpus: 1, audio: 'sb16' }, { history: true }); })(); 0`); await sleep(800);
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); location.reload(); 0`); await sleep(3000);
+    await js(main, `__rv.openSettings(__rv.vms.find(v=>v.name==='Windows 98 SE'), 1); setTimeout(() => document.querySelector('[data-hist-open]').click(), 600); 0`); await sleep(1500);
+    await shot(main, '101-ayar-gecmisi.png');
+    await js(main, `document.querySelectorAll('.modal-backdrop').forEach(b=>b.remove()); document.querySelectorAll('.window').forEach(w=>w.remove()); 0`);
+    // Çöp kutusu: bir klon oluşturup çöpe at
+    const cl = await store.clone(byName('Mac OS 9.2').id, 'Eski Deneme');
+    await js(main, `location.reload(); 0`); await sleep(3000);
+    await js(main, `window.retrovm.deleteVM(${JSON.stringify(cl.id)}, { trash: true }).then(() => { document.querySelector('#trashIcon').dispatchEvent(new MouseEvent('dblclick')); }); 0`); await sleep(1500);
+    await shot(main, '102-cop-kutusu.png');
+    console.log('TRASH', JSON.stringify(store.trashList().map((x) => x.name)));
+  }
   if (plan.includes('main')) { await js(main, `__rv.openManager('Oyun')`); await sleep(400); await shot(main, '03-electron-masaustu.png'); }
   if (plan.includes('settings')) { await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openSettings(__rv.vms.find(v=>v.name==='Windows 11'), 1)`); await sleep(600); await shot(main, '06-ayarlar-sistem.png');
     await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openSettings(__rv.vms.find(v=>v.name==='Windows 11'), 8)`); await sleep(900); await shot(main, '07-ayarlar-gelismis.png'); }

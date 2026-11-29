@@ -171,9 +171,9 @@
 - **Q161 (yapılacak):** Kayıt menüsüne GIF'in yanında "Video (WebM, sesli)".
 - **Q162 (yapılacak):** Yerel hata günlüğü; Sorun Bildir bunu GitHub sorununa ekler. Hiçbir şey kendiliğinden gönderilmez.
 - **Q163:** Aynı anda çalışan VM sayısına sınır yok; yalnızca bellek uyarısı (mevcut ön kontrol).
-- **Q164 (yapılacak):** Renkli klasörler ve iç içe klasörler.
+- **Q164:** Renkli klasörler (8 renk) ve iç içe klasörler ("Oyun/DOS" biçiminde saklanır). Klasöre sağ tık: Aç, Alt klasör oluştur, Renk, Yeniden adlandır, Sil (içindeki VM'ler üst klasöre taşınır). Yeni Klasör penceresinde konum ve renk seçilir.
 - **Q165:** Dosya menüsünde ve tepside "Son Açılanlar" (son 5 VM, tek tıkla başlat; Ctrl+1…5).
-- **Q166 (yapılacak):** VM ayarlarında "Geçmiş": son 10 değişiklik, tarihli, tek tıkla eski ayara dön.
+- **Q166:** VM Ayarları → "Geçmiş…": Ayarlar penceresinden yapılan son 10 değişiklik (tarih, eski → yeni değer); "Bu değişiklikten önceki hâline dön" ile geri alınır (geri alma da geçmişe yazılır).
 - **Q167 (yapılacak):** Donanım şablonları: hazır ("1995 ofis PC", "1998 oyun PC", "2005 XP makinesi"…) + bir VM'in ayarlarını kendi şablonu olarak kaydetme; sihirbazda seçilir.
 - **Q168 (yapılacak):** Latin harflerde piksel yazı tipi; Arapça ve özel harflerde okunaklı uyumlu yedek yazı tipi otomatik.
 - **Q169 (yapılacak):** v1.0.0R GitHub yayın notu 10 dilde.
@@ -184,7 +184,7 @@
 - **Q174 (yapılacak):** Gamepad: modern sistemlere USB ile geçir; DOS/Win9x için gamepad tuşlarını klavye tuşlarına eşleştirme ekranı.
 - **Q175 (yapılacak):** Ağ: VM'ler arası özel iç ağ (aynı ad), VM penceresinde "ağ kablosunu çek/tak", hız sınırlama (ör. 56k modem).
 - **Q176:** VM kartında kaplanan disk boyutu.
-- **Q177 (yapılacak):** Çöp kutusu: silinen VM'ler geri alınabilir; kalıcı silme süresi seçilebilir (7 / 30 / 90 gün / hiç).
+- **Q177:** Silerken varsayılan "Çöp Kutusu'na taşı" (geri alınabilir). Çöp Kutusu simgesine çift tık: liste, Geri al, Kalıcı sil, Çöpü Boşalt; kalıcı silme süresi 7 / 30 / 90 gün / hiç (varsayılan 30).
 - **Q178:** VM başına kilit yok; uygulama kilidi + disk şifreleme yeterli.
 - **Q179 (yapılacak):** Ekran filtreleri: geliştirilmiş CRT (eğrilik, parlama), yumuşatma (bilinear), LCD / Game Boy yeşili.
 - **Q180 (yapılacak):** VM açılışında BIOS yazıları yerine kısa RetroVM açılış logosu (ESC ile açılış menüsü).
@@ -194,7 +194,7 @@
 - **Q184 (yapılacak):** İlk açılışta atlanabilir 5 adımlık tanıtım turu; Yardım'dan yeniden açılır.
 - **Q185 (yapılacak):** VM başına ses düzeyi ve sessiz düğmesi; arka plandayken sustur seçeneği; mikrofon girişi (izinle).
 - **Q186 (yapılacak):** VM penceresi menüsünde hazır çözünürlükler (640×480 … 1920×1080).
-- **Q187 (yapılacak):** Ana pencerede durum / sistem / etiket filtreleri.
+- **Q187:** VM pencerelerinde arama kutusunun yanında Durum / Sistem / Etiket filtreleri; filtre açıkken klasörün alt klasörlerindeki VM'ler de listelenir.
 - **Q188 (yapılacak):** Biçimli notlar ve nota ekran görüntüsü iliştirme.
 - **Q189:** Tepside Son Açılanlar, Tümünü duraklat/sürdür, bellek kullanımı özeti.
 - **Q190 (yapılacak):** Sihirbaz: ISO'yu tanıyıp profili otomatik seçme + tek sayfalık hızlı mod.

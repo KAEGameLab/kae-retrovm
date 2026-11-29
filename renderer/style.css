@@ -590,3 +590,21 @@ body.theme-dark .vm-icon .disksz { color: #aaa; }
 .desk-icon.alias svg { width: 48px; height: 48px; }
 .desk-icon.alias .alias-arrow { position: absolute; left: 14px; top: 34px; background: #fff; border: 1px solid #000; font-size: 10px; line-height: 10px; padding: 0 1px; }
 .recent-item .state-dot { display: inline-block; }
+
+/* ---------- Klasörler ve filtreler (Q164, Q187) ---------- */
+.fcolors { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+.fcolor input { position: absolute; opacity: 0; }
+.fcolor:has(input:checked) > span { outline: 2px solid var(--ink); background: var(--accent-hi); }
+.vm-icon.folder-in .thumbwrap svg { width: 48px; height: 48px; }
+.infobar .vm-filter { width: auto; max-width: 140px; font-size: 11px; padding: 0 18px 0 3px; height: 20px; }
+.infobar .vm-filter.on { background: var(--accent-hi); font-weight: bold; }
+/* ---------- Çöp kutusu ve ayar geçmişi (Q177, Q166) ---------- */
+.trash-row { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-bottom: 1px dotted #999; }
+.trash-row .trash-ic svg { width: 32px; height: 32px; }
+.trash-row .trash-tx { flex: 1; display: flex; flex-direction: column; }
+.hist-list { max-height: 320px; overflow: auto; min-width: 420px; }
+.hist-row { border-bottom: 1px dotted #999; padding: 6px 2px; }
+.hist-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 3px; }
+.hist-ch { font-family: var(--font-small); font-size: 11px; padding-left: 8px; }
+.infobar .count { white-space: nowrap; }
+.infobar .ib-info { margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1 1 0; text-align: right; }

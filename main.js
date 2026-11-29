@@ -252,8 +252,34 @@ handle('settings:set', (e, s) => { const r = saveSettings(s); broadcast('setting
 handle('vm:list', () => store.list().map(withState));
 handle('vm:get', (e, id) => withState(store.get(id)));
 handle('vm:create', async (e, cfg) => { const vm = await store.create(cfg); broadcast('vm:changed', { id: vm.id }); return withState(vm); });
-handle('vm:update', (e, id, patch) => { const vm = store.update(id, patch); if (patch && 'priority' in patch) runner.setPriority(id, patch.priority); broadcast('vm:changed', { id }); return withState(vm); });
-handle('vm:delete', async (e, id, opts) => { if (runner.isRunning(id)) await runner.powerOff(id); store.remove(id, opts); broadcast('vm:changed', { id }); return true; });
+handle('vm:update', (e, id, patch, opts = {}) => { if (opts.history) { const b = store.get(id); if (b) recordHist(b, patch); } const vm = store.update(id, patch); if (patch && 'priority' in patch) runner.setPriority(id, patch.priority); broadcast('vm:changed', { id }); return withState(vm); });
+handle('vm:delete', async (e, id, opts = {}) => {
+  if (runner.isRunning(id)) await runner.powerOff(id);
+  if (opts.trash) store.trash(id); else store.remove(id, opts);
+  settings.recent && saveSettings({ recent: settings.recent.filter((x) => x !== id), desktopAliases: (settings.desktopAliases || []).filter((a) => a.id !== id) });
+  broadcast('vm:changed', { id }); return true;
+});
+handle('trash:list', () => store.trashList());
+handle('trash:restore', (e, id) => { const vm = store.restore(id); broadcast('vm:changed', { id }); return vm; });
+handle('trash:purge', (e, id) => { store.purge(id); return true; });
+handle('trash:empty', () => { for (const x of store.trashList()) store.purge(x.id); return true; });
+// =============== Q166: VM ayar geçmişi (son 10 değişiklik) ===============
+const HIST_SKIP = new Set(['tipsDone', 'isoAskFor', 'savedState', 'restoreTag', 'diskBytes', 'state', 'thumb', 'notes']);
+function histFile(id) { return path.join(store.dirOf(id), 'ayar-gecmisi.json'); }
+function readHist(id) { try { return JSON.parse(fs.readFileSync(histFile(id), 'utf8')); } catch { return []; } }
+function recordHist(before, patch) {
+  const old = {}; const nu = {};
+  for (const k of Object.keys(patch)) { if (HIST_SKIP.has(k)) continue; if (JSON.stringify(before[k]) !== JSON.stringify(patch[k])) { old[k] = before[k] === undefined ? null : before[k]; nu[k] = patch[k]; } }
+  if (!Object.keys(old).length) return;
+  const h = [{ at: Date.now(), old, new: nu }, ...readHist(before.id)].slice(0, 10);
+  try { fs.writeFileSync(histFile(before.id), JSON.stringify(h, null, 1)); } catch { /* yoksay */ }
+}
+handle('vm:history', (e, id) => readHist(id));
+handle('vm:historyRestore', (e, id, i) => {
+  const h = readHist(id)[i]; if (!h) throw new Error('Kayıt bulunamadı');
+  const before = store.get(id); recordHist(before, h.old);
+  const vm = store.update(id, h.old); broadcast('vm:changed', { id }); return withState(vm);
+});
 handle('vm:diskinfo', (e, id, i) => { const d = (store.get(id).disks || [])[i]; if (!d) throw new Error('Disk bulunamadı'); return store.diskInfo(d.path, d.format); });
 handle('vm:growdisk', async (e, id, i, gb) => {
   if (runner.isRunning(id)) throw new Error('Önce sanal makineyi kapatın');
@@ -604,6 +630,7 @@ async function runScheduled(vm, action, keep, rule = {}) {
   } catch (err) { scheduleNotice(vm, `Zamanlanmış işlem başarısız: ${err.message}`); }
 }
 function startScheduler() {
+  try { store.purgeOld(settings.trashDays === undefined ? 30 : +settings.trashDays); } catch { /* yoksay */ } // Q177
   setTimeout(diskCheck, 20000); setInterval(diskCheck, 30 * 60 * 1000);
   // RetroVM açılınca otomatik başlayacak VM'ler
   setTimeout(() => { for (const vm of store.list()) if (vm.schedule && vm.schedule.autostart && !vm.encrypted) openVmWindow(vm.id); }, 2500);

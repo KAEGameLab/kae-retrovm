@@ -25,7 +25,7 @@
   }
 
   const MENUS = {
-    dosya: [['Yeni Sanal Makine…', '@yeni', () => openWizard()], ['OStore…', '@ostore', () => window.RVOStore.open()], '@recent', ['Yeni Klasör', '', () => newGroup()], ['Disk İçe Aktar…', '', () => importDisk()], '-', ['Sanal Makine İçe Aktar (.retrovm / .ova)…', '', () => importVMFile()], ['VirtualBox’tan Aktar…', '', () => vboxImport(false)], '-', ['Masaüstü Arka Planı…', '', () => openDesktopPrefs()], ['Tercihler…', '@tercihler', () => openDesktopPrefs()], '-', ['Çıkış', 'Ctrl+Q', () => (api.requestQuit ? api.requestQuit() : api.win('close'))]],
+    dosya: [['Yeni Sanal Makine…', '@yeni', () => openWizard()], ['OStore…', '@ostore', () => window.RVOStore.open()], '@recent', ['Yeni Klasör', '', () => { const w = $('.window.active'); newGroup(w && w.id.startsWith('grp-') ? w.id.slice(4) : ''); }], ['Disk İçe Aktar…', '', () => importDisk()], '-', ['Sanal Makine İçe Aktar (.retrovm / .ova)…', '', () => importVMFile()], ['VirtualBox’tan Aktar…', '', () => vboxImport(false)], '-', ['Masaüstü Arka Planı…', '', () => openDesktopPrefs()], ['Tercihler…', '@tercihler', () => openDesktopPrefs()], '-', ['Çıkış', 'Ctrl+Q', () => (api.requestQuit ? api.requestQuit() : api.win('close'))]],
     duzen: [['Geri Al', 'Ctrl+Z', null, true], '-', ['Kes', 'Ctrl+X', null, true], ['Kopyala', 'Ctrl+C', null, true], ['Yapıştır', 'Ctrl+V', null, true], ['Tümünü Seç', 'Ctrl+A', null, true]],
     makine: [['Başlat', '@baslat', () => selected() && startVM(selected())], ['Ayarlar…', '@ayarlar', () => selected() && openSettings(selected())], ['Bilgi Al', '@bilgi', () => selected() && openInfo(selected())], '-',
       ['Klonla…', '', () => selected() && cloneVM(selected())], ['Dışa Aktar…', '', () => selected() && exportVM(selected())], ['Etiket', '', () => selected() && pickLabel(selected())], ['Klasöre Taşı…', '', () => selected() && moveToGroup(selected())], '-', ['Çöp Kutusuna At', '@sil', () => selected() && trashVM(selected())]],
@@ -130,7 +130,7 @@
     const box = $('#deskIcons'); box.innerHTML = '';
     items.forEach((it) => { const el = deskIcon(it.label, it.icon, it.fn); if (it.title) el.title = it.title; box.appendChild(el); });
     box.appendChild(h('<div id="deskFolders" style="display:contents"></div>'));
-    const trash = deskIcon('Çöp Kutusu', I.trashIcon(), () => {});
+    const trash = deskIcon('Çöp Kutusu', I.trashIcon(), () => openTrash());
     trash.id = 'trashIcon'; makeDropTarget(trash, (id) => trashVM(vms.find((v) => v.id === id)));
     box.appendChild(trash);
     renderDeskFolders(); setupDesktopDrop(); renderDeskAliases();
@@ -144,13 +144,7 @@
   function renderDeskFolders() {
     const box = $('#deskFolders'); if (!box) return;
     box.innerHTML = '';
-    (settings.groups || []).forEach((g) => {
-      const n = vms.filter((v) => v.group === g).length;
-      const el = deskIcon(`${g} (${n})`, I.folderIcon(), () => openManager(g));
-      el.classList.add('folder');
-      makeDropTarget(el, async (id) => { await api.updateVM(id, { group: g }); await refresh(); });
-      box.appendChild(el);
-    });
+    (settings.groups || []).filter((g) => !g.includes('/')).forEach((g) => box.appendChild(folderItem(g, deskIcon)));
   }
   async function dropIso(vm, file) {
     const name = file.split(/[\\/]/).pop();
@@ -191,6 +185,55 @@
     const trash = $('#trashIcon');
     if (trash) trash.addEventListener('drop', (e) => { const id = e.dataTransfer.getData('text/x-alias'); if (id) { e.preventDefault(); e.stopPropagation(); trash.classList.remove('selected'); removeAlias(id); } }, true);
   }
+  // ================= Klasörler (Q164): renkli ve iç içe ("Üst/Alt" biçiminde saklanır) =================
+  const FOLDER_COLORS = [['', 'Varsayılan'], ['#e8c547', 'Sarı'], ['#e07a3f', 'Turuncu'], ['#d9534f', 'Kırmızı'], ['#b06ad1', 'Mor'], ['#4a8fe0', 'Mavi'], ['#4cae4c', 'Yeşil'], ['#8a8a8a', 'Gri']];
+  const folderName = (g) => g.split('/').pop();
+  const childGroups = (g) => (settings.groups || []).filter((x) => x.startsWith(g + '/') && !x.slice(g.length + 1).includes('/'));
+  const inFolderTree = (v, g) => v.group === g || (v.group || '').startsWith(g + '/');
+  function folderItem(g, make) {
+    const n = vms.filter((v) => inFolderTree(v, g)).length; const sub = childGroups(g).length;
+    const el = make(`${folderName(g)} (${n})`, I.folderIcon((settings.groupColors || {})[g]), () => openManager(g));
+    el.classList.add('folder'); el.dataset.folder = g;
+    if (sub) el.title = t('{a} alt klasör', { a: sub });
+    makeDropTarget(el, async (id) => { await api.updateVM(id, { group: g }); await refresh(); });
+    el.addEventListener('contextmenu', (e) => { e.preventDefault(); e.stopPropagation(); folderMenu(e.clientX, e.clientY, g); });
+    return el;
+  }
+  function folderMenu(x, y, g) {
+    showMenuAt(x, y, [[t('Aç'), () => openManager(g)], [t('Alt klasör oluştur…'), () => newGroup(g)], [t('Renk…'), () => pickFolderColor(g)], [t('Yeniden adlandır…'), () => renameGroup(g)], '-', [t('Klasörü sil'), () => deleteGroup(g)]]);
+  }
+  async function pickFolderColor(g) {
+    const cur = (settings.groupColors || {})[g] || '';
+    const html = `<div class="fcolors">${FOLDER_COLORS.map(([c, n]) => `<label class="choice fcolor"><input type="radio" name="fc" data-in="fc_${c.slice(1) || 'def'}" ${cur === c ? 'checked' : ''}><span style="display:flex;flex-direction:column;align-items:center;width:52px">${I.folderIcon(c).replace('<svg ', '<svg width="32" height="32" ')}<span>${esc(t(n))}</span></span></label>`).join('')}</div>`;
+    const r = await dialog({ icon: 'none', title: t('“{a}” klasör rengi', { a: folderName(g) }), html, buttons: [{ label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Tamam', value: 'ok', default: true }] });
+    if (r.button !== 'ok') return;
+    const k = Object.keys(r.inputs).find((y) => r.inputs[y]); const c = !k || k === 'fc_def' ? '' : '#' + k.slice(3);
+    const groupColors = { ...(settings.groupColors || {}) }; if (c) groupColors[g] = c; else delete groupColors[g];
+    settings = await api.setSettings({ groupColors }); renderDeskFolders(); renderGrids();
+  }
+  async function renameGroup(g) {
+    const r = await dialog({ icon: 'none', title: 'Klasörü yeniden adlandır', html: `<div class="row"><label style="width:60px">Ad:</label><input class="field" data-in="name" value="${esc(folderName(g))}"></div>`, buttons: [{ label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Tamam', value: 'ok', default: true }] });
+    const nn = (r.inputs.name || '').trim().replace(/\//g, '-'); if (r.button !== 'ok' || !nn) return;
+    const parent = g.includes('/') ? g.slice(0, g.lastIndexOf('/') + 1) : ''; const ng = parent + nn;
+    if (ng === g || (settings.groups || []).includes(ng)) return;
+    const ren = (x) => (x === g ? ng : x.startsWith(g + '/') ? ng + x.slice(g.length) : x);
+    const groupColors = {}; for (const [k, v] of Object.entries(settings.groupColors || {})) groupColors[ren(k)] = v;
+    for (const v of vms.filter((v) => inFolderTree(v, g))) await api.updateVM(v.id, { group: ren(v.group) });
+    settings = await api.setSettings({ groups: (settings.groups || []).map(ren), groupColors });
+    $$('.window').forEach((w) => { if (w.id === 'grp-' + g || w.id.startsWith('grp-' + g + '/')) w.remove(); });
+    await refresh();
+  }
+  async function deleteGroup(g) {
+    const n = vms.filter((v) => inFolderTree(v, g)).length;
+    const r = await dialog({ icon: 'warn', title: t('“{a}” klasörü silinsin mi?', { a: folderName(g) }), text: n ? t('İçindeki {a} sanal makine silinmez; üst klasöre taşınır.', { a: n }) : '', buttons: [{ label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Sil', value: 'yes', default: true }] });
+    if (r.button !== 'yes') return;
+    const parent = g.includes('/') ? g.slice(0, g.lastIndexOf('/')) : null;
+    for (const v of vms.filter((v) => inFolderTree(v, g))) await api.updateVM(v.id, { group: parent });
+    const groupColors = { ...(settings.groupColors || {}) }; for (const k of Object.keys(groupColors)) if (k === g || k.startsWith(g + '/')) delete groupColors[k];
+    settings = await api.setSettings({ groups: (settings.groups || []).filter((x) => x !== g && !x.startsWith(g + '/')), groupColors });
+    $$('.window').forEach((w) => { if (w.id === 'grp-' + g || w.id.startsWith('grp-' + g + '/')) w.remove(); });
+    await refresh();
+  }
   function makeDropTarget(el, onDrop) {
     el.addEventListener('dragover', (e) => { const ty = [...e.dataTransfer.types]; if (!ty.includes('text/x-vm') && !ty.includes('text/x-alias')) return; e.preventDefault(); el.classList.add('selected'); });
     el.addEventListener('dragleave', () => el.classList.remove('selected'));
@@ -201,11 +244,15 @@
   async function openManager(group = null) {
     const id = group ? 'grp-' + group : 'mgr';
     const body = h(`<div style="display:flex;flex-direction:column;flex:1;min-height:0">
-      <div class="infobar"><span class="count"></span><input type="search" class="field vm-search" placeholder="Ara…" aria-label="Sanal makinelerde ara" title="Ad, sistem, etiket veya notlarda arar (Ctrl+F)"><span>${host.freeDisk ?? '?'} GB kullanılabilir · Hızlandırma: ${esc(host.accel || '?')}</span></div>
+      <div class="infobar"><span class="count"></span><input type="search" class="field vm-search" placeholder="Ara…" aria-label="Sanal makinelerde ara" title="Ad, sistem, etiket veya notlarda arar (Ctrl+F)">
+        <select class="field vm-filter" data-f="state" aria-label="Durum" title="Durum"><option value="">Tüm durumlar</option><option value="on">Çalışan</option><option value="off">Kapalı</option><option value="saved">Kaydedilmiş</option></select>
+        <select class="field vm-filter" data-f="os" aria-label="Sistem" title="Sistem"><option value="">Tüm sistemler</option><option value="windows">Windows</option><option value="linux">Linux</option><option value="other">Diğer</option></select>
+        <select class="field vm-filter" data-f="label" aria-label="Etiket" title="Etiket"><option value="">Tüm etiketler</option>${Object.keys(I.LABEL_COLORS).filter((k) => k !== 'yok').map((k) => `<option value="${k}">${esc(t(I.LABEL_NAMES[k]))}</option>`).join('')}</select><span class="ib-info" title="${esc(t('{a} GB kullanılabilir · Hızlandırma: {b}', { a: host.freeDisk ?? '?', b: host.accel || '?' }))}">${host.freeDisk ?? '?'} GB kullanılabilir · Hızlandırma: ${esc(host.accel || '?')}</span></div>
       <div class="content"><div class="vm-grid" data-group="${esc(group || '')}"></div></div></div>`);
     const off = group ? 30 + (settings.groups || []).indexOf(group) * 24 : 0;
-    const win = makeWindow({ id, title: group || 'Sanal Makineler', x: 30 + off, y: 24 + off, w: 600, hgt: 380, body });
+    const win = makeWindow({ id, title: group ? group.split('/').join(' ▸ ') : 'Sanal Makineler', x: 30 + off, y: 24 + off, w: 700, hgt: 380, body });
     $('.vm-search', win).addEventListener('input', () => renderGrids());
+    $$('.vm-filter', win).forEach((f) => f.addEventListener('change', () => { f.classList.toggle('on', !!f.value); renderGrids(); }));
     $('.vm-search', win).addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.target.value = ''; renderGrids(); } });
     if (group) makeDropTarget($('.content', win), async (vmId) => { await api.updateVM(vmId, { group }); await refresh(); });
     else makeDropTarget($('.content', win), async (vmId) => { await api.updateVM(vmId, { group: null }); await refresh(); });
@@ -222,15 +269,20 @@
       const group = grid.dataset.group || null;
       const win = grid.closest('.window');
       const q = (($('.vm-search', win) || {}).value || '').trim().toLocaleLowerCase();
-      const list = (group ? vms.filter((v) => v.group === group) : vms).filter((v) => !q || matchVM(v, q));
+      const F = {}; $$('.vm-filter', win).forEach((f) => { F[f.dataset.f] = f.value; });
+      const okF = (v) => (!F.state || (F.state === 'on' ? v.state === 'running' || v.state === 'paused' : v.state === F.state))
+        && (!F.os || (F.os === 'other' ? !['windows', 'linux'].includes(v.os) : v.os === F.os)) && (!F.label || v.label === F.label);
+      const filtering = q || F.state || F.os || F.label;
+      const list = (group ? vms.filter((v) => (filtering ? inFolderTree(v, group) : v.group === group)) : vms).filter((v) => (!q || matchVM(v, q)) && okF(v));
       $('.count', win).textContent = `${list.length} öğe`;
       grid.dataset.size = settings.iconSize || 'orta';
       grid.innerHTML = '';
       if (settings.view === 'list') { grid.style.display = 'block'; grid.appendChild(listView(list)); return; }
       grid.style.display = '';
+      if (group && !filtering) childGroups(group).forEach((g) => grid.appendChild(folderItem(g, (label, icon, fn) => { const el = h(`<div class="vm-icon folder-in"><div class="thumbwrap">${icon}</div><span class="label">${esc(label)}</span></div>`); el.addEventListener('dblclick', fn); return el; })));
       list.forEach((vm) => grid.appendChild(vmIcon(vm)));
-      if (!list.length && q) { grid.appendChild(h('<div class="hint" style="grid-column:1/-1;padding:20px;text-align:center">Aramayla eşleşen sanal makine yok.</div>')); return; }
-      if (!list.length) grid.appendChild(h(`<div class="hint" style="grid-column:1/-1;padding:20px;text-align:center">${group ? 'Bu klasör boş. VM simgelerini buraya sürükleyin.' : 'Henüz sanal makine yok. “Yeni VM” simgesine çift tıklayın.'}</div>`));
+      if (!list.length && filtering) { grid.appendChild(h('<div class="hint" style="grid-column:1/-1;padding:20px;text-align:center">Aramayla eşleşen sanal makine yok.</div>')); return; }
+      if (!list.length && !(group && childGroups(group).length)) grid.appendChild(h(`<div class="hint" style="grid-column:1/-1;padding:20px;text-align:center">${group ? 'Bu klasör boş. VM simgelerini buraya sürükleyin.' : 'Henüz sanal makine yok. “Yeni VM” simgesine çift tıklayın.'}</div>`));
     });
   }
   // Q156: VM simgesinin üstünde bekleyince baloncukta canlı küçük ekran (kapalıysa son ekran)
@@ -429,12 +481,41 @@
   async function trashVM(x) {
     const list = many(x); if (!list.length) return;
     const vm = list.length > 1 ? { name: nameOf(list) } : list[0];
-    const r = await dialog({ icon: 'warn', title: `“${vm.name}” silinsin mi?`, text: 'Bu işlem geri alınamaz.', choices: [{ value: 'all', label: 'Tüm dosyalarıyla sil', desc: 'Sanal diskler de silinir.' }, { value: 'keep', label: 'Listeden kaldır', desc: 'Disk dosyaları klasörde kalır.' }], buttons: [{ label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Sil', value: 'yes', default: true }] });
+    const days = settings.trashDays === undefined ? 30 : +settings.trashDays;
+    const r = await dialog({ icon: 'warn', title: `“${vm.name}” silinsin mi?`, text: '', choices: [
+      { value: 'trash', label: 'Çöp Kutusu’na taşı', desc: days ? t('Geri alınabilir; {a} gün sonra kalıcı silinir.', { a: days }) : 'Geri alınabilir; siz boşaltana kadar kalır.' },
+      { value: 'all', label: 'Tüm dosyalarıyla kalıcı sil', desc: 'Sanal diskler de silinir. Geri alınamaz.' },
+      { value: 'keep', label: 'Listeden kaldır', desc: 'Disk dosyaları klasörde kalır.' }], buttons: [{ label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Sil', value: 'yes', default: true }] });
     if (r.button !== 'yes') return;
     RVSound.play('trash');
-    for (const v of list) { await api.deleteVM(v.id, { deleteFiles: r.choice === 'all' }); if (selectedId === v.id) selectedId = null; }
+    for (const v of list) { await api.deleteVM(v.id, r.choice === 'trash' || !r.choice ? { trash: true } : { deleteFiles: r.choice === 'all' }); if (selectedId === v.id) selectedId = null; }
     multi.clear();
     await refresh();
+  }
+  // Q177: Çöp Kutusu penceresi
+  async function openTrash() {
+    const body = h(`<div class="content gray" style="box-shadow:none;padding:10px;display:flex;flex-direction:column;gap:8px">
+      <div class="trash-list" style="min-height:150px;max-height:300px;overflow:auto;border:1px solid var(--ink);background:var(--field-bg,#fff)"></div>
+      <div class="row" style="align-items:center;gap:6px"><label style="width:auto">Kalıcı silme:</label><select class="field" data-days style="width:150px">${[[7, '7 gün sonra'], [30, '30 gün sonra'], [90, '90 gün sonra'], [0, 'Hiç (ben boşaltırım)']].map(([v, n]) => `<option value="${v}" ${(settings.trashDays === undefined ? 30 : +settings.trashDays) === v ? 'selected' : ''}>${esc(t(n))}</option>`).join('')}</select>
+      <span style="flex:1"></span><button class="btn" data-a="empty">Çöpü Boşalt</button></div></div>`);
+    const win = makeWindow({ id: 'trash', title: 'Çöp Kutusu', x: 380, y: 120, w: 480, body });
+    const draw = async () => {
+      const list = await api.trashList(); const days = settings.trashDays === undefined ? 30 : +settings.trashDays;
+      $('.trash-list', win).innerHTML = list.length ? list.map((x) => { const left = days ? Math.max(0, Math.ceil(days - (Date.now() - x.at) / 86400000)) : null; return `<div class="trash-row" data-id="${esc(x.id)}"><span class="trash-ic">${I.computerIcon(x.os, 'off')}</span><span class="trash-tx"><b data-notr>${esc(x.name)}</b><span class="hint">${esc(t('Silinme: {a}', { a: new Date(x.at).toLocaleDateString() }))}${left !== null ? ' · ' + esc(t('{a} gün kaldı', { a: left })) : ''}</span></span><button class="btn" data-a="restore">Geri al</button><button class="btn" data-a="purge">Kalıcı sil</button></div>`; }).join('') : `<div class="hint" style="padding:30px;text-align:center">${esc(t('Çöp Kutusu boş.'))}</div>`;
+      $('[data-a=empty]', win).disabled = !list.length;
+    };
+    win.addEventListener('click', async (e) => {
+      const a = e.target.dataset.a; if (!a) return;
+      const row = e.target.closest('.trash-row'); const id = row && row.dataset.id;
+      try {
+        if (a === 'restore') { await api.trashRestore(id); RVSound.play('open'); await refresh(); }
+        if (a === 'purge') { const r = await dialog({ icon: 'warn', title: 'Kalıcı olarak silinsin mi?', text: 'Sanal diskler de silinir. Geri alınamaz.', buttons: [{ label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Sil', value: 'yes', default: true }] }); if (r.button !== 'yes') return; await api.trashPurge(id); RVSound.play('trash'); }
+        if (a === 'empty') { const r = await dialog({ icon: 'warn', title: 'Çöp Kutusu boşaltılsın mı?', text: 'İçindeki tüm sanal makineler kalıcı olarak silinir.', buttons: [{ label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Boşalt', value: 'yes', default: true }] }); if (r.button !== 'yes') return; await api.trashEmpty(); RVSound.play('trash'); }
+      } catch (err) { dialog({ icon: 'stop', title: 'İşlem başarısız', text: err.message }); }
+      draw();
+    });
+    $('[data-days]', win).addEventListener('change', async (e) => { settings = await api.setSettings({ trashDays: +e.target.value }); draw(); });
+    draw();
   }
   async function cloneVM(vm) {
     const r = await dialog({ icon: 'vm', title: 'Sanal makineyi klonla', html: `<div class="row"><label style="width:60px">Ad:</label><input class="field" data-in="name" value="${esc(vm.name)} Kopyası"></div>`, buttons: [{ label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Klonla', value: 'yes', default: true }] });
@@ -448,16 +529,21 @@
     if (r.button !== 'ok') return;
     const k = Object.keys(r.inputs).find((y) => r.inputs[y]); for (const v of list) await api.updateVM(v.id, { label: k ? k.slice(4) : 'yok' }); await refresh();
   }
-  async function newGroup() {
-    const r = await dialog({ icon: 'none', title: 'Yeni klasör', html: `<div class="row"><label style="width:60px">Ad:</label><input class="field" data-in="name" value="Yeni Klasör"></div>`, buttons: [{ label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Oluştur', value: 'ok', default: true }] });
-    const name = (r.inputs.name || '').trim();
-    if (r.button !== 'ok' || !name || (settings.groups || []).includes(name)) return;
-    settings = await api.setSettings({ groups: [...(settings.groups || []), name] }); renderDeskFolders();
+  async function newGroup(parent = '') {
+    const groups = settings.groups || [];
+    const html = `<div class="row"><label style="width:80px">Ad:</label><input class="field" data-in="name" value="${esc(t('Yeni Klasör'))}"></div>
+      <div class="row"><label style="width:80px">Konum:</label><select class="field" data-in="parent" style="width:200px"><option value="">${esc(t('Masaüstü'))}</option>${groups.map((g) => `<option value="${esc(g)}" ${g === parent ? 'selected' : ''}>${esc('  '.repeat(g.split('/').length - 1) + folderName(g))}</option>`).join('')}</select></div>
+      <div class="row"><label style="width:80px">Renk:</label><select class="field" data-in="color" style="width:200px">${FOLDER_COLORS.map(([c, n]) => `<option value="${c}">${esc(t(n))}</option>`).join('')}</select></div>`;
+    const r = await dialog({ icon: 'none', title: 'Yeni klasör', html, buttons: [{ label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Oluştur', value: 'ok', default: true }] });
+    const name = (r.inputs.name || '').trim().replace(/\//g, '-'); const full = (r.inputs.parent ? r.inputs.parent + '/' : '') + name;
+    if (r.button !== 'ok' || !name || groups.includes(full)) return;
+    const groupColors = { ...(settings.groupColors || {}) }; if (r.inputs.color) groupColors[full] = r.inputs.color;
+    settings = await api.setSettings({ groups: [...groups, full], groupColors }); renderDeskFolders(); renderGrids();
   }
   async function moveToGroup(x) {
     const list = many(x); const vm = list.length > 1 ? { name: nameOf(list) } : list[0];
     const groups = settings.groups || [];
-    const r = await dialog({ icon: 'none', title: `“${vm.name}” nereye taşınsın?`, choices: [{ value: '', label: 'Klasörsüz (masaüstü)' }, ...groups.map((g) => ({ value: g, label: g }))], buttons: [{ label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Taşı', value: 'ok', default: true }] });
+    const r = await dialog({ icon: 'none', title: `“${vm.name}” nereye taşınsın?`, choices: [{ value: '', label: 'Klasörsüz (masaüstü)' }, ...groups.map((g) => ({ value: g, label: '\u00a0\u00a0'.repeat(g.split('/').length - 1) + folderName(g) }))], buttons: [{ label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Taşı', value: 'ok', default: true }] });
     if (r.button !== 'ok') return;
     for (const v of list) await api.updateVM(v.id, { group: r.choice || null }); await refresh();
   }
@@ -1105,7 +1191,7 @@
     ];
     const body = h(`<div style="display:flex;flex-direction:column"><div class="content gray" style="box-shadow:none" id="setBody"></div>
       <div class="footer" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px;border-top:1px solid #888">
-        <span class="hint">${running ? '⚠︎ Çoğu değişiklik VM yeniden başlatılınca geçerli olur.' : ''}</span>
+        <span style="display:flex;gap:8px;align-items:center"><button class="btn" data-hist-open>Geçmiş…</button><span class="hint">${running ? '⚠︎ Çoğu değişiklik VM yeniden başlatılınca geçerli olur.' : ''}</span></span>
         <span><button class="btn" data-s="cancel">Vazgeç</button> <button class="btn default" data-s="ok">Tamam</button></span></div></div>`);
     const win = makeWindow({ id: 'set-' + vm.id, title: `${vm.name} — Ayarlar`, x: 110, y: 40, w: 640, body });
     const original = JSON.stringify((({ state, thumb, ...p }) => p)(vm));
@@ -1144,8 +1230,9 @@
         if (act === 'adddisk') { const f = await api.pickFile('disk'); if (f) vm.disks.push({ path: f, format: f.split('.').pop().toLowerCase().replace('img', 'raw'), bus: (vm.disks[0] || {}).bus || 'sata' }); }
         rerender(); return;
       }
+      if (e.target.closest('[data-hist-open]')) return openHistory(vm, win);
       const s = e.target.dataset.s; if (!s) return;
-      const { state, thumb, ...patch } = vm;
+      const { state, thumb, diskBytes, ...patch } = vm;
       if (s === 'cancel') {
         if (JSON.stringify(patch) !== original) {
           const r = await dialog({ icon: 'warn', title: 'Değişiklikler kaydedilmedi', text: 'Yaptığınız değişiklikler kaybolacak. Kaydetmeden kapatılsın mı?', buttons: [{ label: 'Geri dön', value: 'no', cancel: true }, { label: 'Kaydetmeden kapat', value: 'yes', default: true }] });
@@ -1153,9 +1240,21 @@
         }
         return win.close();
       }
-      try { await api.updateVM(vm.id, patch); win.close(); await refresh(); } catch (err) { dialog({ icon: 'stop', title: 'Kaydedilemedi', text: err.message }); }
+      try { await api.updateVM(vm.id, patch, { history: true }); win.close(); await refresh(); } catch (err) { dialog({ icon: 'stop', title: 'Kaydedilemedi', text: err.message }); }
     });
     return win;
+  }
+  /** Q166: ayar geçmişi — son 10 değişiklik, tek tıkla eski hâline dön */
+  async function openHistory(vm, settingsWin) {
+    const NAMES = { ram: 'Bellek (MB)', cpus: 'İşlemci sayısı', name: 'Ad', machine: 'Yonga seti', firmware: 'Ürün yazılımı', audio: 'Ses kartı', iso: 'CD/DVD (ISO)', priority: 'Öncelik', cpuModel: 'İşlemci modeli', display: 'Ekran', net: 'Ağ', disks: 'Depolama', usb: 'USB', sharing: 'Paylaşım', schedule: 'Zamanlama', tpm: 'TPM 2.0', secureBoot: 'Secure Boot', group: 'Klasör', label: 'Etiket', extraArgs: 'Ek QEMU argümanları', floppy: 'Disket (A:)', bootFloppy: 'Disketten önyükle' };
+    const short = (v) => { if (v === null || v === undefined || v === '') return '—'; if (typeof v === 'object') return '…'; const s = String(v); return s.length > 24 ? '…' + s.slice(-22) : s; };
+    const list = await api.vmHistory(vm.id);
+    const html = list.length ? `<div class="hist-list">${list.map((x, i) => `<div class="hist-row"><div class="hist-head"><b>${esc(new Date(x.at).toLocaleString())}</b><button class="btn" data-hist="${i}">Bu değişiklikten önceki hâline dön</button></div>${Object.keys(x.new).map((k) => `<div class="hist-ch"><span>${esc(t(NAMES[k] || k))}:</span> <span data-notr>${esc(short(x.old[k]))} → ${esc(short(x.new[k]))}</span></div>`).join('')}</div>`).join('')}</div>` : `<div class="hint" style="padding:20px">${esc(t('Henüz kaydedilmiş bir değişiklik yok.'))}</div>`;
+    const dlg = dialog({ icon: 'none', title: t('“{a}” ayar geçmişi', { a: vm.name }), html, buttons: [{ label: 'Kapat', value: 'no', cancel: true }] });
+    setTimeout(() => $$('.modal-backdrop [data-hist]').forEach((b) => b.addEventListener('click', async () => {
+      try { await api.vmHistoryRestore(vm.id, +b.dataset.hist); $$('.modal-backdrop').forEach((m) => m.remove()); if (settingsWin) settingsWin.close(); await refresh(); RVSound.play('click'); const v = vms.find((y) => y.id === vm.id); if (v) openSettings(v); } catch (err) { dialog({ icon: 'stop', title: 'Geri alınamadı', text: err.message }); }
+    })), 50);
+    return dlg;
   }
 
   /** Günün ipucu (Q111): Tercihler'den açılır; her açılışta sıradaki ipucu */

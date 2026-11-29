@@ -111,6 +111,34 @@ class VmStore {
     return next;
   }
 
+  /** Q177: Çöp kutusu — VM klasörü buraya taşınır, süre dolunca kalıcı silinir */
+  trashDir() { const d = path.join(path.dirname(this.root), 'Çöp Kutusu'); fs.mkdirSync(d, { recursive: true }); return d; }
+  trash(id) {
+    const vm = this.get(id); if (!vm) throw new Error('VM bulunamadı');
+    fs.writeFileSync(path.join(this.dirOf(id), 'silindi.json'), JSON.stringify({ at: Date.now(), name: vm.name, os: vm.os, version: vm.version || '' }));
+    const dest = path.join(this.trashDir(), id);
+    fs.rmSync(dest, { recursive: true, force: true });
+    fs.renameSync(this.dirOf(id), dest);
+  }
+  trashList() {
+    const d = this.trashDir(); const out = [];
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      if (!e.isDirectory()) continue;
+      try { const info = JSON.parse(fs.readFileSync(path.join(d, e.name, 'silindi.json'), 'utf8')); out.push({ id: e.name, ...info }); } catch { /* yoksay */ }
+    }
+    return out.sort((a, b) => b.at - a.at);
+  }
+  restore(id) {
+    const src = path.join(this.trashDir(), id);
+    if (!fs.existsSync(src)) throw new Error('Çöp kutusunda bulunamadı');
+    if (fs.existsSync(this.dirOf(id))) throw new Error('Aynı kimlikte bir sanal makine zaten var');
+    fs.renameSync(src, this.dirOf(id)); fs.rmSync(path.join(this.dirOf(id), 'silindi.json'), { force: true });
+    return this.get(id);
+  }
+  purge(id) { fs.rmSync(path.join(this.trashDir(), id), { recursive: true, force: true }); }
+  /** Süresi dolanları sil (days 0 = hiç silme) */
+  purgeOld(days, now = Date.now()) { if (!(days > 0)) return 0; let n = 0; for (const x of this.trashList()) if (now - x.at > days * 86400000) { this.purge(x.id); n++; } return n; }
+
   remove(id, { deleteFiles = true } = {}) {
     if (deleteFiles) fs.rmSync(this.dirOf(id), { recursive: true, force: true });
     else fs.renameSync(path.join(this.dirOf(id), 'vm.json'), path.join(this.dirOf(id), 'vm.json.silindi'));

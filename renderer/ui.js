@@ -95,7 +95,7 @@
       window.RVSound && RVSound.play(icon === 'stop' ? 'error' : 'open');
       const finish = (v) => {
         const choice = choices ? ($('input[name=dlgc]:checked', back) || {}).value : null;
-        const inputs = Object.fromEntries($$('[data-in]', back).map((el) => [el.dataset.in, el.type === 'checkbox' ? el.checked : el.value]));
+        const inputs = Object.fromEntries($$('[data-in]', back).map((el) => [el.dataset.in, el.type === 'checkbox' || el.type === 'radio' ? el.checked : el.value]));
         back.remove(); removeEventListener('keydown', key, true);
         resolve({ button: v, choice, inputs });
       };
