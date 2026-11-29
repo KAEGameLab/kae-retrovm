@@ -57,7 +57,11 @@ PLUGINS = {
       T('Durum', 'State', 'Zustand', 'État', 'Estado', 'Estado', 'Stato', 'Toestand', 'Vəziyyət', 'الحالة'),
       T('{n} makine · {r} çalışıyor', '{n} machines · {r} running', '{n} Maschinen · {r} laufen', '{n} machines · {r} en marche', '{n} máquinas · {r} en ejecución', '{n} máquinas · {r} em execução', '{n} macchine · {r} in esecuzione', '{n} machines · {r} actief', '{n} maşın · {r} işləyir', '{n} أجهزة · {r} قيد التشغيل'),
     ]),
-  'disk-alani': dict(m={ 'id': 'kaelabs.disk-alani', 'surum': '1.0.0', 'turler': ['arac'], 'izinler': ['vm-oku'], 'kod': 'main.js' },
+  'disk-alani': dict(m={ 'id': 'kaelabs.disk-alani', 'surum': '1.1.0', 'turler': ['arac'], 'izinler': ['vm-oku'], 'kod': 'main.js',
+      'ayarlar': [
+        { 'anahtar': 'birim', 'etiket': 'Birim:', 'tur': 'secim', 'secenekler': [['oto', 'Otomatik'], ['mb', 'MB'], ['gb', 'GB']], 'varsayilan': 'oto' },
+        { 'anahtar': 'sirala', 'etiket': 'Sıralama:', 'tur': 'secim', 'secenekler': [['boyut', 'Boyuta göre'], ['ad', 'Ada göre']], 'varsayilan': 'boyut' },
+        { 'anahtar': 'anlik', 'etiket': 'Disk dosyalarını ayrıntılı göster', 'tur': 'onay', 'varsayilan': True } ] },
     ad=T('Disk Alanı Raporu', 'Disk Space Report', 'Speicherplatzbericht', 'Rapport d’espace disque', 'Informe de espacio en disco', 'Relatório de espaço em disco', 'Rapporto spazio su disco', 'Schijfruimterapport', 'Disk sahəsi hesabatı', 'تقرير مساحة القرص'),
     aciklama=T('Hangi sanal makinenin diskte ne kadar yer kapladığını grafikle gösterir (anlık görüntüler dahil).', 'Shows with a chart how much disk space each virtual machine takes (snapshots included).', 'Zeigt grafisch, wie viel Speicherplatz jede virtuelle Maschine belegt (inklusive Snapshots).', 'Montre par un graphique la place occupée par chaque machine virtuelle (instantanés compris).', 'Muestra con un gráfico cuánto espacio ocupa cada máquina virtual (instantáneas incluidas).', 'Mostra com um gráfico quanto espaço cada máquina virtual ocupa (instantâneos incluídos).', 'Mostra con un grafico quanto spazio occupa ogni macchina virtuale (istantanee comprese).', 'Toont met een grafiek hoeveel schijfruimte elke virtuele machine inneemt (momentopnamen inbegrepen).', 'Hər virtual maşının diskdə nə qədər yer tutduğunu qrafiklə göstərir (snapşotlar daxil).', 'يعرض برسم بياني المساحة التي يشغلها كل جهاز افتراضي على القرص (بما فيها اللقطات).'),
     extra=[
@@ -66,6 +70,12 @@ PLUGINS = {
       T('sanal makine', 'virtual machines', 'virtuelle Maschinen', 'machines virtuelles', 'máquinas virtuales', 'máquinas virtuais', 'macchine virtuali', 'virtuele machines', 'virtual maşın', 'أجهزة افتراضية'),
       T('Sanal makine', 'Virtual machine', 'Virtuelle Maschine', 'Machine virtuelle', 'Máquina virtual', 'Máquina virtual', 'Macchina virtuale', 'Virtuele machine', 'Virtual maşın', 'جهاز افتراضي'),
       T('Kapladığı yer', 'Space used', 'Belegter Platz', 'Espace occupé', 'Espacio ocupado', 'Espaço ocupado', 'Spazio occupato', 'Gebruikte ruimte', 'Tutduğu yer', 'المساحة المستخدمة'),
+      T('Birim:', 'Unit:', 'Einheit:', 'Unité :', 'Unidad:', 'Unidade:', 'Unità:', 'Eenheid:', 'Vahid:', 'الوحدة:'),
+      T('Sıralama:', 'Sort:', 'Sortierung:', 'Tri :', 'Orden:', 'Ordenação:', 'Ordinamento:', 'Sortering:', 'Sıralama:', 'الترتيب:'),
+      T('Boyuta göre', 'By size', 'Nach Größe', 'Par taille', 'Por tamaño', 'Por tamanho', 'Per dimensione', 'Op grootte', 'Ölçüyə görə', 'حسب الحجم'),
+      T('Ada göre', 'By name', 'Nach Name', 'Par nom', 'Por nombre', 'Por nome', 'Per nome', 'Op naam', 'Ada görə', 'حسب الاسم'),
+      T('Otomatik', 'Automatic', 'Automatisch', 'Automatique', 'Automática', 'Automática', 'Automatica', 'Automatisch', 'Avtomatik', 'تلقائي'),
+      T('Disk dosyalarını ayrıntılı göster', 'Show disk files in detail', 'Festplattendateien ausführlich anzeigen', 'Afficher le détail des fichiers disque', 'Mostrar los archivos de disco en detalle', 'Mostrar os arquivos de disco em detalhes', 'Mostra i file disco in dettaglio', 'Schijfbestanden gedetailleerd tonen', 'Disk fayllarını ətraflı göstər', 'إظهار ملفات الأقراص بالتفصيل'),
       T('Disk satırları: dosyada kaplanan / sanal boyut.', 'Disk lines: space used in the file / virtual size.', 'Festplattenzeilen: belegter Platz in der Datei / virtuelle Größe.', 'Lignes de disque : place occupée dans le fichier / taille virtuelle.', 'Líneas de disco: espacio ocupado en el archivo / tamaño virtual.', 'Linhas de disco: espaço ocupado no arquivo / tamanho virtual.', 'Righe disco: spazio occupato nel file / dimensione virtuale.', 'Schijfregels: gebruikte ruimte in het bestand / virtuele grootte.', 'Disk sətirləri: faylda tutulan yer / virtual ölçü.', 'أسطر الأقراص: المساحة المستخدمة في الملف / الحجم الافتراضي.'),
     ]),
   'port-listesi': dict(m={ 'id': 'kaelabs.port-listesi', 'surum': '1.0.0', 'turler': ['arac'], 'izinler': ['vm-oku'], 'kod': 'main.js' },
@@ -114,7 +124,7 @@ for folder, p in PLUGINS.items():
     d = os.path.join(ROOT, folder); os.makedirs(os.path.join(d, 'diller'), exist_ok=True)
     m = dict(p['m']); ad_tr, ad_t = p['ad']; ac_tr, ac_t = p['aciklama']
     man = { 'id': m['id'], 'ad': ad_tr, 'surum': m['surum'], 'yazar': 'KAE Labs', 'aciklama': ac_tr, 'turler': m['turler'], 'izinler': m['izinler'] }
-    for k in ('tema', 'profiller', 'indirmeler', 'kod', 'arkaplanlar'):
+    for k in ('tema', 'profiller', 'indirmeler', 'kod', 'arkaplanlar', 'ayarlar'):
         if k in m: man[k] = m[k]
     strings = [p['ad'], p['aciklama']] + p['extra']
     if 'temaAdi' in p: man['temaAdi'] = p['temaAdi'][0]; man['temaKoyu'] = m['temaKoyu']; strings.append(p['temaAdi'])

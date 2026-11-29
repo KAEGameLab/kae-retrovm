@@ -792,3 +792,15 @@ Sistema diminuto escrito en ensamblador
 Escritorio ligero que funciona por completo en memoria
 Sin systemd, para equipos antiguos
 Un escritorio completo en 60 MB
+Ajustes de {a}…
+{a} %
+¿Es la primera vez?
+▶ Crear una máquina de ejemplo
+KolibriOS · ~100 MB · arranca en segundos
+Preparando la máquina de ejemplo
+Descargando KolibriOS; un sistema diminuto que arranca en segundos.
+Ejemplo: KolibriOS
+No se pudo crear la máquina de ejemplo
+No se pudieron abrir los ajustes
+No se pudo guardar
+Este complemento no tiene ajustes

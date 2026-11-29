@@ -86,6 +86,24 @@ module.exports = async function shots(app, ctx) {
     await js(main, `(document.querySelector('.modal-backdrop [data-v=no]')||{click(){}}).click(); 0`); await sleep(300);
     console.log('SLITAZ', JSON.stringify(store.list().filter((v) => v.name === 'SliTaz').map((v) => ({ arch: v.arch, ram: v.ram, iso: v.iso && require('path').basename(v.iso) }))));
   }
+  if (plan.includes('zoom')) {
+    const kv = store.list().find((v) => v.name === 'KolibriOS');
+    ctx.openVmWindow(kv.id); await sleep(30000);
+    const vw = ctx.vmWindows.get(kv.id); vw.setSize(860, 640); await sleep(800);
+    await js(vw, `window.__vm.setZoom(2.5); 0`); await sleep(1200); await shot(vw, '75-vm-buyutec.png');
+    console.log('ZOOM', JSON.stringify(await js(vw, `[document.querySelector('#screen canvas').style.zoom, document.querySelector('#screen').className, document.querySelector('.tbtn[data-t=scale] span').textContent]`)));
+  }
+  if (plan.includes('plset')) {
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openWizard(0); 0`); await sleep(900);
+    await shot(main, '76-sihirbaz-ornek-makine.png');
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); window.RVPlugins.openPluginSettings('kaelabs.disk-alani'); setTimeout(() => { const s = document.querySelector('[id^=plset] select[data-k=birim]'); s.value = 'gb'; }, 500); 0`);
+    await sleep(1200); await shot(main, '77-eklenti-ayarlari.png');
+    await js(main, `document.querySelector('[id^=plset] [data-a=ok]').click(); 0`); await sleep(800);
+    await js(main, `window.retrovm.pluginMenus().then(ms => { const m = ms.find(x => x.label === 'Disk Alanı Raporu'); window.retrovm.pluginCommand(m.pluginId, m.cmdId); }); 0`); await sleep(3000);
+    await shot(main, '78-disk-alani-gb.png');
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); document.querySelector('#menubar .menu[data-menu=eklentiler]').dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); 0`); await sleep(700);
+    await shot(main, '79-eklentiler-menusu-ayarlar.png');
+  }
   if (plan.includes('search')) {
     await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.setIconSize('kucuk').then(() => __rv.openManager()).then(() => { const s = document.querySelector('.vm-search'); s.value = 'win'; s.dispatchEvent(new Event('input')); }); 0`);
     await sleep(1200); await shot(main, '57-arama-kucuk-simge.png');

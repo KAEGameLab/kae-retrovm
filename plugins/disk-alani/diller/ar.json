@@ -6,5 +6,11 @@
  "sanal makine": "أجهزة افتراضية",
  "Sanal makine": "جهاز افتراضي",
  "Kapladığı yer": "المساحة المستخدمة",
+ "Birim:": "الوحدة:",
+ "Sıralama:": "الترتيب:",
+ "Boyuta göre": "حسب الحجم",
+ "Ada göre": "حسب الاسم",
+ "Otomatik": "تلقائي",
+ "Disk dosyalarını ayrıntılı göster": "إظهار ملفات الأقراص بالتفصيل",
  "Disk satırları: dosyada kaplanan / sanal boyut.": "أسطر الأقراص: المساحة المستخدمة في الملف / الحجم الافتراضي."
 }

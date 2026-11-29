@@ -138,3 +138,6 @@
 - **Q129:** İyileştirme önceliği: hız, kolay kurulum, görünüm cilası, kararlılık — ve işletim sistemleri için ayrı bir mağaza.
 - **Q133–Q136:** **OStore**: 18 ücretsiz sistem (Linux: Ubuntu, Mint, Debian, Fedora, openSUSE, Arch, Alpine · BSD: FreeBSD, OpenBSD, NetBSD · Alternatif: ReactOS, Haiku, KolibriOS, FreeDOS · Hafif: Puppy, antiX, Tiny Core, SliTaz). Retro yazılım kutusu rafı; sürümler resmî klasörlerden en güncel bulunur. İndirme bitince sorulur: VM de oluşturulsun mu, yalnızca ISO mu. Masaüstünde, Dosya menüsünde ve sihirbazda.
 - Masaüstü simgeleri sığmayınca ikinci sütuna geçer.
+- **Q130:** VM ekranında Ctrl+tekerlek ile %100–%400 büyüteç (imlecin altındaki nokta sabit kalır; ölçek düğmesinde oran görünür).
+- **Q131:** Sihirbazın ilk sayfasında "▶ Örnek makine kur": KolibriOS'u OStore'dan indirir, VM'i kurar ve açar.
+- **Q132:** Eklenti ayarları: eklenti.json'da "ayarlar" şeması (onay / seçim / sayı / metin); RetroVM formu çizer, değerler eklentinin deposuna yazılır, eklentiye "ayarlar" olayı gider. Mağazada "Ayarlar…" ve Eklentiler menüsünde "<Eklenti> Ayarları…". Disk Alanı Raporu 1.1.0: birim, sıralama, ayrıntı.

@@ -792,3 +792,15 @@ Minik, assembly ile yazılmış sistem
 Tamamen bellekte çalışan hafif masaüstü
 systemd’siz, eski bilgisayarlar için
 60 MB’lık tam masaüstü
+{a} Ayarları…
+%{a}
+İlk kez mi deniyorsunuz?
+▶ Örnek makine kur
+KolibriOS · ~100 MB · saniyeler içinde açılır
+Örnek makine hazırlanıyor
+KolibriOS indiriliyor; minik bir sistem, saniyeler içinde açılır.
+Örnek: KolibriOS
+Örnek makine kurulamadı
+Ayarlar açılamadı
+Kaydedilemedi
+Bu eklentinin ayarı yok

@@ -792,3 +792,15 @@ Tiny system written in assembly
 Light desktop that runs entirely in memory
 Without systemd, for old computers
 A full desktop in 60 MB
+{a} Settings…
+{a}%
+Trying it for the first time?
+▶ Set up a sample machine
+KolibriOS · ~100 MB · boots in seconds
+Preparing the sample machine
+Downloading KolibriOS; a tiny system that boots in seconds.
+Sample: KolibriOS
+Could not set up the sample machine
+Could not open settings
+Could not save
+This plugin has no settings

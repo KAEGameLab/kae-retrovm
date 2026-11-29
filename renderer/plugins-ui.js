@@ -44,6 +44,12 @@
 
   // ---------- Ana pencere: panel, menü, mağaza ----------
   function initMain(app) {
+    const refreshSettingsMenu = async () => {
+      try { app.setPluginMenus.settingsList = (await api.pluginList()).filter((p) => p.enabled && p.ayarlar && p.ayarlar.length).map((p) => ({ id: p.id, ad: p.ad })); } catch { app.setPluginMenus.settingsList = []; }
+      try { app.setPluginMenus(await api.pluginMenus()); } catch { /* yoksay */ }
+    };
+    refreshSettingsMenu();
+    if (api.onPluginsChanged) api.onPluginsChanged(refreshSettingsMenu);
     if (!api.onPluginPanel) return;
     api.onPluginPanel((p) => {
       const { h, makeWindow, $ } = ui();
@@ -93,6 +99,31 @@
     } catch (e) { dialog({ icon: 'stop', title: 'Eklenti kurulamadı', text: e.message }); return false; }
   }
 
+  /** Eklenti ayarları (Q132): şemadan form üretilir */
+  async function openPluginSettings(id) {
+    const { h, makeWindow, $, esc, dialog } = ui();
+    let info; try { info = await api.pluginSettingsGet(id); } catch (e) { return dialog({ icon: 'stop', title: 'Ayarlar açılamadı', text: e.message }); }
+    const val = (a) => (a.anahtar in info.degerler ? info.degerler[a.anahtar] : a.varsayilan);
+    const field = (a) => {
+      if (a.tur === 'onay') return `<label style="width:auto"><input type="checkbox" data-k="${esc(a.anahtar)}" ${val(a) ? 'checked' : ''}> ${esc(a.etiket)}</label>`;
+      const lab = `<label style="width:150px">${esc(a.etiket)}</label>`;
+      if (a.tur === 'secim') return lab + `<select class="field" data-k="${esc(a.anahtar)}">${a.secenekler.map(([v, e]) => `<option value="${esc(v)}" ${String(val(a)) === v ? 'selected' : ''}>${esc(e)}</option>`).join('')}</select>`;
+      if (a.tur === 'sayi') return lab + `<input class="field" type="number" data-k="${esc(a.anahtar)}" min="${a.min}" max="${a.max}" value="${esc(val(a))}" style="width:90px">`;
+      return lab + `<input class="field" data-k="${esc(a.anahtar)}" value="${esc(val(a))}" style="width:200px">`;
+    };
+    const body = h(`<div class="content gray" style="box-shadow:none;padding:14px">${info.ayarlar.map((a) => `<div class="row">${field(a)}</div>${a.aciklama ? `<div class="hint" style="margin:-2px 0 6px">${esc(a.aciklama)}</div>` : ''}`).join('')}
+      <div class="buttons" style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px"><button class="btn" data-a="no">Vazgeç</button><button class="btn default" data-a="ok">Tamam</button></div></div>`);
+    const win = makeWindow({ id: 'plset-' + id.replace(/[^\w-]/g, '_'), title: `${info.ad} — Ayarlar`, x: 300, y: 120, w: 420, body });
+    win.addEventListener('click', async (e) => {
+      const a = e.target.dataset.a; if (!a) return;
+      if (a === 'ok') {
+        const values = Object.fromEntries([...win.querySelectorAll('[data-k]')].map((x) => [x.dataset.k, x.type === 'checkbox' ? x.checked : x.value]));
+        try { await api.pluginSettingsSet(id, values); } catch (err) { return dialog({ icon: 'stop', title: 'Kaydedilemedi', text: err.message }); }
+      }
+      win.remove();
+    });
+  }
+
   // ---------- Eklenti Mağazası (retro katalog) ----------
   const CATS = [['', 'Tümü'], ['hazir', 'Hazır'], ['tema', 'Temalar'], ['profil', 'İşletim sistemleri'], ['arac', 'Araçlar'], ['dil', 'Diller'], ['duzeltme', 'Düzeltmeler'], ['arkaplan', 'Arka planlar'], ['yuklu', 'Yüklü']];
   const TYPE_NAMES = { tema: 'Tema', profil: 'İşletim sistemi', arac: 'Araç', dil: 'Dil', duzeltme: 'Düzeltme', arkaplan: 'Arka plan' };
@@ -135,6 +166,7 @@
         const btns = el.lastElementChild;
         const add = (label, fn) => { const b = h(`<button class="btn" style="min-width:90px">${label}</button>`); b.addEventListener('click', fn); btns.appendChild(b); };
         if (r.installed) {
+          if (r.installed.ayarlar && r.installed.ayarlar.length && r.installed.enabled) add('Ayarlar…', () => openPluginSettings(r.installed.id));
           add(r.installed.enabled ? 'Kapat' : 'Aç', async () => { await api.pluginToggle(r.installed.id, !r.installed.enabled); await refresh(false); });
           add('Kaldır', async () => {
             const c = await dialog({ title: `“${r.installed.ad}” kaldırılsın mı?`, buttons: [{ label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Kaldır', value: 'yes', default: true }] });
@@ -173,5 +205,5 @@
     return win;
   }
 
-  window.RVPlugins = { applyContributions, initMain, openStore, installFile, sanitize };
+  window.RVPlugins = { openPluginSettings, applyContributions, initMain, openStore, installFile, sanitize };
 })();

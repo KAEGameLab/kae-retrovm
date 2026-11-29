@@ -134,6 +134,23 @@ class PluginHost {
       return pid;
     });
     const settingsFile = (id) => path.join(this.ctx.settingsDir, `${id}.json`);
+    this.readSettings = (id) => { try { return JSON.parse(fs.readFileSync(settingsFile(id), 'utf8')); } catch { return {}; } };
+    /** Arayüzden (Ayarlar penceresi): şemaya göre doğrulanmış değerleri yaz, eklentiye 'ayarlar' olayı gönder */
+    this.writeSettingsFromUi = (id, values) => {
+      const p = manager.get(id); if (!p || !p.ayarlar) throw new Error('Bu eklentinin ayarı yok');
+      const cur = this.readSettings(id);
+      for (const a of p.ayarlar) {
+        if (!(a.anahtar in (values || {}))) continue;
+        let v = values[a.anahtar];
+        if (a.tur === 'onay') v = !!v;
+        else if (a.tur === 'sayi') v = Math.min(a.max, Math.max(a.min, Number(v) || a.min));
+        else if (a.tur === 'secim') v = a.secenekler.some(([x]) => x === String(v)) ? String(v) : a.varsayilan;
+        else v = String(v).slice(0, 200);
+        cur[a.anahtar] = v;
+      }
+      fs.mkdirSync(this.ctx.settingsDir, { recursive: true }); fs.writeFileSync(settingsFile(id), JSON.stringify(cur));
+      this._send(id, 'ayarlar', cur); return cur;
+    };
     h('eklenti:ayarOku', null, (id) => { try { return JSON.parse(fs.readFileSync(settingsFile(id), 'utf8')); } catch { return {}; } });
     h('eklenti:ayarYaz', null, (id, obj) => {
       const s = JSON.stringify(obj || {}); if (s.length > 256 * 1024) throw new Error('Ayarlar çok büyük (en fazla 256 KB).');

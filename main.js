@@ -417,6 +417,8 @@ handle('plugins:menus', () => pluginHost.menus.map(({ pluginId, cmdId, label }) 
 handle('plugins:inspect', (e, file) => { const { manifest } = plugins.inspect(file); return { manifest, perms: Object.fromEntries((manifest.izinler || []).map((p) => [p, PERMS[p]])), installed: plugins.get(manifest.id) }; });
 handle('plugins:install', (e, file, approved, source) => { const p = plugins.install(file, approved, source); pluginsChanged(p.id); const { dir, ...rest } = p; return rest; });
 handle('plugins:uninstall', (e, id) => { pluginHost.stop(id); plugins.uninstall(id); pluginsChanged(); return true; });
+handle('plugins:settingsGet', (e, id) => { const p = plugins.get(id); if (!p) throw new Error('Eklenti bulunamadı'); return { ayarlar: p.ayarlar || [], degerler: pluginHost.readSettings(id), ad: p.ad }; });
+handle('plugins:settingsSet', (e, id, values) => pluginHost.writeSettingsFromUi(id, values));
 handle('plugins:toggle', (e, id, on) => { plugins.setEnabled(id, on); pluginsChanged(id); return true; });
 handle('plugins:command', (e, pluginId, cmdId) => { pluginHost.command(pluginId, cmdId); return true; });
 handle('plugins:panelEvent', (e, panelId, data) => { pluginHost.panelEvent(panelId, data); return true; });

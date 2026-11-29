@@ -1,15 +1,21 @@
 // Disk Alanı Raporu: her sanal makinenin diskte kapladığı yer (anlık görüntüler ve kayıtlı durum dahil), grafikli.
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const boyut = (b) => (b >= 1073741824 ? `${(b / 1073741824).toFixed(1)} GB` : `${Math.max(1, Math.round(b / 1048576))} MB`);
+let ayar = { birim: 'oto', sirala: 'boyut', anlik: true };
+RetroVM.ayarOku().then((a) => { ayar = { ...ayar, ...a }; });
+const boyut = (b) => {
+  if (ayar.birim === 'mb') return `${Math.max(1, Math.round(b / 1048576))} MB`;
+  if (ayar.birim === 'gb') return `${(b / 1073741824).toFixed(2)} GB`;
+  return b >= 1073741824 ? `${(b / 1073741824).toFixed(1)} GB` : `${Math.max(1, Math.round(b / 1048576))} MB`;
+};
 
 async function goster() {
   await RetroVM.panelAc('rapor', '<p class="hint">Hesaplanıyor…</p>', { baslik: 'Disk Alanı Raporu', genislik: 500 });
-  const liste = (await RetroVM.vmDiskler()).sort((a, b) => b.klasor - a.klasor);
+  const liste = (await RetroVM.vmDiskler()).sort((a, b) => (ayar.sirala === 'ad' ? String(a.ad).localeCompare(b.ad) : b.klasor - a.klasor));
   const toplam = liste.reduce((t, v) => t + v.klasor, 0);
   const enBuyuk = Math.max(1, ...liste.map((v) => v.klasor));
   const satirlar = liste.map((v) => {
     const yuzde = Math.round((v.klasor / enBuyuk) * 100);
-    const diskler = v.diskler.map((d) => `${esc(d.ad)} · ${esc(d.bicim)} · ${boyut(d.gercek)} / ${boyut(d.sanal)}`).join('<br>');
+    const diskler = !ayar.anlik ? '' : v.diskler.map((d) => `${esc(d.ad)} · ${esc(d.bicim)} · ${boyut(d.gercek)} / ${boyut(d.sanal)}`).join('<br>');
     return `<tr><td><b>${esc(v.ad)}</b><div class="hint">${diskler || '—'}</div></td>
       <td style="width:170px"><div style="height:10px;border:1px solid #000;background:#fff"><div style="height:100%;width:${yuzde}%;background:#3355aa"></div></div></td>
       <td style="text-align:right;white-space:nowrap">${boyut(v.klasor)}</td></tr>`;
@@ -22,3 +28,6 @@ async function goster() {
 RetroVM.menuEkle('Disk Alanı Raporu');
 RetroVM.on('komut', goster);
 RetroVM.on('panel', (o) => { if (o.komut === 'yenile') goster(); });
+// Ayarlar penceresinde değişince rapor açıksa yenilenir
+RetroVM.on('ayarlar', (a) => { ayar = { ...ayar, ...a }; if (acik) goster(); });
+let acik = false; RetroVM.on('komut', () => { acik = true; });

@@ -792,3 +792,15 @@ Sistema minúsculo escrito em assembly
 Desktop leve que roda totalmente na memória
 Sem systemd, para computadores antigos
 Um desktop completo em 60 MB
+Configurações de {a}…
+{a}%
+É a primeira vez?
+▶ Criar uma máquina de exemplo
+KolibriOS · ~100 MB · inicia em segundos
+Preparando a máquina de exemplo
+Baixando o KolibriOS; um sistema minúsculo que inicia em segundos.
+Exemplo: KolibriOS
+Não foi possível criar a máquina de exemplo
+Não foi possível abrir as configurações
+Não foi possível salvar
+Este plugin não tem configurações

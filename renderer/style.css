@@ -515,3 +515,12 @@ body.vmwin.pip:hover #pipBar { opacity: 1; }
 .os-box-badge { font-family: var(--font); font-size: 17px; font-weight: bold; color: #fff; text-shadow: 2px 2px 0 rgba(0,0,0,.55); letter-spacing: 1px; margin-top: 10px; }
 .os-box-name { font-family: var(--font-small); font-size: 10px; color: #fff; text-shadow: 1px 1px 0 rgba(0,0,0,.7); text-align: center; line-height: 1.15; }
 .os-box-strip { width: 100%; background: rgba(0,0,0,.55); color: #fff; font-family: var(--font-small); font-size: 8px; text-align: center; padding: 1px 0; }
+
+/* ---------- VM ekranı büyüteci (Q130) ---------- */
+#screen.zoomed { overflow: auto; align-items: flex-start; justify-content: flex-start; }
+#screen.zoomed > .holder { margin: auto; }
+.zoom-tip { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.75); color: #fff; border: 1px solid #888; padding: 4px 12px; font-family: var(--font); font-size: 16px; z-index: 50; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.zoom-tip.show { opacity: 1; }
+
+/* ---------- Sihirbaz: örnek makine şeridi (Q131) ---------- */
+.sample-strip { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 8px; margin: -4px 0 10px; border: 1px dashed var(--plat-dark); background: rgba(255,255,255,.35); font-family: var(--font-small); font-size: 11px; }

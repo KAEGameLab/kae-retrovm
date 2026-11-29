@@ -792,3 +792,15 @@ Assemblerdə yazılmış kiçik sistem
 Tamamilə yaddaşda işləyən yüngül iş masası
 systemd-siz, köhnə kompüterlər üçün
 60 MB-lıq tam iş masası
+{a} parametrləri…
+{a}%
+İlk dəfədir sınayırsınız?
+▶ Nümunə maşın qur
+KolibriOS · ~100 MB · saniyələr içində açılır
+Nümunə maşın hazırlanır
+KolibriOS yüklənir; saniyələr içində açılan kiçik sistemdir.
+Nümunə: KolibriOS
+Nümunə maşın qurula bilmədi
+Parametrlər açıla bilmədi
+Saxlanıla bilmədi
+Bu plaginin parametri yoxdur

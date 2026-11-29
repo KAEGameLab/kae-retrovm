@@ -792,3 +792,15 @@ Piepklein systeem geschreven in assembly
 Licht bureaublad dat volledig in het geheugen draait
 Zonder systemd, voor oude computers
 Een volledig bureaublad in 60 MB
+Instellingen van {a}…
+{a}%
+Probeert u het voor het eerst?
+▶ Voorbeeldmachine maken
+KolibriOS · ~100 MB · start in seconden
+Voorbeeldmachine wordt voorbereid
+KolibriOS wordt gedownload; een piepklein systeem dat in seconden start.
+Voorbeeld: KolibriOS
+Kon de voorbeeldmachine niet maken
+Kon de instellingen niet openen
+Kon niet bewaren
+Deze plug-in heeft geen instellingen

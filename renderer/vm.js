@@ -90,7 +90,7 @@
     $('span', t('power')).textContent = state === 'paused' ? 'Devam' : 'Başlat';
     ['pause', 'acpi', 'reset', 'snap', 'rec', 'iso', 'usb', 'cad'].forEach((k) => t(k).classList.toggle('disabled', !on));
     $('span', t('pause')).textContent = state === 'paused' ? 'Devam' : 'Duraklat';
-    $('span', t('scale')).textContent = 'Ölçek: ' + { fit: 'Sığdır', 1: '1x', 2: '2x', auto: 'Otomatik' }[scale];
+    $('span', t('scale')).textContent = 'Ölçek: ' + { fit: 'Sığdır', 1: '1x', 2: '2x', auto: 'Otomatik' }[scale] + (zoom > 1 ? ` · ${window.t('%{a}', { a: Math.round(zoom * 100) })}` : '');
     setTitle(); updateStatus();
   }
   function popup(anchor, items) {
@@ -156,17 +156,38 @@
   }
 
   // ---------- Ölçekleme ----------
+  let zoom = 1; // Q130: Ctrl+tekerlek ile %100–%400 büyüteç
+  function fitFactor(canvas) {
+    const scr = $('#screen'); if (!canvas || !canvas.width) return 1;
+    return Math.min(scr.clientWidth / canvas.width, scr.clientHeight / canvas.height) || 1;
+  }
   function applyScale() {
     const scr = $('#screen');
-    scr.classList.toggle('int-scale', scale === '1' || scale === '2');
+    scr.classList.toggle('int-scale', scale === '1' || scale === '2' || zoom > 1);
+    scr.classList.toggle('zoomed', zoom > 1);
     if (!rfb) return;
-    rfb.scaleViewport = scale === 'fit';
-    rfb.resizeSession = scale === 'auto';
     const canvas = $('#screen canvas');
-    if (canvas) canvas.style.zoom = scale === '2' ? 2 : 1;
+    const base = scale === '2' ? 2 : scale === 'fit' && zoom > 1 ? fitFactor(canvas) : 1;
+    rfb.scaleViewport = scale === 'fit' && zoom === 1;
+    rfb.resizeSession = scale === 'auto';
+    if (canvas) canvas.style.zoom = zoom > 1 || scale === '2' ? base * zoom : 1;
+  }
+  function setZoom(z, ev) {
+    const scr = $('#screen'); const old = zoom;
+    zoom = Math.round(Math.min(4, Math.max(1, z)) * 4) / 4;
+    if (zoom === old) return;
+    // imlecin altındaki nokta yerinde kalsın
+    const r = scr.getBoundingClientRect();
+    const fx = ev ? (ev.clientX - r.left + scr.scrollLeft) / Math.max(1, scr.scrollWidth) : 0.5;
+    const fy = ev ? (ev.clientY - r.top + scr.scrollTop) / Math.max(1, scr.scrollHeight) : 0.5;
+    applyScale(); updateToolbar();
+    requestAnimationFrame(() => { scr.scrollLeft = fx * scr.scrollWidth - (ev ? ev.clientX - r.left : r.width / 2); scr.scrollTop = fy * scr.scrollHeight - (ev ? ev.clientY - r.top : r.height / 2); });
+    let tip = $('#zoomTip'); if (!tip) { tip = h('<div id="zoomTip" class="zoom-tip" aria-live="polite"></div>'); document.body.appendChild(tip); }
+    tip.textContent = window.t('%{a}', { a: Math.round(zoom * 100) }); tip.classList.add('show');
+    clearTimeout(setZoom.t); setZoom.t = setTimeout(() => tip.classList.remove('show'), 900);
   }
   async function cycleScale() {
-    const order = ['fit', '1', '2', 'auto']; scale = order[(order.indexOf(scale) + 1) % order.length];
+    const order = ['fit', '1', '2', 'auto']; scale = order[(order.indexOf(scale) + 1) % order.length]; zoom = 1;
     applyScale(); updateToolbar();
     api.updateVM(id, { display: { ...vm.display, scale } });
   }
@@ -377,6 +398,8 @@
     scale = (vm.display && vm.display.scale) || 'fit';
     if (vm.display && vm.display.crt) $('#screen').classList.add('crt');
     buildTitle(); buildToolbar();
+    $('#screen').addEventListener('wheel', (e) => { if (!e.ctrlKey) return; e.preventDefault(); e.stopPropagation(); setZoom(zoom + (e.deltaY < 0 ? 0.25 : -0.25), e); }, { capture: true, passive: false });
+    window.addEventListener('resize', () => { if (zoom > 1) applyScale(); });
     if (api.onPip) api.onPip((on) => { document.body.classList.toggle('pip', on); if (!on) return; if (!$('#pipBar')) document.body.appendChild(h('<div id="pipBar"><span class="pip-drag"></span><button class="btn" id="pipBack" title="Büyük pencereye dön">⤢</button></div>')); $('#pipBack').onclick = () => api.win('pip'); });
     document.addEventListener('dblclick', (e) => { if (document.body.classList.contains('pip') && !e.target.closest('#screen')) api.win('pip'); }); $('#status').addEventListener('click', onLedClick); $('#status').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onLedClick(e); } });
     if (api.onRequestClose) api.onRequestClose(() => requestClose());
@@ -395,6 +418,6 @@
     if (ri) { info = ri; state = ri.state; $('#boot').style.display = 'none'; connect(); updateToolbar(); }
     else boot();
   }
-  window.__vm = { showCrash, updateStatus };
+  window.__vm = { showCrash, updateStatus, setZoom };
   init();
 })();

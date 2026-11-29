@@ -6,5 +6,11 @@
  "sanal makine": "machines virtuelles",
  "Sanal makine": "Machine virtuelle",
  "Kapladığı yer": "Espace occupé",
+ "Birim:": "Unité :",
+ "Sıralama:": "Tri :",
+ "Boyuta göre": "Par taille",
+ "Ada göre": "Par nom",
+ "Otomatik": "Automatique",
+ "Disk dosyalarını ayrıntılı göster": "Afficher le détail des fichiers disque",
  "Disk satırları: dosyada kaplanan / sanal boyut.": "Lignes de disque : place occupée dans le fichier / taille virtuelle."
 }

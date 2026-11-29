@@ -1,7 +1,7 @@
 {
   "id": "kaelabs.disk-alani",
   "ad": "Disk Alanı Raporu",
-  "surum": "1.0.0",
+  "surum": "1.1.0",
   "yazar": "KAE Labs",
   "aciklama": "Hangi sanal makinenin diskte ne kadar yer kapladığını grafikle gösterir (anlık görüntüler dahil).",
   "turler": [
@@ -11,6 +11,50 @@
     "vm-oku"
   ],
   "kod": "main.js",
+  "ayarlar": [
+    {
+      "anahtar": "birim",
+      "etiket": "Birim:",
+      "tur": "secim",
+      "secenekler": [
+        [
+          "oto",
+          "Otomatik"
+        ],
+        [
+          "mb",
+          "MB"
+        ],
+        [
+          "gb",
+          "GB"
+        ]
+      ],
+      "varsayilan": "oto"
+    },
+    {
+      "anahtar": "sirala",
+      "etiket": "Sıralama:",
+      "tur": "secim",
+      "secenekler": [
+        [
+          "boyut",
+          "Boyuta göre"
+        ],
+        [
+          "ad",
+          "Ada göre"
+        ]
+      ],
+      "varsayilan": "boyut"
+    },
+    {
+      "anahtar": "anlik",
+      "etiket": "Disk dosyalarını ayrıntılı göster",
+      "tur": "onay",
+      "varsayilan": true
+    }
+  ],
   "diller": {
     "en": "diller/en.json",
     "de": "diller/de.json",

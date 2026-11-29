@@ -151,6 +151,7 @@ function validateManifest(m) {
     izinler: (Array.isArray(m.izinler) ? m.izinler : []).filter((p) => PERMS[p]), site: typeof m.site === 'string' && /^https:\/\//.test(m.site) ? m.site : null,
   };
   for (const k of ['tema', 'profiller', 'indirmeler', 'kod', 'arkaplanlar']) if (typeof m[k] === 'string') clean[k] = m[k];
+  if (Array.isArray(m.ayarlar)) clean.ayarlar = m.ayarlar.slice(0, 20).map(sanitizeSetting).filter(Boolean);
   if (typeof m.temaAdi === 'string') { clean.temaAdi = m.temaAdi.slice(0, 40); clean.temaKoyu = !!m.temaKoyu; }
   if (m.diller && typeof m.diller === 'object') clean.diller = Object.fromEntries(Object.entries(m.diller).filter(([c, f]) => /^[a-z]{2}(-[A-Z]{2})?$/.test(c) && typeof f === 'string'));
   return clean;
@@ -163,6 +164,17 @@ function sanitizeBackground(b) {
     && /^\s*(repeating-)?(linear|radial|conic)-gradient\(/.test(b.desen) ? b.desen : '';
   const boyut = typeof b.boyut === 'string' && /^(\d{1,3}px\s+\d{1,3}px|auto|cover)(\s*,\s*(\d{1,3}px\s+\d{1,3}px|auto|cover)){0,5}$/.test(b.boyut.trim()) ? b.boyut.trim() : 'auto';
   return { ad: b.ad.slice(0, 40), renk, desen, boyut };
+}
+/** Eklenti ayar alanı (Q132): onay | secim | sayi | metin */
+function sanitizeSetting(a) {
+  if (!a || typeof a !== 'object' || !/^[a-zA-Z][\w-]{0,30}$/.test(a.anahtar || '') || typeof a.etiket !== 'string') return null;
+  const tur = ['onay', 'secim', 'sayi', 'metin'].includes(a.tur) ? a.tur : 'metin';
+  const out = { anahtar: a.anahtar, etiket: a.etiket.slice(0, 80), tur };
+  if (tur === 'secim') { out.secenekler = (Array.isArray(a.secenekler) ? a.secenekler : []).filter((x) => Array.isArray(x) && x.length === 2).slice(0, 20).map(([v, e]) => [String(v).slice(0, 40), String(e).slice(0, 60)]); if (!out.secenekler.length) return null; }
+  if (tur === 'sayi') { out.min = Number.isFinite(+a.min) ? +a.min : 0; out.max = Number.isFinite(+a.max) ? +a.max : 9999; }
+  out.varsayilan = tur === 'onay' ? !!a.varsayilan : tur === 'sayi' ? (Number.isFinite(+a.varsayilan) ? +a.varsayilan : out.min) : String(a.varsayilan ?? (out.secenekler ? out.secenekler[0][0] : '')).slice(0, 200);
+  if (typeof a.aciklama === 'string') out.aciklama = a.aciklama.slice(0, 200);
+  return out;
 }
 function sanitizeDict(d) { return Object.fromEntries(Object.entries(d).filter(([k, v]) => typeof k === 'string' && typeof v === 'string' && k.length < 2000 && v.length < 4000)); }
 function sanitizeProfile(p) {

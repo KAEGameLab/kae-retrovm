@@ -6,5 +6,11 @@
  "sanal makine": "virtual machines",
  "Sanal makine": "Virtual machine",
  "Kapladığı yer": "Space used",
+ "Birim:": "Unit:",
+ "Sıralama:": "Sort:",
+ "Boyuta göre": "By size",
+ "Ada göre": "By name",
+ "Otomatik": "Automatic",
+ "Disk dosyalarını ayrıntılı göster": "Show disk files in detail",
  "Disk satırları: dosyada kaplanan / sanal boyut.": "Disk lines: space used in the file / virtual size."
 }

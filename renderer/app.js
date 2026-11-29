@@ -67,7 +67,8 @@
   function setPluginMenus(menus) {
     const m = $('#menubar .menu[data-menu=eklentiler]'); if (!m || !m._dd) return;
     const dd = m._dd; dd.innerHTML = '';
-    const items = [...MENUS.eklentiler, ...(menus.length ? ['-', ...menus.map((x) => [x.label, '', () => api.pluginCommand(x.pluginId, x.cmdId)])] : [])];
+    const withSettings = (setPluginMenus.settingsList || []).map((p) => [t('{a} Ayarları…', { a: p.ad }), '', () => window.RVPlugins.openPluginSettings(p.id)]);
+    const items = [...MENUS.eklentiler, ...(menus.length ? ['-', ...menus.map((x) => [x.label, '', () => api.pluginCommand(x.pluginId, x.cmdId)])] : []), ...(withSettings.length ? ['-', ...withSettings] : [])];
     items.forEach((it) => {
       if (it === '-') return dd.appendChild(h('<div class="sep"></div>'));
       const el = h(`<div class="item"><span>${esc(it[0])}</span><span class="key">${esc(it[1])}</span></div>`);
@@ -535,7 +536,8 @@
     const ramMax = Math.max(512, host.ram || 8192);
 
     const views = [
-      () => `<h2>Sanal makinenize bir ad verin</h2><div class="hint">Ve kuracağınız işletim sistemini seçin.</div>
+      () => `<div class="sample-strip"><span>İlk kez mi deniyorsunuz?</span> <button class="btn" id="wSample">▶ Örnek makine kur</button> <span class="hint">KolibriOS · ~100 MB · saniyeler içinde açılır</span></div>
+        <h2>Sanal makinenize bir ad verin</h2><div class="hint">Ve kuracağınız işletim sistemini seçin.</div>
         <div class="row"><label>Ad:</label><input class="field" id="wName" value="${esc(cfg.name)}"></div>
         <div class="os-picks">${prof.families.map((o) => `<div class="os-pick ${o.id === cfg.os ? 'selected' : ''}" data-os="${o.id}">${I.computerIcon(o.id)}${esc(o.name)}</div>`).join('')}</div>
         <div class="row"><label>Sürüm:</label><select class="field" id="wVer">${versionsOf(cfg.os).map((v) => `<option ${v === cfg.version ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>
@@ -607,6 +609,7 @@
       $$('input[name=fw]', win).forEach((r) => r.addEventListener('change', () => (cfg.firmware = r.value)));
       on('#wPickDisk', 'click', async () => { const f = await api.pickFile('disk'); if (f) { cfg.disk.mode = 'exist'; cfg.disk.path = f; render(); } });
       on('#wPickIso', 'click', async () => { const f = await api.pickFile('iso'); if (f) { cfg.iso = f; $('#wIso', win).value = f; } });
+      on('#wSample', 'click', async () => { win.close(); await installSample(); });
       on('#wDownload', 'click', async () => {
         const r = await downloadOS(); if (!r) return;
         if (prof.profiles[r.profile] && cfg.os !== prof.profiles[r.profile].os) { const keep = { disk: cfg.disk }; applyProfile(cfg, r.profile); cfg.disk = keep.disk; if (!nameTouched) cfg.name = r.name; }
@@ -992,6 +995,27 @@
     try { await api.setLock(null, r.inputs.old); return false; } catch (e) { await dialog({ icon: 'stop', title: 'Kilit kaldırılamadı', text: e.message }); return true; }
   }
 
+  /** Q131: tek tıkla örnek makine — KolibriOS'u OStore'dan indirir, VM kurar ve başlatır */
+  async function installSample() {
+    const back = h(`<div class="modal-backdrop"><div class="dialog" style="width:420px"><div class="inner">
+      <h3>Örnek makine hazırlanıyor</h3><div class="hint">KolibriOS indiriliyor; minik bir sistem, saniyeler içinde açılır.</div>
+      <div class="progress" style="margin-top:10px"><i></i></div><div class="hint dl-num"></div>
+      <div class="buttons"><button class="btn" data-v="cancel">Vazgeç</button></div></div></div></div>`);
+    document.body.appendChild(back);
+    const off = api.onDownload((p) => { if (p.id !== 'kolibrios') return; const pct = Math.min(100, Math.floor((p.got / Math.max(1, p.total)) * 100)); $('.progress i', back).style.width = pct + '%'; $('.dl-num', back).textContent = `%${pct} · ${(p.got / 1048576).toFixed(0)} / ${(p.total / 1048576).toFixed(0)} MB`; });
+    $('[data-v=cancel]', back).addEventListener('click', () => api.cancelDownload('kolibrios'));
+    try {
+      const r = await api.downloadOS('kolibrios');
+      const p = prof.profiles.KolibriOS || {};
+      const vm = await api.createVM({ name: t('Örnek: KolibriOS'), version: 'KolibriOS', os: p.os, arch: p.arch, ram: p.ram, cpus: p.cpus, firmware: p.firmware, iso: r.file, disk: { mode: 'new', size: p.disk || 1, format: 'qcow2' } });
+      off(); back.remove(); selectedId = vm.id; await refresh(); RVSound.play('snapshot');
+      await api.openVM(vm.id);
+    } catch (e) {
+      off(); back.remove();
+      if (!/abort/i.test(e.message)) dialog({ icon: 'stop', title: 'Örnek makine kurulamadı', text: e.message });
+    }
+  }
+
   /** Disk büyütme (Q104) */
   async function growDiskDialog(vm, i) {
     if (vm.state === 'running' || vm.state === 'paused') return dialog({ icon: 'stop', title: 'Önce sanal makineyi kapatın', text: 'Disk yalnızca sanal makine kapalıyken büyütülebilir.' });
@@ -1069,7 +1093,7 @@
       $$('.vm-icon').forEach(() => {}); renderGrids();
     });
     if (!api.mock && settings.sounds !== false) RVSound.play('startup');
-    window.__rv = { openOStore: (k) => window.RVOStore.open(k), setIconSize, showTip, lockScreen, toggleAppLock, growDiskDialog, chooseFirstTheme, batchMenu, selectedList, get multi() { return multi; }, set multi(v) { multi = v; renderGrids(); }, createShortcut, openStore: () => window.RVPlugins.openStore(), openHelp: (id) => window.RVHelp.open(id), openActivityMonitor, vboxImport, exportVM, importVMFile, openWizard, openSettings, openInfo, openManager, openSnapshots, openDesktopPrefs, showAccelHelp, trashVM, get vms() { return vms; }, select(id) { selectedId = id; renderGrids(); } };
+    window.__rv = { installSample, openOStore: (k) => window.RVOStore.open(k), setIconSize, showTip, lockScreen, toggleAppLock, growDiskDialog, chooseFirstTheme, batchMenu, selectedList, get multi() { return multi; }, set multi(v) { multi = v; renderGrids(); }, createShortcut, openStore: () => window.RVPlugins.openStore(), openHelp: (id) => window.RVHelp.open(id), openActivityMonitor, vboxImport, exportVM, importVMFile, openWizard, openSettings, openInfo, openManager, openSnapshots, openDesktopPrefs, showAccelHelp, trashVM, get vms() { return vms; }, select(id) { selectedId = id; renderGrids(); } };
     demo();
   }
   function demo() {

@@ -792,3 +792,15 @@ Winziges, in Assembler geschriebenes System
 Leichter Desktop, der komplett im Arbeitsspeicher läuft
 Ohne systemd, für ältere Computer
 Ein kompletter Desktop in 60 MB
+{a}-Einstellungen…
+{a} %
+Zum ersten Mal hier?
+▶ Beispielmaschine einrichten
+KolibriOS · ~100 MB · startet in Sekunden
+Beispielmaschine wird vorbereitet
+KolibriOS wird geladen – ein winziges System, das in Sekunden startet.
+Beispiel: KolibriOS
+Beispielmaschine konnte nicht eingerichtet werden
+Einstellungen konnten nicht geöffnet werden
+Konnte nicht gespeichert werden
+Dieses Plugin hat keine Einstellungen

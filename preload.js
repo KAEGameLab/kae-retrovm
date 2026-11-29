@@ -78,6 +78,8 @@ contextBridge.exposeInMainWorld('retrovm', {
   pluginMenus: () => call('plugins:menus'),
   pluginInspect: (file) => call('plugins:inspect', file),
   pluginBundled: () => call('plugins:bundled'),
+  pluginSettingsGet: (id) => call('plugins:settingsGet', id),
+  pluginSettingsSet: (id, v) => call('plugins:settingsSet', id, v),
   pluginInstall: (file, approved, source) => call('plugins:install', file, approved, source),
   pluginUninstall: (id) => call('plugins:uninstall', id),
   pluginToggle: (id, on) => call('plugins:toggle', id, on),

@@ -6,5 +6,11 @@
  "sanal makine": "virtuele machines",
  "Sanal makine": "Virtuele machine",
  "Kapladığı yer": "Gebruikte ruimte",
+ "Birim:": "Eenheid:",
+ "Sıralama:": "Sortering:",
+ "Boyuta göre": "Op grootte",
+ "Ada göre": "Op naam",
+ "Otomatik": "Automatisch",
+ "Disk dosyalarını ayrıntılı göster": "Schijfbestanden gedetailleerd tonen",
  "Disk satırları: dosyada kaplanan / sanal boyut.": "Schijfregels: gebruikte ruimte in het bestand / virtuele grootte."
 }

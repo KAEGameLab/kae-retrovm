@@ -792,3 +792,15 @@ Minuscule système écrit en assembleur
 Bureau léger qui tourne entièrement en mémoire
 Sans systemd, pour les vieux ordinateurs
 Un bureau complet en 60 Mo
+Réglages de {a}…
+{a} %
+C’est votre première fois ?
+▶ Installer une machine d’exemple
+KolibriOS · ~100 Mo · démarre en quelques secondes
+Préparation de la machine d’exemple
+Téléchargement de KolibriOS ; un minuscule système qui démarre en quelques secondes.
+Exemple : KolibriOS
+Impossible d’installer la machine d’exemple
+Impossible d’ouvrir les réglages
+Impossible d’enregistrer
+Cette extension n’a pas de réglages
