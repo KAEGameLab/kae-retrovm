@@ -132,7 +132,13 @@
   function applyTheme(s = {}) {
     const b = document.body;
     [...b.classList].filter((c) => c.startsWith('theme-')).forEach((c) => b.classList.remove(c));
-    b.classList.add('theme-' + (s.theme || 'platinum'));
+    let theme = s.theme || 'platinum';
+    if (theme === 'auto') { // Q196: sistemle birlikte
+      const mq = window.matchMedia('(prefers-color-scheme: dark)'); theme = mq.matches ? 'dark' : 'platinum';
+      if (!applyTheme._mq) { applyTheme._mq = mq; mq.addEventListener('change', () => { if ((applyTheme._last || {}).theme === 'auto') applyTheme(applyTheme._last); }); }
+    }
+    applyTheme._last = s;
+    b.classList.add('theme-' + theme);
     const pt = (applyTheme.pluginThemes || []).find((x) => x.id === s.theme);
     if (pt && pt.koyu) b.classList.add('theme-vars');
     b.classList.toggle('font-system', s.font === 'system');

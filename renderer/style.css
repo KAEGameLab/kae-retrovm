@@ -632,3 +632,28 @@ body.theme-dark .vm-icon .disksz { color: #aaa; }
 .am-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .am-charts > div { display: flex; flex-direction: column; gap: 2px; font-size: 11px; }
 .am-charts canvas { width: 100%; height: 80px; image-rendering: auto; }
+
+/* ---------- Hızlı sihirbaz (Q190) ---------- */
+.qw-grid { display: grid; grid-template-columns: 70px 1fr; gap: 8px 10px; align-items: center; }
+.qw-grid > label { text-align: right; width: auto; }
+.qw-grid .field { width: 100%; box-sizing: border-box; }
+.qw-grid input[type=number].field { width: 90px; }
+/* ---------- Menü çubuğu göstergeleri (Q195) ---------- */
+.mb-ind { display: inline-flex; align-items: center; gap: 8px; margin-right: 8px; font-size: 11px; }
+.mb-net.on { color: #2e9e4f; } .mb-net.off { color: #b0342c; }
+.mb-load { display: inline-flex; gap: 2px; align-items: flex-end; height: 14px; }
+.mb-bar { position: relative; width: 5px; height: 14px; border: 1px solid #000; background: #fff; display: inline-block; }
+.mb-bar i { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: #3a6ad6; transition: height .4s; }
+.mb-bar + .mb-bar i { background: #c27a12; }
+.mb-run { cursor: pointer; font-weight: bold; padding: 0 3px; }
+.mb-run:hover { background: var(--sel, #000); color: #fff; }
+
+/* ---------- Tanıtım turu (Q184) ---------- */
+.tour { position: fixed; inset: 0; z-index: 9500; }
+.tour-hole { position: fixed; border: 2px solid #ffd23f; border-radius: 6px; box-shadow: 0 0 0 4000px rgba(0,0,0,.55); pointer-events: none; transition: all .25s; }
+.tour-card { position: fixed; width: 300px; background: var(--win-bg, #ddd); color: #000; border: 1px solid #000; box-shadow: 3px 3px 0 rgba(0,0,0,.6); padding: 10px 12px; transition: left .25s, top .25s; }
+.tour-card h3 { margin: 2px 0 6px; font-size: 13px; }
+.tour-card p { margin: 0 0 10px; font-size: 12px; line-height: 1.45; }
+.tour-step { font-family: var(--font-small); font-size: 10px; color: #555; }
+.tour-btns { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+body.reduce-motion .tour-hole, body.reduce-motion .tour-card { transition: none; }

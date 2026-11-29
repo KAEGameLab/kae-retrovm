@@ -31,7 +31,7 @@
       ['Klonla…', '', () => selected() && cloneVM(selected())], ['Dışa Aktar…', '', () => selected() && exportVM(selected())], ['Etiket', '', () => selected() && pickLabel(selected())], ['Klasöre Taşı…', '', () => selected() && moveToGroup(selected())], '-', ['Çöp Kutusuna At', '@sil', () => selected() && trashVM(selected())]],
     gorunum: [['Simge Olarak', '', () => setView('icons')], ['Liste Olarak', '', () => setView('list')], '-', ['Küçük Simgeler', '', () => setIconSize('kucuk')], ['Orta Simgeler', '', () => setIconSize('orta')], ['Büyük Simgeler', '', () => setIconSize('buyuk')], '-', ['Ada Göre Sırala', '', () => sortBy('name')], ['Duruma Göre Sırala', '', () => sortBy('state')], ['Etikete Göre Sırala', '', () => sortBy('label')], '-', ['Etkinlik Monitörü', '@etkinlik', () => openActivityMonitor()], ['Tema ve Masaüstü…', '', () => openDesktopPrefs()]],
     eklentiler: [['Eklenti Mağazası…', '', () => window.RVPlugins.openStore()], ['Dosyadan Eklenti Kur…', '', async () => { const f = await api.pickFile('plugin'); if (f) window.RVPlugins.installFile(f); }]],
-    yardim: [['Günün İpucu…', '', () => showTip(true)], ['RetroVM Yardım', '@yardim', () => window.RVHelp.open()], ['Klavye Kısayolları…', '@kisayollar', () => openShortcuts()], ['Balon İpuçlarını Göster/Gizle', '', () => toggleBalloons()], '-', ['Sorun Bildir…', '', () => reportProblem()], ['Donanım Hızlandırma Nasıl Açılır?', '', () => showAccelHelp(true)], ['Komut Satırı Aracını Kur', '', () => installCli()], '-', ['Neler Yeni?', '', () => openWhatsNew()], ['Güncellemeleri Denetle…', '', () => checkUpdates(true)], ['RetroVM Hakkında', '', () => openAbout()]],
+    yardim: [['Günün İpucu…', '', () => showTip(true)], ['Tanıtım Turu', '', () => startTour()], ['RetroVM Yardım', '@yardim', () => window.RVHelp.open()], ['Klavye Kısayolları…', '@kisayollar', () => openShortcuts()], ['Balon İpuçlarını Göster/Gizle', '', () => toggleBalloons()], '-', ['Sorun Bildir…', '', () => reportProblem()], ['Donanım Hızlandırma Nasıl Açılır?', '', () => showAccelHelp(true)], ['Komut Satırı Aracını Kur', '', () => installCli()], '-', ['Neler Yeni?', '', () => openWhatsNew()], ['Güncellemeleri Denetle…', '', () => checkUpdates(true)], ['RetroVM Hakkında', '', () => openAbout()]],
   };
   let openMenu = null;
   function buildMenus() {
@@ -86,6 +86,19 @@
   }
   function openDropdown(m) { openMenu = m; m.classList.add('open'); m._dd.style.left = m.offsetLeft + 'px'; m._dd.classList.add('show'); RVSound.play('click'); }
   function closeMenus() { openMenu = null; $$('#menubar .menu').forEach((m) => m.classList.remove('open')); $$('.dropdown').forEach((d) => d.classList.remove('show')); }
+  // Q195: menü çubuğu — çalışan VM sayısı, bilgisayar yükü, internet durumu
+  function setupMenubarIndicators() {
+    const net = () => { const el = $('#mbNet'); if (!el) return; const on = navigator.onLine; el.textContent = on ? '●' : '○'; el.className = 'mb-net ' + (on ? 'on' : 'off'); el.title = t(on ? 'Çevrimiçi' : 'Çevrimdışı — OStore ve güncellemeler çalışmaz'); };
+    addEventListener('online', net); addEventListener('offline', net); net();
+    if (api.onHostLoad) api.onHostLoad((l) => {
+      const c = $('#mbCpu'); const m = $('#mbMem'); if (!c) return;
+      c.style.height = l.cpu + '%'; m.style.height = l.mem + '%';
+      $('#mbLoad').title = t('Bilgisayar: işlemci %{a} · bellek %{b}', { a: l.cpu, b: l.mem });
+      const r = $('#mbRun'); r.textContent = l.running ? '▶ ' + l.running : ''; r.style.display = l.running ? '' : 'none';
+    });
+    const run = $('#mbRun');
+    if (run) run.addEventListener('click', () => { const b = run.getBoundingClientRect(); const on = vms.filter((v) => v.state === 'running' || v.state === 'paused'); showMenuAt(b.left - 120, b.bottom + 2, on.length ? on.map((v) => [`${v.state === 'paused' ? '❚❚ ' : '▶ '}${v.name}`, () => api.openVM(v.id)]) : [[t('Çalışan sanal makine yok'), () => {}, true]]); });
+  }
   function tickClock() { $('#clock').textContent = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }); }
 
   // ================= Masaüstü =================
@@ -403,7 +416,7 @@
     catch (e) { dialog({ icon: 'stop', title: 'Kısayol oluşturulamadı', text: e.message }); }
   }
   function contextMenu(x, y, vm) {
-    const items = [['Başlat', () => startVM(vm)], ['Ayarlar…', () => openSettings(vm)], ['Bilgi Al', () => openInfo(vm)], ['Anlık Görüntüler…', () => openSnapshots(vm)], '-', ['Klonla…', () => cloneVM(vm)], ['Dışa Aktar…', () => exportVM(vm)], ['Etiket…', () => pickLabel(vm)], ['Klasöre Taşı…', () => moveToGroup(vm)], ['Masaüstüne Kısayol Oluştur', () => createShortcut(vm)], '-', ['Çöp Kutusuna At', () => trashVM(vm)]];
+    const items = [['Başlat', () => startVM(vm)], ['Ayarlar…', () => openSettings(vm)], ['Bilgi Al', () => openInfo(vm)], ['Anlık Görüntüler…', () => openSnapshots(vm)], '-', ['Klonla…', () => cloneVM(vm)], ['Dışa Aktar…', () => exportVM(vm)], ['Etiket…', () => pickLabel(vm)], ['Klasöre Taşı…', () => moveToGroup(vm)], ['Masaüstüne Kısayol Oluştur', () => createShortcut(vm)], ['Şablon Olarak Kaydet…', () => saveAsTemplate(vm)], '-', ['Çöp Kutusuna At', () => trashVM(vm)]];
     const dd = h('<div class="dropdown show"></div>');
     Object.assign(dd.style, { left: x + 'px', top: y + 'px' });
     items.forEach((it) => {
@@ -705,7 +718,7 @@
     const COLORS = ['#5f6b9c', '#008080', '#3a6ea5', '#6b4f8f', '#7a7a7a', '#2f5f3f', '#8f5f3f', '#202040'];
     const PATS = [['dots', 'Noktalı'], ['grid', 'Izgara'], ['checker', 'Dama'], ['sky', 'Gökyüzü'], ['none', 'Düz']];
     const ACCENTS = [['', 'Klasik'], ['#3355aa', 'Lacivert'], ['#7a3fb0', 'Mor'], ['#c2410c', 'Turuncu'], ['#15803d', 'Yeşil'], ['#be123c', 'Kırmızı'], ['#0e7490', 'Camgöbeği']];
-    const THEME_NAMES = [['platinum', 'Platinum'], ['dark', 'Karanlık Platinum'], ['phosphor', 'Yeşil fosfor'], ['contrast', 'Yüksek kontrast'], ...(window.RVUI.applyTheme.pluginThemes || []).map((x) => [x.id, x.name])];
+    const THEME_NAMES = [['auto', 'Otomatik (sistemle)'], ['platinum', 'Platinum'], ['dark', 'Karanlık Platinum'], ['phosphor', 'Yeşil fosfor'], ['contrast', 'Yüksek kontrast'], ...(window.RVUI.applyTheme.pluginThemes || []).map((x) => [x.id, x.name])];
     const L = [...window.RVI18N.allLangs(), window.RVI18N.HEBREW]; // 11. seçenek İbranice: Free Palestine ekranı
     const body = h(`<div class="content gray" style="box-shadow:none;padding:12px">
       <div class="group"><span class="legend">Dil ve erişilebilirlik</span>
@@ -824,7 +837,37 @@
 
   // ================= Yeni VM sihirbazı =================
   const STEPS = ['Ad ve Sistem', 'Bellek ve İşlemci', 'Sabit Disk', 'Kurulum Medyası', 'Özet'];
+  // ================= Donanım şablonları (Q167) =================
+  const HW_TEMPLATES = [
+    { id: 'dos486', name: '1993 DOS oyun PC’si (486, Sound Blaster 16)', hw: { ram: 16, cpus: 1, cpuModel: '486', machine: 'pc', audio: 'sb16', firmware: 'bios', display: { vga: 'cirrus' }, net: { model: 'ne2k_pci' } }, disk: 0.5 },
+    { id: 'ofis95', name: '1995 ofis PC’si (Pentium, 32 MB)', hw: { ram: 32, cpus: 1, cpuModel: 'pentium', machine: 'pc', audio: 'sb16', firmware: 'bios', display: { vga: 'cirrus' }, net: { model: 'ne2k_pci' } }, disk: 2 },
+    { id: 'oyun98', name: '1998 oyun PC’si (Pentium II, 128 MB, SB16)', hw: { ram: 128, cpus: 1, cpuModel: 'pentium2', machine: 'pc', audio: 'sb16', firmware: 'bios', display: { vga: 'cirrus' }, net: { model: 'rtl8139' } }, disk: 8 },
+    { id: 'xp2005', name: '2005 XP makinesi (512 MB, AC’97)', hw: { ram: 512, cpus: 1, cpuModel: '', machine: 'pc', audio: 'ac97', firmware: 'bios', display: { vga: 'std' }, net: { model: 'rtl8139' } }, disk: 20 },
+    { id: 'w7pc', name: '2012 Windows 7 PC’si (2 GB, HD Audio)', hw: { ram: 2048, cpus: 2, cpuModel: '', machine: 'q35', audio: 'hda', firmware: 'bios', display: { vga: 'std' }, net: { model: 'e1000' } }, disk: 64 },
+    { id: 'linux', name: 'Modern Linux masaüstü (4 GB, VirtIO)', hw: { ram: 4096, cpus: 2, cpuModel: '', machine: 'q35', audio: 'hda', firmware: 'uefi', display: { vga: 'virtio' }, net: { model: 'virtio' } }, disk: 32 },
+  ];
+  const allTemplates = () => [...HW_TEMPLATES, ...(settings.templates || []).map((x) => ({ ...x, custom: true }))];
+  function templateOptions(sel = '') { return `<option value="">${esc(t('Profil varsayılanı'))}</option><optgroup label="${esc(t('Hazır'))}">${HW_TEMPLATES.map((x) => `<option value="${x.id}" ${sel === x.id ? 'selected' : ''}>${esc(t(x.name))}</option>`).join('')}</optgroup>${(settings.templates || []).length ? `<optgroup label="${esc(t('Benim şablonlarım'))}">${settings.templates.map((x) => `<option value="${esc(x.id)}" ${sel === x.id ? 'selected' : ''} data-notr>${esc(x.name)}</option>`).join('')}</optgroup>` : ''}`; }
+  /** Oluşturulan VM'e şablonun donanımını uygula */
+  async function applyTemplate(vm, tplId) {
+    const tp = allTemplates().find((x) => x.id === tplId); if (!tp) return vm;
+    const hw = tp.hw || {}; const patch = {};
+    for (const k of ['ram', 'cpus', 'cpuModel', 'machine', 'audio', 'firmware']) if (hw[k] !== undefined) patch[k] = hw[k] === '' ? null : hw[k];
+    if (hw.display) patch.display = { ...(vm.display || {}), ...hw.display };
+    if (hw.net) patch.net = { ...(vm.net || {}), ...hw.net };
+    if (patch.firmware === 'bios') { patch.secureBoot = false; }
+    return api.updateVM(vm.id, patch);
+  }
+  async function saveAsTemplate(vm) {
+    const r = await dialog({ icon: 'none', title: 'Şablon olarak kaydet', html: `<div class="hint">${esc(t('Bu makinenin donanımı (bellek, işlemci, yonga seti, ses, ekran ve ağ kartı) yeni makinelerde seçilebilir.'))}</div><div class="row" style="margin-top:8px"><label style="width:60px">Ad:</label><input class="field" data-in="name" value="${esc(t('{a} donanımı', { a: vm.name }))}"></div>`, buttons: [{ label: 'Vazgeç', value: 'no', cancel: true }, { label: 'Kaydet', value: 'ok', default: true }] });
+    const name = (r.inputs.name || '').trim(); if (r.button !== 'ok' || !name) return;
+    const d = (vm.disks || [])[0]; let diskGB = 0; try { if (d) diskGB = Math.ceil((await api.diskInfo(vm.id, 0)).virtual / 1073741824); } catch { /* yoksay */ }
+    const tpl = { id: 'k-' + Date.now().toString(36), name, hw: { ram: vm.ram, cpus: vm.cpus, cpuModel: vm.cpuModel || '', machine: vm.machine, audio: vm.audio || 'none', firmware: vm.firmware, display: { vga: (vm.display || {}).vga || 'std' }, net: { model: (vm.net || {}).model || 'e1000' } }, disk: diskGB || undefined };
+    settings = await api.setSettings({ templates: [...(settings.templates || []), tpl] });
+    dialog({ icon: 'vm', title: 'Şablon kaydedildi', text: t('“{a}” artık Yeni Sanal Makine penceresinde seçilebilir.', { a: name }) });
+  }
   async function openWizard(startStep = 0, preset = {}) {
+    if (settings.wizardQuick && !preset.full && startStep === 0) return openQuickWizard(preset);
     const versionsOf = (os) => Object.entries(prof.profiles).filter(([, p]) => p.os === os).map(([n]) => n);
     const applyProfile = (cfg, version) => {
       const p = prof.profiles[version] || {};
@@ -843,14 +886,16 @@
 
     const views = [
       () => `<div class="sample-strip"><span>İlk kez mi deniyorsunuz?</span> <button class="btn" id="wSample">▶ Örnek makine kur</button> <span class="hint">KolibriOS · ~100 MB · saniyeler içinde açılır</span></div>
-        <h2>Sanal makinenize bir ad verin</h2><div class="hint">Ve kuracağınız işletim sistemini seçin.</div>
+        <h2>Sanal makinenize bir ad verin</h2><div class="hint">Ve kuracağınız işletim sistemini seçin. <a href="#" id="wQuick">Hızlı moda geç</a></div>
+        <div class="row"><button class="btn" id="wDetect">💿 ISO seç ve sistemi tanı…</button><span class="hint" id="wDetectMsg">${cfg.detected ? esc(t('Tanındı: {a}', { a: cfg.detected })) : ''}</span></div>
         <div class="row"><label>Ad:</label><input class="field" id="wName" value="${esc(cfg.name)}"></div>
         <div class="os-picks">${prof.families.map((o) => `<div class="os-pick ${o.id === cfg.os ? 'selected' : ''}" data-os="${o.id}">${I.computerIcon(o.id)}${esc(o.name)}</div>`).join('')}</div>
         <div class="row"><label>Sürüm:</label><select class="field" id="wVer">${versionsOf(cfg.os).map((v) => `<option ${v === cfg.version ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>
         <div class="hint">Mimari: <b>${esc(cfg.arch)}</b>${cfg.arch !== 'x86_64' && cfg.arch !== 'i386' ? ' (yazılım emülasyonu)' : ''}</div>
         ${cfg.os === 'macos' ? '<div class="hint" style="margin-top:6px">⚠︎ macOS için OpenCore önyükleyici imajı ve SMC anahtarı gerekir (Ayarlar → Sistem). Apple lisansı macOS sanal makinelerine yalnızca Apple donanımında izin verir.</div>' : ''}
         ${cfg.os === 'classicmac' && cfg.arch === 'm68k' ? '<div class="hint" style="margin-top:6px">⚠︎ 68k Macintosh için kendi Quadra 800 ROM dosyanız gerekir (Ayarlar → Sistem).</div>' : ''}
-        ${(prof.profiles[cfg.version] || {}).not ? `<div class="hint" style="margin-top:6px" data-notr>ⓘ ${esc(window.t(prof.profiles[cfg.version].not))}</div>` : ''}`,
+        ${(prof.profiles[cfg.version] || {}).not ? `<div class="hint" style="margin-top:6px" data-notr>ⓘ ${esc(window.t(prof.profiles[cfg.version].not))}</div>` : ''}
+        <div class="row"><label>Donanım şablonu:</label><select class="field" id="wTpl" style="width:300px">${templateOptions(cfg.template || '')}</select></div>`,
       () => `<h2>Bellek ve işlemci</h2><div class="hint">Ana makinede ${fmtRam(host.ram || 0)} bellek ve ${host.cpus || '?'} çekirdek var. Önerilen değerler seçili.</div>
         <div class="group"><span class="legend">Bellek (RAM)</span>
           <div class="row"><input type="range" class="ram-zones" id="wRam" min="16" max="${ramMax}" step="16" value="${cfg.ram}" style="flex:1;${ramZones(ramMax)}" aria-label="Bellek (MB):">
@@ -888,10 +933,22 @@
         <tr><td>Ad:</td><td>${esc(cfg.name)}</td></tr><tr><td>Sistem:</td><td>${esc(cfg.version)} (${esc(cfg.arch)})</td></tr>
         <tr><td>Bellek:</td><td>${fmtRam(cfg.ram)}</td></tr><tr><td>İşlemci:</td><td>${cfg.cpus} çekirdek</td></tr>
         <tr><td>Disk:</td><td>${cfg.disk.mode === 'new' ? `${cfg.disk.size} GB yeni ${esc(cfg.disk.format)}${cfg.disk.encrypt ? ' · 🔒 şifreli' : ''}` :cfg.disk.mode === 'exist' ? esc(cfg.disk.path || '—') : 'Yok'}</td></tr>
-        <tr><td>ISO:</td><td>${esc((cfg.iso || '—').split(/[\\/]/).pop())}</td></tr>
+        <tr><td>ISO:</td><td>${esc((cfg.iso || '—').split(/[\\/]/).pop())}</td></tr>${cfg.template ? `<tr><td>Şablon:</td><td>${esc(t((allTemplates().find((x) => x.id === cfg.template) || {}).name || ''))}</td></tr>` : ''}
         <tr><td>Ürün yazılımı:</td><td>${esc(String(cfg.firmware).toUpperCase())}</td></tr></table>
         <div class="row"><label style="width:auto"><input type="checkbox" id="wStart" checked> Oluşturduktan sonra başlat</label></div>`,
     ];
+    // Q190: ISO'dan sistemi tanı; auto=true ise profili doğrudan uygula, değilse farklıysa sor
+    async function detectInto(f, auto) {
+      let d = null; try { d = await api.detectIso(f); } catch { d = null; }
+      if (!d || !d.version || !prof.profiles[d.version]) { cfg.detected = null; if (auto) { render(); dialog({ icon: 'warn', title: 'Sistem tanınamadı', text: t('“{a}” için bir profil bulunamadı; sürümü listeden seçin.', { a: (d && d.label) || f.split(/[\\/]/).pop() }) }); } return; }
+      cfg.detected = d.version;
+      if (d.version !== cfg.version) {
+        let ok = auto;
+        if (!auto) { const r = await dialog({ icon: 'vm', title: t('Bu ISO “{a}” gibi görünüyor', { a: d.version }), text: t('Birim adı: {a}. Profil “{b}” olarak değiştirilsin mi? (Bellek, işlemci ve disk önerileri güncellenir.)', { a: d.label, b: d.version }), buttons: [{ label: 'Hayır', value: 'no', cancel: true }, { label: 'Değiştir', value: 'yes', default: true }] }); ok = r.button === 'yes'; }
+        if (ok) { const keep = cfg.disk.mode !== 'new' ? cfg.disk : null; applyProfile(cfg, d.version); if (keep) cfg.disk = keep; if (!nameTouched) cfg.name = d.version; }
+      }
+      render();
+    }
     function render() {
       side.innerHTML = STEPS.map((s, i) => `<div class="step ${i < step ? 'done' : i === step ? 'current' : ''}"><span>${i + 1}.</span> <span>${s}</span></div>`).join('');
       $('[data-a=back]', win).disabled = step === 0;
@@ -914,7 +971,10 @@
       $$('input[name=dm]', win).forEach((r) => r.addEventListener('change', () => (cfg.disk.mode = r.value)));
       $$('input[name=fw]', win).forEach((r) => r.addEventListener('change', () => (cfg.firmware = r.value)));
       on('#wPickDisk', 'click', async () => { const f = await api.pickFile('disk'); if (f) { cfg.disk.mode = 'exist'; cfg.disk.path = f; render(); } });
-      on('#wPickIso', 'click', async () => { const f = await api.pickFile('iso'); if (f) { cfg.iso = f; $('#wIso', win).value = f; } });
+      on('#wPickIso', 'click', async () => { const f = await api.pickFile('iso'); if (f) { cfg.iso = f; $('#wIso', win).value = f; await detectInto(f, false); } });
+      on('#wDetect', 'click', async () => { const f = await api.pickFile('iso'); if (f) { cfg.iso = f; await detectInto(f, true); } });
+      on('#wQuick', 'click', async (e) => { e.preventDefault(); settings = await api.setSettings({ wizardQuick: true }); win.close(); openQuickWizard(cfg); });
+      on('#wTpl', 'change', (e) => { cfg.template = e.target.value; const tp = allTemplates().find((x) => x.id === cfg.template); if (tp) { if (tp.hw.ram) cfg.ram = tp.hw.ram; if (tp.hw.cpus) cfg.cpus = tp.hw.cpus; if (tp.hw.firmware) cfg.firmware = tp.hw.firmware; if (tp.disk && cfg.disk.mode === 'new') cfg.disk.size = tp.disk; } });
       on('#wSample', 'click', async () => { win.close(); await installSample(); });
       on('#wDownload', 'click', async () => {
         const r = await downloadOS(); if (!r) return;
@@ -939,14 +999,57 @@
         e.target.disabled = true; e.target.textContent = 'Hazırlanıyor…';
         try {
           const { password, password2, encrypt, ...disk } = cfg.disk;
-          const vm = await api.createVM({ ...cfg, disk: cfg.disk.mode === 'none' ? null : { ...disk, ...(encrypt && disk.mode === 'new' ? { password } : {}) } });
+          let vm = await api.createVM({ ...cfg, disk: cfg.disk.mode === 'none' ? null : { ...disk, ...(encrypt && disk.mode === 'new' ? { password } : {}) } });
           cfg.disk.password = cfg.disk.password2 = ''; // parola bellekte tutulmaz
+          if (cfg.template) vm = await applyTemplate(vm, cfg.template);
           selectedId = vm.id; win.close(); await refresh();
           if (startAfter) startVM(vm);
         } catch (err) { e.target.disabled = false; e.target.textContent = 'Oluştur'; dialog({ icon: 'stop', title: 'Sanal makine oluşturulamadı', text: err.message }); }
       }
     });
     render();
+    return win;
+  }
+
+  // ================= Hızlı sihirbaz (Q190): tek sayfa =================
+  function openQuickWizard(preset = {}) {
+    const names = Object.keys(prof.profiles);
+    const cfg = { name: preset.name || '', version: preset.version || 'Windows 11', iso: preset.iso || '', template: preset.template || '', ram: 0, disk: (preset.disk && preset.disk.size) || 0 };
+    const p0 = prof.profiles[cfg.version] || {}; cfg.ram = preset.ram || p0.ram; cfg.disk = cfg.disk || p0.disk;
+    const body = h(`<div style="display:flex;flex-direction:column"><div class="content gray" style="box-shadow:none;padding:12px 16px">
+      <div class="qw-grid">
+        <label>ISO:</label><div style="display:flex;gap:6px"><input class="field" id="qIso" value="${esc(cfg.iso)}" placeholder="${esc(t('ISO seçilmedi (isteğe bağlı)'))}" style="flex:1"><button class="btn" id="qPick">Gözat…</button></div>
+        <span></span><span class="hint" id="qMsg"></span>
+        <label>Ad:</label><input class="field" id="qName" value="${esc(cfg.name || cfg.version)}">
+        <label>Sistem:</label><select class="field" id="qVer">${names.map((n) => `<option ${n === cfg.version ? 'selected' : ''} data-notr>${esc(n)}</option>`).join('')}</select>
+        <label>Şablon:</label><select class="field" id="qTpl">${templateOptions(cfg.template)}</select>
+        <label>Bellek:</label><div><input class="field" type="number" id="qRam" min="16" step="16" value="${cfg.ram}" style="width:90px"> MB</div>
+        <label>Disk:</label><div><input class="field" type="number" id="qDisk" min="0" step="1" value="${cfg.disk}" style="width:90px"> GB <span class="hint">(0 = disk yok)</span></div>
+        <span></span><label style="width:auto"><input type="checkbox" id="qStart" checked> Oluşturduktan sonra başlat</label>
+      </div></div>
+      <div class="footer" style="display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border-top:1px solid #888">
+        <a href="#" id="qFull" style="align-self:center">Adım adım sihirbaz</a><span><button class="btn" data-a="cancel">Vazgeç</button> <button class="btn default" data-a="ok">Oluştur</button></span></div></div>`);
+    const win = makeWindow({ id: 'wizard', title: 'Yeni Sanal Makine (hızlı)', x: 180, y: 90, w: 520, body });
+    let nameTouched = !!preset.name;
+    const setVer = (v) => { const p = prof.profiles[v] || {}; cfg.version = v; $('#qVer', win).value = v; $('#qRam', win).value = p.ram; $('#qDisk', win).value = p.disk; if (!nameTouched) $('#qName', win).value = v; $('#qTpl', win).value = ''; };
+    $('#qName', win).addEventListener('input', () => { nameTouched = true; });
+    $('#qVer', win).addEventListener('change', (e) => setVer(e.target.value));
+    $('#qTpl', win).addEventListener('change', (e) => { const tp = allTemplates().find((x) => x.id === e.target.value); if (tp) { if (tp.hw.ram) $('#qRam', win).value = tp.hw.ram; if (tp.disk) $('#qDisk', win).value = tp.disk; } });
+    const detect = async (f) => { const d = await api.detectIso(f).catch(() => null); const m = $('#qMsg', win); if (d && d.version && prof.profiles[d.version]) { setVer(d.version); m.textContent = t('Tanındı: {a} ({b})', { a: d.version, b: d.label }); } else m.textContent = t('Sistem tanınamadı; listeden seçin.'); };
+    $('#qPick', win).addEventListener('click', async () => { const f = await api.pickFile('iso'); if (f) { $('#qIso', win).value = f; detect(f); } });
+    $('#qFull', win).addEventListener('click', async (e) => { e.preventDefault(); settings = await api.setSettings({ wizardQuick: false }); win.close(); openWizard(0, { full: true, name: nameTouched ? $('#qName', win).value : undefined, version: $('#qVer', win).value, iso: $('#qIso', win).value }); });
+    win.addEventListener('click', async (e) => {
+      const a = e.target.dataset && e.target.dataset.a; if (!a) return;
+      if (a === 'cancel') return win.close();
+      const p = prof.profiles[$('#qVer', win).value] || {}; const gb = +$('#qDisk', win).value || 0;
+      e.target.disabled = true; e.target.textContent = t('Hazırlanıyor…');
+      try {
+        let vm = await api.createVM({ name: $('#qName', win).value.trim() || $('#qVer', win).value, version: $('#qVer', win).value, os: p.os, arch: p.arch, ram: +$('#qRam', win).value || p.ram, cpus: p.cpus, firmware: p.firmware, iso: $('#qIso', win).value.trim(), disk: gb > 0 ? { mode: 'new', size: gb, format: 'qcow2' } : null });
+        if ($('#qTpl', win).value) vm = await applyTemplate(vm, $('#qTpl', win).value);
+        const go = $('#qStart', win).checked; selectedId = vm.id; win.close(); await refresh(); if (go) startVM(vm);
+      } catch (err) { e.target.disabled = false; e.target.textContent = t('Oluştur'); dialog({ icon: 'stop', title: 'Sanal makine oluşturulamadı', text: err.message }); }
+    });
+    if (cfg.iso) detect(cfg.iso);
     return win;
   }
 
@@ -1401,6 +1504,44 @@
   }
 
   /** İlk açılış: tema seçimi (Q91). Seçenekler arasında gezinirken tema canlı uygulanır. */
+  // ================= Tanıtım turu (Q184) =================
+  function startTour() {
+    const deskBy = (label) => $$('#deskIcons .desk-icon').find((d) => ($('.label', d) || {}).textContent === t(label) || ($('.label', d) || {}).textContent === label);
+    const STEPS_T = [
+      { el: () => deskBy('Sanal Makineler'), title: 'Sanal makineleriniz', text: 'Tüm makineleriniz burada. Simgeye çift tıklayınca başlar; sağ tıkla ayarlar, anlık görüntü ve daha fazlası.' },
+      { el: () => deskBy('OStore'), title: 'OStore', text: 'Linux, BSD ve alternatif sistemleri tek tıkla indirin. RetroVM sanal makineyi sizin için hazırlar.' },
+      { el: () => deskBy('Yeni VM'), title: 'Yeni sanal makine', text: 'Kendi ISO dosyanızla yeni bir makine oluşturun. ISO seçince sistem çoğu zaman kendiliğinden tanınır.' },
+      { el: () => $('#menubar .menu[data-menu=makine]'), title: 'Sanal makine penceresi', text: 'Makine kendi penceresinde açılır. Fareyi bırakmak için Sağ Ctrl; araç çubuğuna sağ tıklayınca hızlı menü açılır.' },
+      { el: () => $('#menubar .menu[data-menu=eklentiler]'), title: 'Eklentiler', text: 'Temalar, araçlar ve sistem profilleriyle RetroVM’i genişletin. Bu turu Yardım menüsünden yeniden açabilirsiniz.' },
+    ];
+    let i = 0;
+    const ov = h('<div class="tour" role="dialog" aria-modal="true"><div class="tour-hole"></div><div class="tour-card"><div class="tour-step"></div><h3></h3><p></p><div class="tour-btns"><button class="btn" data-t="skip">Turu atla</button><span><button class="btn" data-t="back">◀ Geri</button> <button class="btn default" data-t="next">İleri ▶</button></span></div></div></div>');
+    document.body.appendChild(ov);
+    const end = async () => { ov.remove(); removeEventListener('keydown', onKey, true); if (!settings.tourDone) settings = await api.setSettings({ tourDone: true }); };
+    const show = () => {
+      const st = STEPS_T[i]; const el = st.el(); const hole = $('.tour-hole', ov); const card = $('.tour-card', ov);
+      $('.tour-step', ov).textContent = t('{a} / {b}', { a: i + 1, b: STEPS_T.length });
+      $('h3', ov).textContent = t(st.title); $('p', ov).textContent = t(st.text);
+      $('[data-t=back]', ov).disabled = i === 0; $('[data-t=next]', ov).textContent = i === STEPS_T.length - 1 ? t('Bitir') : t('İleri ▶');
+      if (el) {
+        const r = el.getBoundingClientRect(); const pad = 6;
+        Object.assign(hole.style, { display: 'block', left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px' });
+        const cw = 300; let x = r.left - cw - 18; if (x < 8) x = r.right + 18; if (x + cw > innerWidth - 8) x = Math.max(8, innerWidth - cw - 8);
+        let y = Math.max(30, Math.min(r.top, innerHeight - 190)); if (r.bottom < 60) y = r.bottom + 14;
+        Object.assign(card.style, { left: x + 'px', top: y + 'px' });
+      } else { hole.style.display = 'none'; Object.assign(card.style, { left: (innerWidth - 300) / 2 + 'px', top: innerHeight / 3 + 'px' }); }
+      RVSound.play('click');
+    };
+    const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); end(); } if (e.key === 'ArrowRight' || e.key === 'Enter') { e.preventDefault(); $('[data-t=next]', ov).click(); } if (e.key === 'ArrowLeft') { e.preventDefault(); $('[data-t=back]', ov).click(); } };
+    addEventListener('keydown', onKey, true);
+    ov.addEventListener('click', (e) => {
+      const a = e.target.dataset && e.target.dataset.t; if (!a) return;
+      if (a === 'skip') return end();
+      if (a === 'back' && i > 0) { i--; show(); }
+      if (a === 'next') { if (i === STEPS_T.length - 1) return end(); i++; show(); }
+    });
+    show(); $('[data-t=next]', ov).focus();
+  }
   async function chooseFirstTheme() {
     const opts = [['platinum', 'Platinum', 'Klasik açık gri görünüm'], ['dark', 'Karanlık Platinum', 'Göz yormayan koyu görünüm'], ['phosphor', 'Yeşil fosfor', 'Eski monitörler gibi yeşil'], ['contrast', 'Yüksek kontrast', 'Okunması en kolay görünüm']];
     const p = dialog({ icon: 'vm', title: 'RetroVM\'e hoş geldiniz', text: 'Bir tema seçin. Daha sonra Tercihler\'den değiştirebilirsiniz.',
@@ -1425,7 +1566,7 @@
       await window.RVUI.freePalestine('bir-kez');
       settings = await api.setSettings({ fpGosterildi: true });
     }
-    if (!settings.temaSecildi && !new URLSearchParams(location.search).get('demo')) await chooseFirstTheme(); // Q91
+    if (!settings.temaSecildi && !new URLSearchParams(location.search).get('demo')) { await chooseFirstTheme(); if (!settings.tourDone) setTimeout(startTour, 600); } // Q91, Q184
     await refresh();
     await openManager();
     const demoMode = !!new URLSearchParams(location.search).get('demo');
@@ -1444,7 +1585,7 @@
     if (api.onOpenSettings) api.onOpenSettings((id) => { const v = vms.find((x) => x.id === id); if (v) openSettings(v); });
     if (api.onHostChanged) api.onHostChanged((x) => { Object.assign(host, x); renderGrids(); }); // hızlandırma denetimi arka planda bitti
     if (api.onNotice) api.onNotice((n) => dialog({ icon: 'vm', title: n.title, text: n.text }));
-    window.RVKeys.set(settings.shortcuts); refreshMenuKeys();
+    window.RVKeys.set(settings.shortcuts); refreshMenuKeys(); setupMenubarIndicators();
     api.onSettings && api.onSettings((x) => { if (!x) return; if (x.shortcuts !== undefined) { window.RVKeys.set(x.shortcuts); refreshMenuKeys(); } if (x.recent) { settings.recent = x.recent; refreshRecent(); } });
     // Q149: güncellemeden sonraki ilk açılışta küçük bildirim (ilk kurulumda gösterilmez)
     if (host.version && settings.lastVersion !== host.version) {
@@ -1473,7 +1614,7 @@
       $$('.vm-icon').forEach(() => {}); renderGrids();
     });
     if (!api.mock && settings.sounds !== false && settings.startupSound !== false) RVSound.play('startup'); // Q160
-    window.__rv = { startVM, installSample, openOStore: (k) => window.RVOStore.open(k), setIconSize, showTip, lockScreen, toggleAppLock, growDiskDialog, chooseFirstTheme, batchMenu, selectedList, get multi() { return multi; }, set multi(v) { multi = v; renderGrids(); }, createShortcut, openStore: () => window.RVPlugins.openStore(), openHelp: (id) => window.RVHelp.open(id), openActivityMonitor, vboxImport, exportVM, importVMFile, openWizard, openSettings, openInfo, openManager, openSnapshots, openDesktopPrefs, showAccelHelp, trashVM, get vms() { return vms; }, select(id) { selectedId = id; renderGrids(); } };
+    window.__rv = { startTour, openQuickWizard, saveAsTemplate, openTrash, startVM, installSample, openOStore: (k) => window.RVOStore.open(k), setIconSize, showTip, lockScreen, toggleAppLock, growDiskDialog, chooseFirstTheme, batchMenu, selectedList, get multi() { return multi; }, set multi(v) { multi = v; renderGrids(); }, createShortcut, openStore: () => window.RVPlugins.openStore(), openHelp: (id) => window.RVHelp.open(id), openActivityMonitor, vboxImport, exportVM, importVMFile, openWizard, openSettings, openInfo, openManager, openSnapshots, openDesktopPrefs, showAccelHelp, trashVM, get vms() { return vms; }, select(id) { selectedId = id; renderGrids(); } };
     demo();
   }
   function demo() {

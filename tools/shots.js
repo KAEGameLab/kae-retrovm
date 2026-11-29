@@ -310,6 +310,22 @@ module.exports = async function shots(app, ctx) {
     await shot(main, '112-etkinlik-grafikleri.png');
     await js(vw, `document.querySelector('.tbtn[data-t=crt]').click(); setTimeout(() => [...document.querySelectorAll('.dropdown.show .item')][0].dispatchEvent(new MouseEvent('mouseup')), 300); 0`); await sleep(600);
   }
+  if (plan.includes('g6')) {
+    // Q190 hızlı sihirbaz + ISO tanıma, Q167 şablonlar, Q184 tur, Q195 menü çubuğu, Q196 otomatik tema
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.startTour(); 0`); await sleep(900);
+    await shot(main, '113-tanitim-turu.png');
+    await js(main, `document.querySelector('.tour [data-t=next]').click(); 0`); await sleep(700);
+    await shot(main, '114-tanitim-turu-2.png');
+    await js(main, `document.querySelector('.tour [data-t=skip]').click(); __rv.openQuickWizard({ iso: ${JSON.stringify(process.env.RETROVM_ISO || '')} }); 0`); await sleep(1500);
+    await js(main, `const s = document.querySelector('#qTpl'); s.value = 'oyun98'; s.dispatchEvent(new Event('change')); 0`); await sleep(300);
+    await shot(main, '115-hizli-sihirbaz.png');
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openWizard(0, { full: true }); setTimeout(() => { const s = document.querySelector('#wTpl'); s.focus(); }, 300); 0`); await sleep(900);
+    await shot(main, '116-sihirbaz-sablon.png');
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openManager(); 0`); await sleep(4000);
+    const ib = await js(main, `[document.querySelector('#mbRun').textContent, document.querySelector('#mbCpu').style.height, document.querySelector('#mbNet').className]`);
+    console.log('MENUBAR', JSON.stringify(ib));
+    await shot(main, '117-menu-cubugu.png');
+  }
   if (plan.includes('main')) { await js(main, `__rv.openManager('Oyun')`); await sleep(400); await shot(main, '03-electron-masaustu.png'); }
   if (plan.includes('settings')) { await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openSettings(__rv.vms.find(v=>v.name==='Windows 11'), 1)`); await sleep(600); await shot(main, '06-ayarlar-sistem.png');
     await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openSettings(__rv.vms.find(v=>v.name==='Windows 11'), 8)`); await sleep(900); await shot(main, '07-ayarlar-gelismis.png'); }

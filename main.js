@@ -59,6 +59,15 @@ function onFatal(kind, err) {
 }
 process.on('uncaughtException', (e) => onFatal('uncaughtException', e));
 process.on('unhandledRejection', (e) => onFatal('unhandledRejection', e));
+// Q162: arayüz hataları da yerel günlüğe (pencere çökmesi, yakalanmamış JavaScript hataları)
+app.on('web-contents-created', (ev, wc) => {
+  wc.on('render-process-gone', (e, d) => logger.write('hata', `Pencere süreci kapandı: ${d && d.reason} (${d && d.exitCode})`));
+  wc.on('unresponsive', () => logger.write('uyari', 'Pencere yanıt vermiyor'));
+  wc.on('console-message', (e, level, message, line, sourceId) => {
+    const lv = typeof level === 'number' ? level : (e && e.level === 'error' ? 3 : 0);
+    if (lv >= 3) logger.write('hata', `Arayüz: ${message || (e && e.message)}`, sourceId ? `${String(sourceId).split(/[\\/]/).pop()}:${line}` : '');
+  });
+});
 
 async function initBackend() {
   const qemuDir = host.findQemuDir(__dirname, process.resourcesPath);
@@ -333,6 +342,18 @@ try {
     desktopCapturer.getSources({ types: ['screen'] }).then((src) => cb(process.platform === 'win32' ? { video: src[0], audio: 'loopback' } : { video: src[0] })).catch(() => cb({}));
   }));
 } catch { /* eski Electron */ }
+// Q190: ISO tanıma
+handle('iso:detect', (e, file) => require('./src/iso-detect').detect(String(file || '')));
+// Q195: ana makine işlemci / bellek yükü (menü çubuğu göstergesi)
+let cpuPrev = null;
+function hostLoad() {
+  const c = require('os').cpus(); let idle = 0; let total = 0;
+  for (const x of c) { for (const v of Object.values(x.times)) total += v; idle += x.times.idle; }
+  let cpu = 0; if (cpuPrev) { const dt = total - cpuPrev.total; cpu = dt > 0 ? Math.round(100 * (1 - (idle - cpuPrev.idle) / dt)) : 0; }
+  cpuPrev = { idle, total };
+  const tot = require('os').totalmem(); return { cpu: Math.max(0, Math.min(100, cpu)), mem: Math.round(100 * (1 - require('os').freemem() / tot)), running: runner ? runner.running.size : 0 };
+}
+setInterval(() => { try { broadcast('host:load', hostLoad()); } catch { /* yoksay */ } }, 3000);
 handle('vm:preflight', (e, id) => { const vm = store.get(id); if (!vm) throw new Error('Sanal makine bulunamadı'); return preflight(vm, { env, store, runner, limitGB: +settings.diskLimitGB || 0 }); });
 // Q154: VM'lerin kapladığı alan ve boş yer (Tercihler'de gösterilir)
 handle('disk:usage', () => { const { dirSize, freeGB } = require('./src/preflight'); return { usedGB: dirSize(store.root) / 1073741824, freeGB: freeGB(store.root) }; });

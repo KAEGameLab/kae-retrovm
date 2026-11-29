@@ -169,12 +169,12 @@
 - **Q159:** Sürükle-bırak: VM → klasör (taşı), VM → Çöp Kutusu (silme onayı), .iso/.img dosyası → VM simgesi (takılır; çalışıyorsa hemen), VM → RetroVM masaüstü (kısayol simgesi; sağ tık veya Çöp Kutusu'na bırakarak kaldırılır).
 - **Q160:** Açılışta kısa, özgün retro açılış sesi (yükselen üç nota + akor); Tercihler'de ayrı "Açılış sesi" seçeneği.
 - **Q161:** WebM video kaydı Windows'ta sesli (sistem sesi yakalanır; o sırada çalan diğer uygulama sesleri de kayda girer). Linux/macOS'ta video sessiz kalır.
-- **Q162 (yapılacak):** Yerel hata günlüğü; Sorun Bildir bunu GitHub sorununa ekler. Hiçbir şey kendiliğinden gönderilmez.
+- **Q162:** Yerel hata günlüğü (ana süreç, arayüz hataları, pencere çökmeleri; ev klasörü ve kullanıcı adı gizlenir); Yardım → Sorun Bildir günlüğün son satırlarını GitHub sorununa ekler. Hiçbir şey kendiliğinden gönderilmez.
 - **Q163:** Aynı anda çalışan VM sayısına sınır yok; yalnızca bellek uyarısı (mevcut ön kontrol).
 - **Q164:** Renkli klasörler (8 renk) ve iç içe klasörler ("Oyun/DOS" biçiminde saklanır). Klasöre sağ tık: Aç, Alt klasör oluştur, Renk, Yeniden adlandır, Sil (içindeki VM'ler üst klasöre taşınır). Yeni Klasör penceresinde konum ve renk seçilir.
 - **Q165:** Dosya menüsünde ve tepside "Son Açılanlar" (son 5 VM, tek tıkla başlat; Ctrl+1…5).
 - **Q166:** VM Ayarları → "Geçmiş…": Ayarlar penceresinden yapılan son 10 değişiklik (tarih, eski → yeni değer); "Bu değişiklikten önceki hâline dön" ile geri alınır (geri alma da geçmişe yazılır).
-- **Q167 (yapılacak):** Donanım şablonları: hazır ("1995 ofis PC", "1998 oyun PC", "2005 XP makinesi"…) + bir VM'in ayarlarını kendi şablonu olarak kaydetme; sihirbazda seçilir.
+- **Q167:** Donanım şablonları: 6 hazır (1993 DOS oyun PC'si, 1995 ofis PC'si, 1998 oyun PC'si, 2005 XP makinesi, 2012 Windows 7 PC'si, Modern Linux masaüstü) + VM'e sağ tık → "Şablon Olarak Kaydet…". Sihirbazda ve hızlı modda seçilir.
 - **Q168 (yapılacak):** Latin harflerde piksel yazı tipi; Arapça ve özel harflerde okunaklı uyumlu yedek yazı tipi otomatik.
 - **Q169 (yapılacak):** v1.0.0R GitHub yayın notu 10 dilde.
 - **Q170:** 170'ten sonra da sorulara devam.
@@ -191,19 +191,19 @@
 - **Q181:** Çoklu masaüstü yok; klasörler yeterli.
 - **Q182 (yapılacak):** CLI: --json çıktı, anlık görüntü komutları (al/geri yükle/sil), OStore'dan indirme.
 - **Q183:** Etkinlik Monitörü'nde seçili VM için son 5 dakikalık İşlemci, Bellek, Disk okuma ve Disk yazma grafikleri (satıra tıklayınca değişir). Ağ ölçümü QEMU'dan alınamadığı için grafik yok.
-- **Q184 (yapılacak):** İlk açılışta atlanabilir 5 adımlık tanıtım turu; Yardım'dan yeniden açılır.
+- **Q184:** İlk açılışta tema seçiminden sonra 5 adımlık tanıtım turu (vurgulu alan + kart; Esc ile atlanır, ok tuşlarıyla gezilir); Yardım → Tanıtım Turu.
 - **Q185:** Durum çubuğunda 🔊 ses düzeyi (kaydırıcı, Sessiz, Arka plandayken sustur); ana makinenin karıştırıcısında QEMU sürecinin ses düzeyi ayarlanır (Windows Core Audio, Linux PulseAudio/PipeWire; macOS'ta uygulama başına ses düzeyi yok). Mikrofon girişi Ayarlar → Ses'ten, açarken izin sorulur (Intel HD Audio).
 - **Q186:** VM penceresi sağ tık → "Çözünürlük…": 640×480 … 1920×1080 ya da "Misafir seçsin"; ekran kartına önerilen çözünürlük olarak verilir (VGA/VirtIO), pencere boyutu buna göre ayarlanır.
 - **Q187:** VM pencerelerinde arama kutusunun yanında Durum / Sistem / Etiket filtreleri; filtre açıkken klasörün alt klasörlerindeki VM'ler de listelenir.
 - **Q188 (yapılacak):** Biçimli notlar ve nota ekran görüntüsü iliştirme.
 - **Q189:** Tepside Son Açılanlar, Tümünü duraklat/sürdür, bellek kullanımı özeti.
-- **Q190 (yapılacak):** Sihirbaz: ISO'yu tanıyıp profili otomatik seçme + tek sayfalık hızlı mod.
+- **Q190:** ISO tanıma (ISO 9660 birim adı + dosya adı; ~25 sistem): sihirbazda "ISO seç ve sistemi tanı…" ve ISO seçilince "Bu ISO X gibi görünüyor, profil değişsin mi?". Tek sayfalık hızlı mod (ISO, ad, sistem, şablon, bellek, disk); son seçilen mod hatırlanır.
 - **Q191 (yapılacak):** VM çalışırken ayarlar: canlı değişebilenler (ses, ağ kablosu, ISO, öncelik) hemen; diğerleri "yeniden başlatınca" işaretli.
 - **Q192 (yapılacak):** Zamanlı otomatik yedek (seçilen VM'ler, haftalık, seçilen klasöre, son 3 yedek).
 - **Q193 (yapılacak):** Eklenti mağazası: sahibi (yazar), puan ve indirme sayısı, eklenti güncelleme bildirimi, ekran görüntüleri.
 - **Q194 (yapılacak):** Yeni hazır eklentiler: Hatırlatıcı, Ekran Görüntüsü Galerisi, Retro Ses Paketi.
-- **Q195 (yapılacak):** Menü çubuğu sağında: saat, çalışan VM sayısı, CPU/bellek mini gösterge, internet durumu.
-- **Q196 (yapılacak):** Tema "Otomatik": sistem karanlık moddaysa Karanlık Platinum.
+- **Q195:** Menü çubuğu sağında: internet durumu (●/○), bilgisayarın işlemci ve bellek çubukları, çalışan VM sayısı (▶ 2; tıklayınca liste), saat.
+- **Q196:** Tercihler'de tema "Otomatik (sistemle)": sistem karanlık moddaysa Karanlık Platinum, değilse Platinum; sistem değişince hemen geçer.
 - **Q197 (yapılacak):** Ekran okuyucu iyileştirmeleri, renk körlüğü dostu etiketler (şekil/desen), büyük imleç.
 - **Q198 (yapılacak):** Uygulama ayarlarını dışa/içe aktarma (tema, kısayollar, klasörler, eklenti listesi).
 - **Q199:** Q153–198'in hepsi v1.0.0R'ye girecek, tek sürüm.

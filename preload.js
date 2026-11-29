@@ -41,6 +41,8 @@ contextBridge.exposeInMainWorld('retrovm', {
   osVersions: () => call('os:versions'),
   onHostChanged: on('host:changed'),
   preflight: (id) => call('vm:preflight', id),
+  detectIso: (f) => call('iso:detect', f),
+  onHostLoad: on('host:load'),
   setLink: (id, up) => call('vm:link', id, up),
   setVolume: (id, v, m) => call('vm:volume', id, v, m),
   pathForFile: (f) => { try { return webUtils ? webUtils.getPathForFile(f) : f.path; } catch { return f.path; } },
