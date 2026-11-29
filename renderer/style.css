@@ -569,3 +569,16 @@ body.vmwin.pip .tip-bar { display: none !important; }
 .whatsnew { margin: 0; padding-left: 18px; line-height: 1.5; }
 .notice-bubble { position: fixed; right: 14px; bottom: 14px; z-index: 9000; display: flex; gap: 6px; align-items: center; padding: 8px 10px; background: #ffffe0; color: #000; border: 1px solid #000; box-shadow: 2px 2px 0 rgba(0,0,0,.5); font-family: var(--font-small); font-size: 11px; border-radius: 8px; }
 .notice-bubble .nb-x { border: 0; background: none; font-size: 14px; cursor: pointer; padding: 0 2px; }
+
+/* ---------- VM önizleme baloncuğu (Q156) ---------- */
+.vm-peek { position: fixed; z-index: 8500; width: 260px; background: var(--win-bg, #ddd); border: 1px solid #000; box-shadow: 2px 2px 0 rgba(0,0,0,.5); padding: 4px; pointer-events: none; }
+.vm-peek img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #000; image-rendering: pixelated; }
+.vm-peek .peek-empty { display: flex; align-items: center; justify-content: center; height: 120px; background: #fff; }
+.vm-peek .peek-cap { display: flex; flex-direction: column; gap: 1px; padding: 4px 2px 0; font-size: 11px; }
+.vm-peek .peek-cap span { font-family: var(--font-small); font-size: 10px; }
+.vm-peek .peek-live { color: #c00; font-weight: bold; }
+/* ---------- Kartta disk boyutu (Q176) ---------- */
+.vm-icon .disksz { font-family: var(--font-small); font-size: 9px; color: #555; }
+body.theme-dark .vm-icon .disksz { color: #aaa; }
+.daypresets { font-size: 10px; margin-bottom: 2px; }
+.vm-peek .peek-empty svg { width: 64px; height: 64px; }

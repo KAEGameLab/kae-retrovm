@@ -159,10 +159,10 @@
 - **Q150:** Kurulumlu sürüm yeni sürümü haber verir: "İndir ve yeniden başlat" → indirme yüzdesi gösterilir, bitince kurulur. "Sonra" denirse indirilmez. Taşınabilir sürüm indirme sayfasını açar. Yardım → "Güncellemeleri Denetle…".
 - **Q151:** Yardım → "Klavye Kısayolları…" (Ctrl+/): aranabilir liste, her kısayol tıklayıp yeni tuşa basarak değiştirilir; çakışma uyarısı, Esc vazgeç, Geri tuşu kaldır, "Varsayılanlara dön". VM penceresinin ana tuşu seçilebilir (Sağ Ctrl, Sağ Alt, Sol Ctrl, Sağ Windows, Scroll Lock, Pause); ana tuş+F tam ekran. Menülerdeki kısayol yazıları da güncellenir.
 - **Q152:** VM Ayarları → Sistem → Öncelik: Düşük / Normal / Yüksek. QEMU sürecine uygulanır, makine çalışırken değiştirilirse hemen etkili olur; yetki yoksa not düşülür.
-- **Q153 (yapılacak):** Mevcut zamanlayıcı geliştirilecek: haftanın günleri seçimi ve "bitince kapat / durumu kaydet" seçeneği.
-- **Q154 (yapılacak):** İkisi de: ana diskte 5 GB'tan az yer kalınca uyarı (VM başlatırken de) ve Tercihler'den "VM'ler en fazla X GB kullansın" sınırı.
-- **Q155 (yapılacak):** Taşıma için .retrovm dışa/içe aktarma yeterli; .retrovm dosyasına çift tıklayınca RetroVM açılıp içe aktarsın (dosya ilişkilendirme).
-- **Q156 (yapılacak):** VM simgesinin üstüne gelince baloncukta canlı küçük ekran; kapalıysa son ekran görüntüsü.
+- **Q153:** Zamanlayıcıda "Başlat" kuralına "N dk sonra kapat / kaydet" seçeneği ve gün kısayolları (Hafta içi · Hafta sonu · Her gün).
+- **Q154:** İkisi de: ana diskte 5 GB'tan az yer kalınca uyarı (VM başlatırken de) ve Tercihler'den "VM'ler en fazla X GB kullansın" sınırı.
+- **Q155:** Taşıma için .retrovm dışa/içe aktarma yeterli; .retrovm dosyasına çift tıklayınca RetroVM açılıp içe aktarır (dosya ilişkilendirmesi zaten vardı, denetlendi).
+- **Q156:** VM simgesinin üstüne gelince baloncukta canlı küçük ekran; kapalıysa son ekran görüntüsü.
 - Kullanıcı isteği: kalan sorular (157–170) önce art arda sorulacak, hepsi en sonda topluca uygulanacak.
 - **Q157 (yapılacak):** Saat: hepsi — otomatik (Windows misafirde yerel saat, Linux/BSD'de UTC), ayarlardan "yerel / UTC" değiştirilebilir ve VM elle seçilen geçmiş bir tarihte (ör. 1999) başlatılabilir.
 - **Q158 (yapılacak):** Tuş gönder menüsü: hazır liste (Ctrl+Alt+Del, Alt+Tab, Win, Ctrl+Alt+F1…F7…) + kullanıcının kaydettiği kendi kombinasyonları.
@@ -183,7 +183,7 @@
 - **Q173 (yapılacak):** USB: yeni cihaz takılınca açık VM'de "Bu VM'e bağlansın mı?" diye sor.
 - **Q174 (yapılacak):** Gamepad: modern sistemlere USB ile geçir; DOS/Win9x için gamepad tuşlarını klavye tuşlarına eşleştirme ekranı.
 - **Q175 (yapılacak):** Ağ: VM'ler arası özel iç ağ (aynı ad), VM penceresinde "ağ kablosunu çek/tak", hız sınırlama (ör. 56k modem).
-- **Q176 (yapılacak):** VM kartında kaplanan disk boyutu.
+- **Q176:** VM kartında kaplanan disk boyutu.
 - **Q177 (yapılacak):** Çöp kutusu: silinen VM'ler geri alınabilir; kalıcı silme süresi seçilebilir (7 / 30 / 90 gün / hiç).
 - **Q178:** VM başına kilit yok; uygulama kilidi + disk şifreleme yeterli.
 - **Q179 (yapılacak):** Ekran filtreleri: geliştirilmiş CRT (eğrilik, parlama), yumuşatma (bilinear), LCD / Game Boy yeşili.

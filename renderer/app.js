@@ -187,15 +187,35 @@
       if (!list.length) grid.appendChild(h(`<div class="hint" style="grid-column:1/-1;padding:20px;text-align:center">${group ? 'Bu klasör boş. VM simgelerini buraya sürükleyin.' : 'Henüz sanal makine yok. “Yeni VM” simgesine çift tıklayın.'}</div>`));
     });
   }
+  // Q156: VM simgesinin üstünde bekleyince baloncukta canlı küçük ekran (kapalıysa son ekran)
+  let peekTimer = null; let peekId = null;
+  function peekHide() { clearTimeout(peekTimer); peekId = null; const p = $('#vmPeek'); if (p) p.remove(); }
+  function peekShow(vm, el) {
+    clearTimeout(peekTimer);
+    peekTimer = setTimeout(() => {
+      const img = liveThumbs[vm.id] || vm.thumb; peekHide(); peekId = vm.id;
+      const live = vm.state === 'running' || vm.state === 'paused';
+      const p = h(`<div class="vm-peek" id="vmPeek" role="tooltip">${img ? `<img src="${esc(img)}" alt="">` : `<div class="peek-empty">${I.computerIcon(vm.os, vm.state)}</div>`}
+        <div class="peek-cap"><b>${esc(vm.name)}</b><span>${live ? '<span class="peek-live">● CANLI</span> ' : ''}${esc(t(STATE_TR[vm.state] || vm.state))} · <span data-notr>${fmtRam(vm.ram)} · ${vm.cpus} CPU${vm.diskBytes ? ' · ' + fmtBytes(vm.diskBytes) : ''}</span></span></div></div>`);
+      document.body.appendChild(p);
+      const r = el.getBoundingClientRect(); const pw = p.offsetWidth; const ph = p.offsetHeight;
+      let x = r.right + 8; if (x + pw > innerWidth - 4) x = r.left - pw - 8; if (x < 4) x = 4;
+      let y = r.top; if (y + ph > innerHeight - 4) y = innerHeight - ph - 4;
+      Object.assign(p.style, { left: x + 'px', top: Math.max(24, y) + 'px' });
+    }, 450);
+  }
+  function peekRefresh(id) { const p = $('#vmPeek'); if (p && peekId === id && liveThumbs[id]) { const im = $('img', p); if (im) im.src = liveThumbs[id]; } }
+  function fmtBytes(b) { return b >= 1073741824 ? (b / 1073741824).toFixed(1) + ' GB' : Math.max(1, Math.round(b / 1048576)) + ' MB'; }
   function vmIcon(vm) {
     const thumb = liveThumbs[vm.id] || vm.thumb;
     const lc = I.LABEL_COLORS[vm.label || 'yok'];
     const el = h(`<div class="vm-icon ${isSel(vm.id) ? 'selected' : ''}" data-id="${esc(vm.id)}" draggable="true" ${vm.notes ? `title="${esc(vm.notes.slice(0, 300))}"` : ''}>
       <div class="thumbwrap">${I.computerIcon(vm.os, vm.state)}${thumb && vm.state !== 'off' || thumb && vm.state === 'off' ? `<img src="${esc(thumb)}" alt="">` : ''}</div>
       <span class="label" ${lc ? `style="box-shadow: inset 0 -3px 0 ${lc}"` : ''}>${esc(vm.name)}</span>
-      <span class="state"><span class="state-dot ${vm.state}"></span>${STATE_TR[vm.state] || vm.state}${vm.version ? ` · <span data-notr>${esc(vm.version)}</span>` : ''}</span></div>`);
+      <span class="state"><span class="state-dot ${vm.state}"></span>${STATE_TR[vm.state] || vm.state}${vm.version ? ` · <span data-notr>${esc(vm.version)}</span>` : ''}</span>${vm.diskBytes ? `<span class="disksz" data-notr>${fmtBytes(vm.diskBytes)}</span>` : ''}</div>`);
     el.addEventListener('mousedown', (e) => { if (e.button === 2 && isSel(vm.id)) return; selectClick(vm.id, e, el); });
     el.addEventListener('dblclick', () => startVM(vm));
+    el.addEventListener('mouseenter', () => peekShow(vm, el)); el.addEventListener('mouseleave', peekHide); el.addEventListener('mousedown', peekHide);
     el.addEventListener('contextmenu', (e) => {
       e.preventDefault();
       if (multi.size > 1 && multi.has(vm.id)) return batchMenu(e.clientX, e.clientY, selectedList());
@@ -205,10 +225,10 @@
     return el;
   }
   function listView(list) {
-    const t = h(`<table class="mini-table" style="border:none"><thead><tr><th>Ad</th><th>Sistem</th><th>Durum</th><th>Bellek</th><th>Klasör</th></tr></thead><tbody></tbody></table>`);
+    const t = h(`<table class="mini-table" style="border:none"><thead><tr><th>Ad</th><th>Sistem</th><th>Durum</th><th>Bellek</th><th>Disk</th><th>Klasör</th></tr></thead><tbody></tbody></table>`);
     list.forEach((vm) => {
       const lc = I.LABEL_COLORS[vm.label || 'yok'];
-      const tr = h(`<tr data-id="${esc(vm.id)}" style="${isSel(vm.id) ? 'background:#000;color:#fff' : ''}"><td>${lc ? `<span class="label-dot" style="background:${lc}"></span>` : ''}${esc(vm.name)}</td><td>${esc(vm.version || '')}</td><td><span class="state-dot ${vm.state}"></span>${STATE_TR[vm.state]}</td><td>${fmtRam(vm.ram)}</td><td>${esc(vm.group || '—')}</td></tr>`);
+      const tr = h(`<tr data-id="${esc(vm.id)}" style="${isSel(vm.id) ? 'background:#000;color:#fff' : ''}"><td>${lc ? `<span class="label-dot" style="background:${lc}"></span>` : ''}${esc(vm.name)}</td><td>${esc(vm.version || '')}</td><td><span class="state-dot ${vm.state}"></span>${STATE_TR[vm.state]}</td><td>${fmtRam(vm.ram)}</td><td data-notr>${vm.diskBytes ? fmtBytes(vm.diskBytes) : '—'}</td><td>${esc(vm.group || '—')}</td></tr>`);
       tr.addEventListener('mousedown', (e) => { if (e.button === 2 && isSel(vm.id)) return; selectClick(vm.id, e, tr); });
       tr.addEventListener('contextmenu', (e) => { e.preventDefault(); if (multi.size > 1 && multi.has(vm.id)) batchMenu(e.clientX, e.clientY, selectedList()); else { multi.clear(); selectedId = vm.id; renderGrids(); contextMenu(e.clientX, e.clientY, vm); } });
       tr.addEventListener('dblclick', () => startVM(vm));
@@ -537,6 +557,7 @@
         <div class="row"><label style="width:110px">Yazı boyutu:</label><select class="field" id="scl" style="width:120px">${[[1, '%100'], [1.25, '%125'], [1.5, '%150']].map(([v, n]) => `<option value="${v}" ${(settings.uiScale || 1) == v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
         <div class="row"><label style="width:auto"><input type="checkbox" id="bal" ${settings.balloons ? 'checked' : ''}> Balon ipuçlarını göster</label></div>
         <div class="row" style="align-items:center"><label style="width:auto;white-space:nowrap">Uygulama simgesi:</label><span class="appicon-pick">${[['klasik', 'Klasik'], ['karanlik', 'Karanlık'], ['fosfor', 'Fosfor'], ['amber', 'Amber']].map(([k, n]) => `<label class="appicon-opt ${(settings.appIcon || 'klasik') === k ? 'on' : ''}" title="${n}"><input type="radio" name="appicon" value="${k}" ${(settings.appIcon || 'klasik') === k ? 'checked' : ''}>${I.appIconSvg(k).replace('<svg ', '<svg width="28" height="28" ')}<span>${n}</span></label>`).join('')}</span></div>
+        <div class="row" style="align-items:center"><label style="width:auto;white-space:nowrap">VM disk sınırı (GB):</label><input type="number" class="field" id="dlim" min="0" step="5" value="${+settings.diskLimitGB || 0}" style="width:70px"> <span class="hint" id="dlimInfo">0 = sınırsız</span></div>
         <div class="row"><label style="width:auto"><input type="checkbox" id="rmo" ${settings.reduceMotion ? 'checked' : ''}> Hareketi azalt (pencere efektleri)</label></div></div>
       <div class="group"><span class="legend">Tema</span><div class="row" style="flex-wrap:wrap">${THEME_NAMES.map(([k, n]) => `<label class="choice"><input type="radio" name="thm" value="${k}" ${(settings.theme || 'platinum') === k ? 'checked' : ''}> ${n}</label>`).join('')}</div>
         <div class="row" style="flex-wrap:wrap"><span class="hint" style="width:70px">Vurgu:</span>${ACCENTS.map(([c, n]) => `<span data-acc="${c}" title="${n}" style="width:22px;height:18px;background:${c || '#000'};border:${(settings.accent || '') === c ? '3px solid var(--ink)' : '1px solid #000'};display:inline-block"></span>`).join('')}
@@ -577,6 +598,8 @@
       }
       try { await api.setAppIcon(r.value, png); settings = await api.getSettings(); } catch (e) { dialog({ icon: 'stop', title: 'Kaydedilemedi', text: e.message }); }
     }));
+    $('#dlim', win).addEventListener('change', async (e) => { settings = await api.setSettings({ diskLimitGB: Math.max(0, Math.round(+e.target.value || 0)) }); });
+    if (api.diskUsage) api.diskUsage().then((u) => { const el = $('#dlimInfo', win); if (el) el.textContent = t('0 = sınırsız · şu an {a} GB kullanılıyor, {b} GB boş', { a: u.usedGB.toFixed(1), b: u.freeGB == null ? '?' : u.freeGB.toFixed(0) }); }).catch(() => {});
     $('#rmo', win).addEventListener('change', async (e) => { settings = await api.setSettings({ reduceMotion: e.target.checked }); applySettings(); });
     $('#bal', win).addEventListener('change', async (e) => { settings = await api.setSettings({ balloons: e.target.checked }); applySettings(); });
     $$('[data-acc]', win).forEach((s) => s.addEventListener('click', () => { accent = s.dataset.acc; $$('[data-acc]', win).forEach((x) => (x.style.border = x === s ? '3px solid var(--ink)' : '1px solid #000')); save(); }));
@@ -999,8 +1022,8 @@
         return `<div class="row"><label></label>${chk('schedule.autostart', vm.schedule.autostart, 'RetroVM açılınca bu makineyi otomatik başlat')}</div>
           <div class="group"><span class="legend">Zamanlanmış işlemler</span><table class="mini-table"><thead><tr><th>Saat</th><th>Günler</th><th>İşlem</th><th></th></tr></thead><tbody>
           ${vm.schedule.rules.map((r, i) => `<tr><td><input type="time" class="field" data-k="schedule.rules.${i}.time" value="${esc(r.time)}" style="width:100px"></td>
-            <td style="white-space:nowrap">${DAYS.map((d, j) => `<label class="daychip"><input type="checkbox" data-day="${i},${j + 1}" ${(r.days || []).includes(j + 1) ? 'checked' : ''}><span>${d}</span></label>`).join('')}</td>
-            <td><select class="field" style="width:140px" data-k="schedule.rules.${i}.action">${ACT.map(([v, n]) => `<option value="${v}" ${r.action === v ? 'selected' : ''}>${n}</option>`).join('')}</select>${r.action === 'snapshot' ? `<div class="hint" style="white-space:nowrap"><span>Tutulacak sayı:</span> <input type="number" class="field" min="1" max="50" data-k="schedule.rules.${i}.keep" value="${r.keep || 5}" style="width:46px"></div>` : ''}</td>
+            <td style="white-space:nowrap"><div class="daypresets"><a href="#" data-preset="${i},1-5">Hafta içi</a> · <a href="#" data-preset="${i},6-7">Hafta sonu</a> · <a href="#" data-preset="${i},1-7">Her gün</a></div>${DAYS.map((d, j) => `<label class="daychip"><input type="checkbox" data-day="${i},${j + 1}" ${(r.days || []).includes(j + 1) ? 'checked' : ''}><span>${d}</span></label>`).join('')}</td>
+            <td><select class="field" style="width:140px" data-k="schedule.rules.${i}.action">${ACT.map(([v, n]) => `<option value="${v}" ${r.action === v ? 'selected' : ''}>${n}</option>`).join('')}</select>${r.action === 'start' ? `<div class="hint" style="white-space:nowrap">${sel(`schedule.rules.${i}.then`, [['', 'Açık kalsın'], ['acpi', 'Sonra kapat'], ['save', 'Sonra kaydet']], r.then || '').replace('width:240px', 'width:100px')} <input type="number" class="field" min="1" max="1440" data-k="schedule.rules.${i}.after" value="${r.after || 60}" style="width:52px" ${r.then ? '' : 'disabled'}> <span>dk sonra</span></div>` : ''}${r.action === 'snapshot' ? `<div class="hint" style="white-space:nowrap"><span>Tutulacak sayı:</span> <input type="number" class="field" min="1" max="50" data-k="schedule.rules.${i}.keep" value="${r.keep || 5}" style="width:46px"></div>` : ''}</td>
             <td><a href="#" data-act="delrule" data-i="${i}">sil</a></td></tr>`).join('') || '<tr><td colspan="4" class="hint">Henüz kural yok.</td></tr>'}
           </tbody></table><div class="row"><button class="btn" data-act="addrule">Kural ekle</button><span class="hint">Örn: hafta içi 09:00 başlat, 18:00 kapat</span></div></div>
           <div class="hint">Zamanlama RetroVM açıkken çalışır. Tercihler'den “Oturum açılınca RetroVM'i başlat”ı açabilirsiniz.</div>${vm.encrypted ? '<div class="hint">Şifreli makineler parola gerektirdiği için zamanlanmış olarak başlatılamaz.</div>' : ''}`;
@@ -1030,7 +1053,8 @@
       if (k === 'cpuModel' && !v) v = null;
       set(k, v);
     });
-    win.addEventListener('change', (e) => { if (e.target.dataset.k) { e.target.dispatchEvent(new Event('input', { bubbles: true })); if (/schedule\.rules\.\d+\.action$/.test(e.target.dataset.k)) rerender(); } });
+    win.addEventListener('change', (e) => { if (e.target.dataset.k) { e.target.dispatchEvent(new Event('input', { bubbles: true })); if (/schedule\.rules\.\d+\.(action|then)$/.test(e.target.dataset.k)) rerender(); } });
+    win.addEventListener('click', (e) => { const p = e.target.closest('[data-preset]'); if (!p) return; e.preventDefault(); const [ri, rng] = p.dataset.preset.split(','); const [a, b] = rng.split('-').map(Number); vm.schedule.rules[+ri].days = Array.from({ length: b - a + 1 }, (_, k) => a + k); rerender(); });
     win.addEventListener('click', async (e) => {
       const pick = e.target.dataset.pick;
       if (pick) { const f = await api.pickFile(e.target.dataset.kind); if (f) { set(pick, f); rerender(); } return; }
@@ -1227,7 +1251,7 @@
     api.onChanged(() => refresh());
     api.onSettings((s) => { settings = s; applySettings(); renderDeskFolders(); });
     api.onThumb(({ id, dataUrl }) => {
-      liveThumbs[id] = dataUrl;
+      liveThumbs[id] = dataUrl; peekRefresh(id);
       $$('.vm-icon').forEach(() => {}); renderGrids();
     });
     if (!api.mock && settings.sounds !== false) RVSound.play('startup');

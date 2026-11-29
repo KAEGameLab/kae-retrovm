@@ -9,7 +9,7 @@ function dueRules(vms, now = new Date()) {
   const out = [];
   for (const vm of vms) {
     ((vm.schedule && vm.schedule.rules) || []).forEach((r, i) => {
-      if (r.time === hhmm && (r.days || []).includes(day) && ACTIONS.includes(r.action)) out.push({ vm, action: r.action, keep: r.keep, key: `${vm.id}|${i}|${now.toDateString()}|${hhmm}` });
+      if (r.time === hhmm && (r.days || []).includes(day) && ACTIONS.includes(r.action)) out.push({ vm, action: r.action, keep: r.keep, rule: r, key: `${vm.id}|${i}|${now.toDateString()}|${hhmm}` });
     });
   }
   return out;

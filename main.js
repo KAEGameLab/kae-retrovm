@@ -125,7 +125,8 @@ function broadcast(ch, payload) {
 function withState(vm) {
   const r = runner.info(vm.id);
   const thumb = path.join(store.dirOf(vm.id), 'son-ekran.png');
-  return { ...vm, state: r ? r.state : vm.savedState ? 'saved' : 'off', thumb: fs.existsSync(thumb) ? 'file://' + thumb.replace(/\\/g, '/') + '?t=' + fs.statSync(thumb).mtimeMs : null };
+  let diskBytes = 0; for (const d of vm.disks || []) { try { diskBytes += fs.statSync(d.path).size; } catch { /* yoksay */ } }
+  return { ...vm, diskBytes, state: r ? r.state : vm.savedState ? 'saved' : 'off', thumb: fs.existsSync(thumb) ? 'file://' + thumb.replace(/\\/g, '/') + '?t=' + fs.statSync(thumb).mtimeMs : null };
 }
 
 function createMainWindow() {
@@ -278,7 +279,17 @@ handle('app:setIcon', (e, variant, dataUrl) => {
   if (img.isEmpty()) throw new Error('Simge okunamadı');
   fs.writeFileSync(appIconPath(), img.toPNG()); applyAppIcon(img); saveSettings({ appIcon: variant }); return true;
 });
-handle('vm:preflight', (e, id) => { const vm = store.get(id); if (!vm) throw new Error('Sanal makine bulunamadı'); return preflight(vm, { env, store, runner }); });
+handle('vm:preflight', (e, id) => { const vm = store.get(id); if (!vm) throw new Error('Sanal makine bulunamadı'); return preflight(vm, { env, store, runner, limitGB: +settings.diskLimitGB || 0 }); });
+// Q154: VM'lerin kapladığı alan ve boş yer (Tercihler'de gösterilir)
+handle('disk:usage', () => { const { dirSize, freeGB } = require('./src/preflight'); return { usedGB: dirSize(store.root) / 1073741824, freeGB: freeGB(store.root) }; });
+// Q154: düzenli denetim — aynı uyarı oturumda bir kez
+const diskWarned = new Set();
+function diskCheck() {
+  try {
+    const { diskWarnings } = require('./src/preflight');
+    for (const w of diskWarnings(store, +settings.diskLimitGB || 0)) if (!diskWarned.has(w.tur)) { diskWarned.add(w.tur); broadcast('app:notice', { title: 'Disk alanı', text: w.metin }); }
+  } catch { /* yoksay */ }
+}
 handle('vm:fix', (e, id, fixes) => {
   let vm = store.get(id); if (!vm) throw new Error('Sanal makine bulunamadı');
   for (const f of fixes || []) { const patch = applyFix(vm, f); if (patch) vm = store.update(id, patch); }
@@ -566,7 +577,8 @@ ipcMain.on('win', (e, action) => {
 // ---------------- Zamanlama ----------------
 // vm.schedule = { autostart: bool, rules: [{ days: [1..7] (1=Pzt), time: 'HH:MM', action: 'start'|'acpi'|'save'|'off' }] }
 function scheduleNotice(vm, text) { broadcast('app:notice', { title: vm.name, text }); }
-async function runScheduled(vm, action, keep) {
+const afterTimers = new Map();
+async function runScheduled(vm, action, keep, rule = {}) {
   const running = runner.isRunning(vm.id);
   try {
     if (action === 'snapshot') return await autoSnapshot(vm, keep);
@@ -574,6 +586,11 @@ async function runScheduled(vm, action, keep) {
       if (running) return;
       if (vm.encrypted) return scheduleNotice(vm, 'Şifreli olduğu için zamanlanmış başlatma atlandı (parola gerekir).');
       openVmWindow(vm.id); // pencere açılınca makine kendiliğinden başlar
+      // Q153: "bitince" — belirtilen süre sonra kapat ya da durumu kaydet
+      if (rule.then && +rule.after > 0) {
+        clearTimeout(afterTimers.get(vm.id));
+        afterTimers.set(vm.id, setTimeout(() => { afterTimers.delete(vm.id); if (runner.isRunning(vm.id)) runScheduled(store.get(vm.id) || vm, rule.then); }, +rule.after * 60000));
+      }
     } else if (running) {
       if (action === 'acpi') await runner.acpiShutdown(vm.id);
       if (action === 'save') await runner.saveState(vm.id);
@@ -582,12 +599,13 @@ async function runScheduled(vm, action, keep) {
   } catch (err) { scheduleNotice(vm, `Zamanlanmış işlem başarısız: ${err.message}`); }
 }
 function startScheduler() {
+  setTimeout(diskCheck, 20000); setInterval(diskCheck, 30 * 60 * 1000);
   // RetroVM açılınca otomatik başlayacak VM'ler
   setTimeout(() => { for (const vm of store.list()) if (vm.schedule && vm.schedule.autostart && !vm.encrypted) openVmWindow(vm.id); }, 2500);
   const fired = new Set();
   const { dueRules } = require('./src/schedule');
   setInterval(() => {
-    for (const job of dueRules(store.list())) if (!fired.has(job.key)) { fired.add(job.key); runScheduled(job.vm, job.action, job.keep); }
+    for (const job of dueRules(store.list())) if (!fired.has(job.key)) { fired.add(job.key); runScheduled(job.vm, job.action, job.keep, job.rule); }
     if (fired.size > 500) fired.clear();
   }, 15000);
 }

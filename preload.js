@@ -39,6 +39,7 @@ contextBridge.exposeInMainWorld('retrovm', {
   osVersions: () => call('os:versions'),
   onHostChanged: on('host:changed'),
   preflight: (id) => call('vm:preflight', id),
+  diskUsage: () => call('disk:usage'),
   onReset: on('vm:reset'),
   openSettingsInMain: (id) => call('app:openSettings', id),
   onOpenSettings: on('app:openSettings'),

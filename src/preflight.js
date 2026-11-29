@@ -19,7 +19,23 @@ async function freeNear(port, taken) {
   return null;
 }
 
-async function preflight(vm, { env, store, runner }) {
+/** Klasör boyutu (bayt) */
+function dirSize(d) { let t = 0; try { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); t += e.isDirectory() ? dirSize(p) : fs.statSync(p).size; } } catch { /* yoksay */ } return t; }
+/** Ana diskte boş alan (GB); okunamazsa null */
+function freeGB(dir) { try { const s = fs.statfsSync(dir); return (s.bavail * s.bsize) / 1073741824; } catch { return null; } }
+/** Q154: disk uyarıları (başlatırken ve düzenli denetimde) */
+function diskWarnings(store, limitGB) {
+  const out = [];
+  const free = freeGB(store.root);
+  if (free !== null && free < 5) out.push({ tur: 'az-yer', metin: `Bilgisayarın diskinde ${free.toFixed(1)} GB boş yer kaldı. Sanal makineler yazamaz hâle gelebilir; yer açın ya da eski anlık görüntüleri silin.` });
+  if (limitGB > 0) {
+    const used = dirSize(store.root) / 1073741824;
+    if (used > limitGB) out.push({ tur: 'sinir', metin: `Sanal makineler ${used.toFixed(1)} GB kullanıyor; Tercihler'deki ${limitGB} GB sınırı aşıldı.` });
+  }
+  return out;
+}
+
+async function preflight(vm, { env, store, runner, limitGB = 0 }) {
   const out = [];
   const add = (seviye, metin, duzelt) => out.push({ seviye, metin, ...(duzelt ? { duzelt } : {}) });
   const exists = (p) => { try { return !!p && fs.existsSync(p); } catch { return false; } };
@@ -60,6 +76,7 @@ async function preflight(vm, { env, store, runner }) {
   const totalMB = Math.round(os.totalmem() / 1048576);
   const usedByVms = store.list().filter((o) => o.id !== vm.id && runner.isRunning(o.id)).reduce((s, o) => s + (o.ram || 0), 0);
   if (usedByVms + (vm.ram || 0) > totalMB * 0.8) add('uyari', `Çalışan sanal makinelerle birlikte ${usedByVms + (vm.ram || 0)} MB bellek gerekecek; bu bilgisayarda ${totalMB} MB var. Bilgisayar yavaşlayabilir.`);
+  for (const w of diskWarnings(store, limitGB)) add('uyari', w.metin);
   return out;
 }
 
@@ -75,4 +92,4 @@ function applyFix(vm, fix) {
   return null;
 }
 
-module.exports = { preflight, applyFix, portFree };
+module.exports = { preflight, applyFix, portFree, diskWarnings, dirSize, freeGB };

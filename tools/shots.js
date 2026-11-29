@@ -215,6 +215,23 @@ module.exports = async function shots(app, ctx) {
     await shot(main, '92-vm-onceligi.png');
     await js(main, `window.retrovm.setSettings({ shortcuts: {} }); 0`);
   }
+  if (plan.includes('g1')) {
+    // Q153 zamanlama, Q154 disk sınırı/uyarısı, Q156 önizleme, Q176 disk boyutu
+    const w11 = store.list().find((v) => v.name === 'Windows 11');
+    store.update(w11.id, { schedule: { autostart: false, rules: [{ time: '20:00', days: [6, 7], action: 'start', then: 'save', after: 90 }, { time: '09:00', days: [1, 2, 3, 4, 5], action: 'snapshot', keep: 5 }] } });
+    await js(main, `location.reload()`); await sleep(3000);
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openSettings(__rv.vms.find(v=>v.name==='Windows 11'), 8); 0`); await sleep(800);
+    await shot(main, '93-zamanlama-sonra-kaydet.png');
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openManager(); 0`); await sleep(1200);
+    await js(main, `const el = document.querySelector('.vm-icon[data-id="' + __rv.vms.find(v=>v.name==='İpucu Alpine' || v.name==='Alpine Linux').id + '"]'); el.dispatchEvent(new MouseEvent('mouseenter')); 0`); await sleep(1200);
+    await shot(main, '94-vm-onizleme.png');
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); document.querySelectorAll('#vmPeek').forEach(x=>x.remove()); __rv.openDesktopPrefs(); 0`); await sleep(500);
+    await js(main, `const i = document.querySelector('#dlim'); i.value = 1; i.dispatchEvent(new Event('change')); i.scrollIntoView(); 0`); await sleep(1500);
+    await shot(main, '95-disk-siniri.png');
+    await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); window.retrovm.setSettings({ diskLimitGB: 0.1 }).then(() => __rv.startVM(__rv.vms.find(v=>v.name==='FreeDOS'))); 0`); await sleep(2500);
+    await shot(main, '96-disk-uyarisi.png');
+    await js(main, `document.querySelectorAll('.modal-backdrop').forEach(b=>b.remove()); window.retrovm.setSettings({ diskLimitGB: 0 }); 0`); await sleep(300);
+  }
   if (plan.includes('main')) { await js(main, `__rv.openManager('Oyun')`); await sleep(400); await shot(main, '03-electron-masaustu.png'); }
   if (plan.includes('settings')) { await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openSettings(__rv.vms.find(v=>v.name==='Windows 11'), 1)`); await sleep(600); await shot(main, '06-ayarlar-sistem.png');
     await js(main, `document.querySelectorAll('.window').forEach(w=>w.remove()); __rv.openSettings(__rv.vms.find(v=>v.name==='Windows 11'), 8)`); await sleep(900); await shot(main, '07-ayarlar-gelismis.png'); }
